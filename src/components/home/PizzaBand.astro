@@ -1,9 +1,14 @@
 ---
+import pepperoniPizza from '../../assets/images/food/pepperoni-pizza.jpg'
+import { photoBackground } from '../../lib/images'
 import { stagger } from '../../lib/motion'
+import { joinStyles } from '../../lib/style'
 import Grain from '../brand/Grain.astro'
 import OrderCard from '../cards/OrderCard.astro'
 import ReadyCard from '../cards/ReadyCard.astro'
 import Band from '../ui/Band.astro'
+
+const pizzaPhoto = await photoBackground(pepperoniPizza)
 ---
 
 <Band tone="bottle" class="pizza">
@@ -19,7 +24,7 @@ import Band from '../ui/Band.astro'
   <div class="art pizza-art">
     <div class="art-frame">
       <div class="pizza-plate" data-reveal="pop" style={stagger(1)}></div>
-      <div class="pizza-photo" data-reveal="turn" style={stagger(2)} role="img" aria-label="A pepperoni pizza seen from above"></div>
+      <div class="pizza-photo" data-reveal="turn" style={joinStyles(pizzaPhoto, stagger(2))} role="img" aria-label="A pepperoni pizza seen from above"></div>
       <ReadyCard class="float-card--ready" time="6:35 PM" place="Pickup, Downtown" reveal="pop" style={stagger(8)} />
       <OrderCard reveal="pop" style={stagger(5)} />
     </div>

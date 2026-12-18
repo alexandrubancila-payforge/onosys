@@ -7,6 +7,9 @@
  */
 import '../../styles/pages/home.css'
 import '../../styles/pages/home-b.css'
+import managerWithTablet from '../../assets/images/people/manager-with-tablet.jpg'
+import takeoutBags from '../../assets/images/people/takeout-bags.jpg'
+import pizzaSliceLift from '../../assets/images/food/pizza-slice-lift.jpg'
 import Pin from '../../components/brand/Pin.astro'
 import CallCard from '../../components/cards/CallCard.astro'
 import MarketCard from '../../components/cards/MarketCard.astro'
@@ -24,9 +27,17 @@ import LogoImage from '../../components/ui/LogoImage.astro'
 import { REVIEWS, TRUSTED_BY } from '../../data/brands'
 import { FEATURES, NEWS, PEOPLE_POINTS } from '../../data/home'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { photoBackground } from '../../lib/images'
 import { stagger } from '../../lib/motion'
+import { joinStyles } from '../../lib/style'
 
 /* "34 of 40 orders": the butter arc covers 34/40 of the ring, from 12 o'clock clockwise. */
+const PHOTOS = {
+  takeoutBags: await photoBackground(takeoutBags),
+  pizzaSliceLift: await photoBackground(pizzaSliceLift),
+  managerWithTablet: await photoBackground(managerWithTablet),
+}
+
 const ARC_END = (-90 + 360 * (34 / 40)) * (Math.PI / 180)
 const ARC_PATH = `M120 28A92 92 0 1 1 ${(120 + 92 * Math.cos(ARC_END)).toFixed(2)} ${(120 + 92 * Math.sin(ARC_END)).toFixed(2)}`
 
@@ -83,7 +94,7 @@ const CIRCLES: Record<number, { left: number; top: number; size: number; color: 
   <main>
     <section class="band hb-bento" aria-label="Onosys at a glance">
       <div class="wrap">
-        <div class="hb-tile hb-tile--photo" role="img" aria-label="A restaurant team member carrying takeout orders" data-reveal="pop"></div>
+        <div class="hb-tile hb-tile--photo" style={PHOTOS.takeoutBags} role="img" aria-label="A restaurant team member carrying takeout orders" data-reveal="pop"></div>
         <div class="hb-tile hb-tile--count" data-reveal="pop" style={stagger(1)}>
           <div class="hb-ring">
             <svg width="240" height="240" viewBox="0 0 240 240" aria-hidden="true">
@@ -212,7 +223,7 @@ const CIRCLES: Record<number, { left: number; top: number; size: number; color: 
           <a class="btn btn--butter" href="#demo">See pizza ordering</a>
         </div>
         <div class="hb-pizza-photo" data-reveal="pop" style={stagger(1)}>
-          <div class="hb-pizza-picture" role="img" aria-label="A pepperoni pizza with a slice being lifted"></div>
+          <div class="hb-pizza-picture" style={PHOTOS.pizzaSliceLift} role="img" aria-label="A pepperoni pizza with a slice being lifted"></div>
           <ReadyCard class="hb-ready" time="6:35 PM" place="Pickup, Downtown" reveal="pop" style={stagger(5)} />
           <OrderCard class="hb-order" reveal="pop" style={stagger(3)} />
         </div>
@@ -222,7 +233,7 @@ const CIRCLES: Record<number, { left: number; top: number; size: number; color: 
     <section class="band hb-people">
       <div class="wrap">
         <div class="hb-people-card" data-reveal>
-          <div class="hb-people-photo" role="img" aria-label="A team member carrying takeout orders" data-reveal="pop" style={stagger(1)}></div>
+          <div class="hb-people-photo" role="img" aria-label="A team member carrying takeout orders" data-reveal="pop" style={joinStyles(PHOTOS.takeoutBags, stagger(1))}></div>
           <div class="hb-people-copy">
             <h2 data-reveal style={stagger(2)}>
               Great product.
@@ -297,7 +308,7 @@ const CIRCLES: Record<number, { left: number; top: number; size: number; color: 
           {
             NEWS.map((item, i) => (
               <article class="hb-article" data-reveal style={stagger(i)}>
-                <div class={`hb-article-media hb-article-media--${i}`} aria-hidden="true">
+                <div class={`hb-article-media hb-article-media--${i}`} style={i === 0 ? PHOTOS.managerWithTablet : undefined} aria-hidden="true">
                   {(CIRCLES[i] ?? []).map((circle) => (
                     <span
                       class="hb-circle"

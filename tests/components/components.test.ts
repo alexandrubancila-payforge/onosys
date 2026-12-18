@@ -1,0 +1,109 @@
+import { describe, expect, test } from 'vitest'
+import chrisAnderle from '../../src/assets/images/team/chris-anderle.jpg'
+import bostonPizza from '../../src/assets/images/logos/trusted/boston-pizza.png'
+import DemoForm from '../../src/components/forms/DemoForm.astro'
+import SiteHeader from '../../src/components/layout/SiteHeader.astro'
+import LogoImage from '../../src/components/ui/LogoImage.astro'
+import Photo from '../../src/components/ui/Photo.astro'
+import { COMPANY_PAGES } from '../../src/config/site'
+import { FINE_QUALITY } from '../../src/lib/images'
+import { renderComponent } from '../render'
+
+describe('LogoImage', () => {
+  test('fits the logo into the box without changing its shape', async () => {
+    const img = (await renderComponent(LogoImage, { src: bostonPizza, alt: 'Boston Pizza', maxWidth: 108, maxHeight: 42 })).querySelector('img')!
+    const [width, height] = [Number(img.getAttribute('width')), Number(img.getAttribute('height'))]
+    expect(width).toBeLessThanOrEqual(108)
+    expect(height).toBeLessThanOrEqual(42)
+    expect(width === 108 || height === 42).toBe(true)
+    expect(width / height).toBeCloseTo(bostonPizza.width / bostonPizza.height, 1)
+    expect(img.getAttribute('alt')).toBe('Boston Pizza')
+  })
+
+  test('makes a 2x file for sharp screens', async () => {
+    const img = (await renderComponent(LogoImage, { src: bostonPizza, alt: '', maxHeight: 42 })).querySelector('img')!
+    expect(img.getAttribute('srcset')).toMatch(/ 2x$/)
+  })
+})
+
+describe('Photo', () => {
+  const props = { src: chrisAnderle, alt: 'Portrait of Chris Anderle', widths: [260, 520, 5000], sizes: '260px' }
+
+  test('offers AVIF first, with a WebP <img> for other browsers', async () => {
+    const picture = (await renderComponent(Photo, props)).querySelector('picture')!
+    const [source, img] = [picture.querySelector('source')!, picture.querySelector('img')!]
+    expect(source.getAttribute('type')).toBe('image/avif')
+    expect(source.getAttribute('srcset')).toContain('f=avif')
+    expect(img.getAttribute('src')).toContain('f=webp')
+    expect(img.getAttribute('alt')).toBe('Portrait of Chris Anderle')
+    expect(img.getAttribute('sizes')).toBe('260px')
+    expect(img.getAttribute('loading')).toBe('lazy')
+  })
+
+  test('never makes a file wider than the source', async () => {
+    const img = (await renderComponent(Photo, props)).querySelector('img')!
+    const widths = img.getAttribute('srcset')!.split(', ').map((candidate) => Number(candidate.split(' ')[1].replace('w', '')))
+    expect(widths).toEqual([260, 520, chrisAnderle.width])
+  })
+
+  test('passes the quality of each format', async () => {
+    const picture = (await renderComponent(Photo, { ...props, quality: FINE_QUALITY })).querySelector('picture')!
+    expect(picture.querySelector('source')!.getAttribute('srcset')).toContain(`q=${FINE_QUALITY.avif}`)
+    expect(picture.querySelector('img')!.getAttribute('src')).toContain(`q=${FINE_QUALITY.webp}`)
+  })
+
+  test('puts the layout class on the <picture> and the image class on the <img>', async () => {
+    const picture = (await renderComponent(Photo, { ...props, class: 'leader-photo', pictureClass: 'leader-picture' })).querySelector('picture')!
+    expect(picture.classList.contains('leader-picture')).toBe(true)
+    expect(picture.querySelector('img')!.classList.contains('leader-photo')).toBe(true)
+  })
+})
+
+describe('SiteHeader', () => {
+  test('marks the page being shown in the company menu', async () => {
+    const header = await renderComponent(SiteHeader, { ground: 'var(--moss)' }, '/careers')
+    const current = header.querySelectorAll('a[aria-current="page"]').map((link) => link.getAttribute('href'))
+    expect(current.length).toBeGreaterThan(0)
+    expect(new Set(current)).toEqual(new Set(['/careers']))
+  })
+
+  test('links every company page', async () => {
+    const header = await renderComponent(SiteHeader, { ground: 'var(--moss)' }, '/about-us')
+    const links = header.querySelectorAll('a').map((link) => link.getAttribute('href'))
+    for (const page of COMPANY_PAGES) expect(links).toContain(page.path)
+  })
+
+  test('sends "Schedule a demo" to the form on a homepage, and to Contact us elsewhere', async () => {
+    const demoLink = async (path: string) =>
+      (await renderComponent(SiteHeader, { ground: 'var(--moss)' }, path)).querySelectorAll('a').find((link) => link.text.trim() === 'Schedule a demo')!.getAttribute('href')
+    expect(await demoLink('/')).toBe('/#demo')
+    expect(await demoLink('/preview/home-b')).toBe('/preview/home-b#demo')
+    expect(await demoLink('/careers')).toBe('/contact-us')
+  })
+
+  test('the phone menu button controls the menu it names', async () => {
+    const header = await renderComponent(SiteHeader, { ground: 'var(--moss)' })
+    const toggle = header.querySelector('[data-nav-toggle]')!
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(header.querySelector(`#${toggle.getAttribute('aria-controls')}`)).not.toBeNull()
+  })
+})
+
+describe('DemoForm', () => {
+  test('every field has a label, a name and an autocomplete hint', async () => {
+    const inputs = (await renderComponent(DemoForm)).querySelectorAll('input')
+    expect(inputs.length).toBeGreaterThan(0)
+    for (const input of inputs) {
+      expect(input.closest('label')?.text.trim()).toBeTruthy()
+      expect(input.getAttribute('name')).toBeTruthy()
+      expect(input.getAttribute('autocomplete')).toBeTruthy()
+    }
+  })
+
+  test('names are unique and the email field is typed as email', async () => {
+    const inputs = (await renderComponent(DemoForm)).querySelectorAll('input')
+    const names = inputs.map((input) => input.getAttribute('name'))
+    expect(new Set(names).size).toBe(names.length)
+    expect(inputs.find((input) => input.getAttribute('name') === 'email')!.getAttribute('type')).toBe('email')
+  })
+})

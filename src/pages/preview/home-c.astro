@@ -7,6 +7,14 @@
  */
 import '../../styles/pages/home.css'
 import '../../styles/pages/home-c.css'
+import pepperoniPizza from '../../assets/images/food/pepperoni-pizza.jpg'
+import woodOvenPizza from '../../assets/images/food/wood-oven-pizza.jpg'
+import callCenterAgent from '../../assets/images/people/call-center-agent.jpg'
+import managerWithTablet from '../../assets/images/people/manager-with-tablet.jpg'
+import phoneOrder from '../../assets/images/people/phone-order.jpg'
+import restaurantServer from '../../assets/images/people/restaurant-server.jpg'
+import scooterCourier from '../../assets/images/people/scooter-courier.jpg'
+import takeoutBags from '../../assets/images/people/takeout-bags.jpg'
 import Pin from '../../components/brand/Pin.astro'
 import ReadyCard from '../../components/cards/ReadyCard.astro'
 import DemoForm from '../../components/forms/DemoForm.astro'
@@ -19,15 +27,26 @@ import LogoImage from '../../components/ui/LogoImage.astro'
 import { BRANDS } from '../../data/brands'
 import { NEWS, PEOPLE_POINTS, SOLUTIONS } from '../../data/home'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { FINE_QUALITY, photoBackground } from '../../lib/images'
 import { stagger } from '../../lib/motion'
+import { joinStyles } from '../../lib/style'
 
 // Left to right; Boston Pizza is the tile cut by the left edge.
 const LOGOS = [BRANDS.bostonPizza, BRANDS.jeffersons, BRANDS.mrHero, BRANDS.rudys, BRANDS.dions, BRANDS.giordanos, BRANDS.chopStop]
 
+// The pills in the title are 236 px wide.
+const PHOTOS = {
+  server: await photoBackground(restaurantServer, { width: 480, quality: FINE_QUALITY }),
+  pizza: await photoBackground(pepperoniPizza, { width: 480, quality: FINE_QUALITY }),
+  woodOven: await photoBackground(woodOvenPizza),
+  takeoutBags: await photoBackground(takeoutBags),
+  managerWithTablet: await photoBackground(managerWithTablet),
+}
+
 const DOOR_PHOTOS = [
-  { photo: 'hands', label: 'A guest ordering on a phone' },
-  { photo: 'courier', label: 'A courier on a scooter' },
-  { photo: 'agent', label: 'A call center agent with a headset' },
+  { photo: 'hands', label: 'A guest ordering on a phone', background: await photoBackground(phoneOrder) },
+  { photo: 'courier', label: 'A courier on a scooter', background: await photoBackground(scooterCourier) },
+  { photo: 'agent', label: 'A call center agent with a headset', background: await photoBackground(callCenterAgent) },
 ]
 const DOORS = SOLUTIONS.map((solution, i) => ({ ...solution, ...DOOR_PHOTOS[i] }))
 
@@ -73,11 +92,11 @@ const DISCS: Record<number, { left: number; top: number; width: number; tone: st
         <h1 class="hc-hero-title" aria-label="More than a vendor. Your ally in ordering.">
           <span class="hc-line" data-reveal>
             <span class="hc-word">More than</span>
-            <span class="hc-pill hc-pill--server" aria-hidden="true"></span>
+            <span class="hc-pill hc-pill--server" style={PHOTOS.server} aria-hidden="true"></span>
           </span>
           <span class="hc-line" data-reveal style={stagger(1)}>
             <span class="hc-word">a vendor.</span>
-            <span class="hc-pill hc-pill--pizza" aria-hidden="true"></span>
+            <span class="hc-pill hc-pill--pizza" style={PHOTOS.pizza} aria-hidden="true"></span>
             <span class="hc-word hc-butter">Your</span>
           </span>
           <span class="hc-line hc-line--last" data-reveal style={stagger(2)}>
@@ -125,7 +144,7 @@ const DISCS: Record<number, { left: number; top: number; width: number; tone: st
           {
             DOORS.map((door) => (
               <article class="hc-door">
-                <div class={`hc-door-photo hc-door-photo--${door.photo}`} role="img" aria-label={door.label} data-reveal="pop" />
+                <div class={`hc-door-photo hc-door-photo--${door.photo}`} style={door.background} role="img" aria-label={door.label} data-reveal="pop" />
                 <div class="hc-door-copy" data-reveal style={stagger(1)}>
                   <h3 class="display">{door.title}</h3>
                   <p>{door.text}</p>
@@ -156,7 +175,7 @@ const DISCS: Record<number, { left: number; top: number; width: number; tone: st
           </div>
         </div>
         <div class="hc-pizza-sun" data-reveal="pop" style={stagger(1)} aria-hidden="true"></div>
-        <div class="hc-pizza-arch" role="img" aria-label="A pizza coming out of a wood oven" data-reveal style={stagger(2)}></div>
+        <div class="hc-pizza-arch" role="img" aria-label="A pizza coming out of a wood oven" data-reveal style={joinStyles(PHOTOS.woodOven, stagger(2))}></div>
         <ReadyCard time="6:35 PM" place="Pickup, Downtown" class="hc-pizza-ready" reveal="pop" style={stagger(5)} />
       </div>
     </section>
@@ -274,7 +293,7 @@ const DISCS: Record<number, { left: number; top: number; width: number; tone: st
             }
           </ul>
         </div>
-        <div class="hc-people-photo" role="img" aria-label="A team member carrying takeout bags" data-reveal="pop" style={stagger(1)}></div>
+        <div class="hc-people-photo" role="img" aria-label="A team member carrying takeout bags" data-reveal="pop" style={joinStyles(PHOTOS.takeoutBags, stagger(1))}></div>
       </div>
     </section>
 
@@ -290,7 +309,7 @@ const DISCS: Record<number, { left: number; top: number; width: number; tone: st
           {
             NEWS.map((article, i) => (
               <article class="hc-article" data-reveal style={stagger(i)}>
-                <div class={`hc-cover hc-cover--${i}`} aria-hidden="true">
+                <div class={`hc-cover hc-cover--${i}`} style={i === 0 ? PHOTOS.managerWithTablet : undefined} aria-hidden="true">
                   {(DISCS[i] ?? []).map((disc) => (
                     <i class={`hc-disc hc-disc--${disc.tone}`} style={`left: ${disc.left}px; top: ${disc.top}px; width: ${disc.width}px`} />
                   ))}

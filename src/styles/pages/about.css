@@ -20,7 +20,7 @@
     top: 207px;
     width: 462px;
     height: 462px;
-    background: url('../../assets/images/people/takeout-bags.jpg') center / cover no-repeat;
+    background: center / cover no-repeat;
   }
   .ab-dot {
     left: 844px;
@@ -90,7 +90,7 @@
     width: 452px;
     height: 452px;
     border-radius: 50%;
-    background: url('../../assets/images/people/phone-order.jpg') center / cover no-repeat;
+    background: center / cover no-repeat;
   }
   .story-ready {
     top: 64px;
@@ -158,14 +158,15 @@
     border-radius: 32px;
     background: var(--paper);
   }
-  .leader-photo {
+  /* The <picture> is the flex item, so its <source> elements stay out of the row. */
+  .leader-picture {
     flex: none;
+  }
+  .leader-photo {
     width: 260px;
     height: 260px;
     border-radius: 24px;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
+    object-fit: cover;
   }
   .leader h3 {
     font: 800 36px/1.1 var(--font-head);

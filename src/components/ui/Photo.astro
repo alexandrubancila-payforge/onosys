@@ -1,0 +1,36 @@
+---
+import type { ImageMetadata } from 'astro'
+import { getImage } from 'astro:assets'
+import { PHOTO_QUALITY, srcsetWidths, type PhotoQuality } from '../../lib/images'
+
+/**
+ * A photo that carries content, as an <img> in a <picture>: AVIF first, WebP for older browsers, each
+ * at its own quality. The <picture> is the box in the layout, so style it through `pictureClass`.
+ */
+interface Props {
+  src: ImageMetadata
+  alt: string
+  /** Widths of the files to make, in px. Include the desktop size and its double. */
+  widths: number[]
+  /** How wide the photo shows at each screen width, as the HTML sizes attribute. */
+  sizes: string
+  quality?: PhotoQuality
+  class?: string
+  pictureClass?: string
+  loading?: 'lazy' | 'eager'
+}
+
+const { src, alt, widths, sizes, quality = PHOTO_QUALITY, class: className, pictureClass, loading = 'lazy' } = Astro.props
+const made = srcsetWidths(src, widths)
+// `width` sets the plain src to the largest file, so no full-size copy is made.
+const largest = made[made.length - 1]
+const [avif, webp] = await Promise.all([
+  getImage({ src, width: largest, widths: made, format: 'avif', quality: quality.avif }),
+  getImage({ src, width: largest, widths: made, format: 'webp', quality: quality.webp }),
+])
+---
+
+<picture class={pictureClass}>
+  <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes} />
+  <img src={webp.src} srcset={webp.srcSet.attribute} sizes={sizes} alt={alt} width={src.width} height={src.height} loading={loading} decoding="async" class={className} />
+</picture>

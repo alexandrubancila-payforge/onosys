@@ -1,6 +1,10 @@
 ---
+import callCenterAgent from '../../assets/images/people/call-center-agent.jpg'
+import managerWithTablet from '../../assets/images/people/manager-with-tablet.jpg'
 import { CONTACT } from '../../config/site'
+import { FINE_QUALITY, photoBackground } from '../../lib/images'
 import { stagger } from '../../lib/motion'
+import { joinStyles } from '../../lib/style'
 import Grain from '../brand/Grain.astro'
 import SiteHeader from '../layout/SiteHeader.astro'
 
@@ -10,6 +14,10 @@ type Shape =
   | { kind: 'circle'; color: string; text: string }
   | { kind: 'quarter'; color: string; side: 'left' | 'right' }
   | { kind: 'ring'; color: string }
+
+// The pills are 210 px wide.
+const pillA = await photoBackground(managerWithTablet, { width: 440, quality: FINE_QUALITY })
+const pillB = await photoBackground(callCenterAgent, { width: 440, quality: FINE_QUALITY })
 
 const SHAPES: Shape[] = [
   { kind: 'stack', dot: 'apricot', size: 23.52, dome: 'moss' },
@@ -64,12 +72,12 @@ const SHAPES: Shape[] = [
       <h1 class="cr-title" data-reveal style={stagger(1)}>
         <span class="cr-line">
           <span>Join the</span>
-          <span class="cr-pill cr-pill--a" data-reveal="pop" style={stagger(4)} aria-hidden="true"></span>
+          <span class="cr-pill cr-pill--a" data-reveal="pop" style={joinStyles(pillA, stagger(4))} aria-hidden="true"></span>
           <span>pioneers</span>
         </span>
         <span class="cr-line">
           <span>in</span>
-          <span class="cr-pill cr-pill--b" data-reveal="pop" style={stagger(6)} aria-hidden="true"></span>
+          <span class="cr-pill cr-pill--b" data-reveal="pop" style={joinStyles(pillB, stagger(6))} aria-hidden="true"></span>
           <span class="is-butter">digital ordering.</span>
         </span>
       </h1>

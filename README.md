@@ -12,8 +12,14 @@ npm run dev
 
 Then open http://localhost:4195. To open it on a phone on the same network, use `npm run phone` instead.
 
-`npm run build` checks the types and builds the static site into `dist/`. `npm run preview` serves that
-build.
+`npm test` runs the unit tests. `npm run build` checks the types, runs the tests and builds the static
+site into `dist/`. `npm run preview` serves that build.
+
+## Changes
+
+Every change goes to `main` through a pull request that Alexandru reviews and merges. Claude can open the
+pull request for you ("open a PR"), but it never merges. The steps are in CLAUDE.md under "Branches and
+pull requests".
 
 ## Pages
 

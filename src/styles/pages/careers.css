@@ -90,11 +90,9 @@
     background-size: cover;
   }
   .cr-pill--a {
-    background-image: url('../../assets/images/people/manager-with-tablet.jpg');
     background-position: 50% 28%;
   }
   .cr-pill--b {
-    background-image: url('../../assets/images/people/call-center-agent.jpg');
     background-position: center;
   }
   .cr-lead {

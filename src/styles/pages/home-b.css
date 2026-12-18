@@ -80,7 +80,7 @@
     overflow: hidden;
   }
   .hb-tile--photo {
-    background: var(--oat) url('../../assets/images/people/takeout-bags.jpg') 50% 50% / cover no-repeat;
+    background: var(--oat) 50% 50% / cover no-repeat;
   }
   .hb-tile--count {
     background: var(--bottle);
@@ -326,7 +326,7 @@
   .hb-pizza-picture {
     position: absolute;
     inset: 0;
-    background: url('../../assets/images/food/pizza-slice-lift.jpg') 50% 40% / cover no-repeat;
+    background: 50% 40% / cover no-repeat;
   }
   .hb-pizza .hb-ready {
     top: 32px;
@@ -355,7 +355,7 @@
     height: 340px;
     border: 10px solid var(--white);
     border-radius: 50%;
-    background: url('../../assets/images/people/takeout-bags.jpg') 48% 16% / 130% no-repeat border-box;
+    background: 48% 16% / 130% no-repeat border-box;
   }
   .hb-people-copy {
     flex: 1;
@@ -496,7 +496,7 @@
     overflow: hidden;
   }
   .hb-article-media--0 {
-    background: url('../../assets/images/people/manager-with-tablet.jpg') 50% 35% / cover no-repeat;
+    background: 50% 35% / cover no-repeat;
   }
   .hb-article-media--1 {
     background: var(--moss);

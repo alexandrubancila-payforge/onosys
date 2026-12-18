@@ -190,7 +190,7 @@
     width: 441px;
     height: 441px;
     border-radius: 50%;
-    background: url('../../assets/images/food/pepperoni-pizza.jpg') 47% 50% / 122% no-repeat;
+    background: 47% 50% / 122% no-repeat;
   }
 
   .pizza .float-card--ready {
@@ -239,7 +239,7 @@
     width: 198.8px;
     height: 198.8px;
     border-radius: 50%;
-    background: url('../../assets/images/people/takeout-bags.jpg') 46% 18% / 150% no-repeat;
+    background: 46% 18% / 150% no-repeat;
   }
   .people-list {
     display: grid;
