@@ -48,7 +48,9 @@ Markup and scripts
   below the values in `images.ts`.
 
 Build
-- Run `npm test`, then `npm run build`. Report their errors exactly.
+- Run `npm test`, `npm run lint`, then `npm run build`. Report their errors exactly. An `eslint-disable`
+  comment, or a rule turned off in `eslint.config.js` or `stylelint.config.js` without a reason that holds
+  for the whole project, is a finding.
 - The change is on its own branch named `<kind>/<what-it-does>`, started from `dev`, not on `dev` or
   `main` (see Branches and pull requests in CLAUDE.md).
 - A new page is in `PAGES` in `tests/pages.test.ts`; a new helper or component with logic has a test.

@@ -1,0 +1,84 @@
+# Checks every pull request into dev or main before Alexandru reviews it. Each step has its own name, so a
+# red check says what failed: the pull request's rules, lint, types, unit tests or the build. They block
+# the merge once they are required in the repository's rules (see Branches and pull requests in CLAUDE.md).
+name: Checks
+
+on:
+  pull_request:
+    branches: [dev, main]
+    # edited: a new title or a new target branch is checked again.
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request replaces the run still going.
+concurrency:
+  group: checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  rules:
+    name: Pull request rules
+    runs-on: ubuntu-latest
+    steps:
+      # The values come in through env, never written into the script, so a title can't run as code.
+      - name: Branch, target and title
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          failed=0
+          fail() { echo "::error::$1"; failed=1; }
+
+          if [ "$BASE" = main ]; then
+            [ "$HEAD" = dev ] || fail "Only dev goes into main, in a release pull request. Point this one at dev."
+          elif [[ ! "$HEAD" =~ ^(design|content|feat|fix|chore)/[a-z0-9]+(-[a-z0-9]+)*$ && "$HEAD" != dependabot/* ]]; then
+            fail "The branch \"$HEAD\" should be named <kind>/<what-it-does> in kebab-case, with kind one of design, content, feat, fix, chore. Example: design/careers-hero-spacing."
+          fi
+
+          # Dependabot writes its own titles, which can run long for a package with a long name.
+          [[ "$HEAD" == dependabot/* || "${#TITLE}" -le 72 ]] || fail "The title has ${#TITLE} characters: keep it to 72 or fewer."
+          shopt -s nocasematch
+          [[ "$TITLE" =~ ^(fix|fixes|update|updates|wip|changes?)\.?$ || "$TITLE" =~ ^wip[^a-z] ]] && fail "Say in the title what changed, like a commit message: \"Tighten the careers hero spacing on phones\"."
+
+          exit $failed
+
+  build:
+    name: Lint, types, tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint (ESLint and Stylelint)
+        run: npm run lint
+
+      - name: Types (astro check)
+        run: npm run check
+
+      - name: Unit tests
+        run: npm test
+
+      # Built under the base path the change goes online with, so a link that misses it is caught here.
+      - name: Build as GitHub Pages serves it
+        env:
+          BASE_PATH: ${{ github.base_ref == 'main' && '/onosys' || '/onosys/dev' }}
+        run: npx astro build
+
+      - name: Every address starts with the base path
+        env:
+          BASE_PATH: ${{ github.base_ref == 'main' && '/onosys' || '/onosys/dev' }}
+        run: |
+          if grep -rnoP "(href|src)=\"(?!$BASE_PATH[/\"#])/[^\"]*\"" dist --include='*.html'; then
+            echo "::error::These addresses miss the $BASE_PATH base path: use withBase() from src/lib/paths.ts"
+            exit 1
+          fi

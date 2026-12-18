@@ -19,14 +19,16 @@ npm install
 npm run dev      # http://localhost:4195 (fails if the port is taken, it does not move)
 npm run phone    # same, also on the local network to open on a phone
 npm run check    # astro check: type errors in .astro, .ts and test files
+npm run lint     # ESLint (code, accessibility, code style) and Stylelint (CSS)
+npm run lint:fix # fix what the linters can fix by themselves, such as quotes and semicolons
 npm test         # the unit tests (Vitest), about a second
 npm run test:watch
-npm run build    # check, tests, then build into dist/
+npm run build    # types, lint, tests, then build into dist/
 npm run preview  # serve dist/ as it will be deployed
 ```
 
-Run `npm test` after every change and `npm run build` before a commit. There is no linter or formatter.
-Node 22.12 or newer.
+Run `npm test` after every change and `npm run build` before a commit. Node 22.23.4 or newer, 24.16 or
+newer, or 26.3 or newer: Astro and the linters need those (`engines` in `package.json`).
 
 ## Pages
 
@@ -71,7 +73,8 @@ src/
   assets/images/      Pictures, optimised at build: food/, people/, team/, cases/, logos/, textures/.
 public/               Files served as they are, at fixed URLs: favicon, touch icon, logo.png, social card.
 tests/                Vitest: lib/, components/, pages, conventions, data, hooks (see Tests).
-.github/              The pull request template, and workflows/pages.yml (GitHub Pages).
+.github/              The pull request template, dependabot.yml, and the workflows: pages.yml (GitHub
+                      Pages) and checks.yml (pull requests).
 .claude/
   agents/             The project's Claude Code agents (see Agents).
   skills/             Project skills: open-pr, add-photo, launch-checklist (see Skills and hooks).
@@ -232,7 +235,7 @@ or `dev`. Each push rebuilds both branches and publishes them together:
 | `main` | https://alexandrubancila-payforge.github.io/onosys/ | `noindex` until launch (`SITE.indexable`) |
 | `dev` | https://alexandrubancila-payforge.github.io/onosys/dev/ | Never: built with `PUBLIC_NOINDEX=true` |
 
-- The build is `npm run build`, so a type error or a failing test stops the deploy, and the site already
+- The build is `npm run build`, so a type error, a lint error or a failing test stops the deploy, and the site already
   online stays as it was. Both branches go online together, so a broken `main` also holds back `dev`.
   After each build the workflow checks that every `href` and `src` starts with that copy's base path.
 - The base path comes from `BASE_PATH` (`/onosys`, `/onosys/dev`); without it the site builds for the
@@ -240,9 +243,9 @@ or `dev`. Each push rebuilds both branches and publishes them together:
   Canonicals, Open Graph, structured data and the sitemap always use `https://www.onosys.com`.
 - GitHub serves `about-us.html` at `/onosys/about-us`, and unknown addresses get `main`'s `404.html`
   (also under `/onosys/dev/`).
-- Work branches are not published, and nothing runs on GitHub for a pull request: `npm run build` on your
-  machine is the check before it (see Branches and pull requests).
-- Node 22 (`.nvmrc`, and `engines` in `package.json`).
+- Work branches are not published. A pull request into `dev` or `main` gets the Checks workflow instead
+  (see Branches and pull requests).
+- GitHub builds with the latest Node 22 (`.nvmrc`).
 - To see the build as GitHub Pages serves it: `BASE_PATH=/onosys npm run build`, then
   `BASE_PATH=/onosys npx astro preview --port 4196` and open http://localhost:4196/onosys/ (in the
   desktop app, the `github-pages` preview in `.claude/launch.json`).
@@ -262,7 +265,7 @@ container API (`tests/render.ts`), the way the build does.
 | `tests/components/` | LogoImage, Photo, SiteHeader, DemoForm on their own |
 | `tests/pages.test.ts` | Every page: one h1 and heading order, title and description length, unique titles, alt on every image, unique ids, internal links and `#anchors` that exist, canonical and structured data, noindex on previews and the 404, the launch switch |
 | `tests/conventions.test.ts` | The rules of this file that can be read from the files: names, cascade layers, class prefixes, no photos in CSS, no `<style>` blocks, internal links through `withBase()`, no unused images |
-| `tests/data.test.ts` | Site config, content lists, robots.txt, the GitHub Pages workflow |
+| `tests/data.test.ts` | Site config, content lists, robots.txt, the GitHub workflows and Dependabot, the lint setup |
 | `tests/hooks.test.ts` | The Claude Code hooks in `.claude/hooks/` |
 
 - A new page goes in `PAGES` in `tests/pages.test.ts`.
@@ -301,7 +304,7 @@ One branch holds one change. Unrelated fixes get their own branch.
 
 **Before a pull request**, all of these:
 
-1. `npm run build` passes (types, tests, build).
+1. `npm run build` passes (types, lint, tests, build). `npm run lint:fix` fixes most lint errors.
 2. Every page the change touches looks right at 1440 wide and at 390 wide, with no sideways scroll.
 3. The `code-reviewer` agent finds nothing left to fix.
 4. If text, headings, images, links or SEO changed: the `seo-auditor` agent finds nothing left to fix.
@@ -317,6 +320,19 @@ description follows `.github/pull_request_template.md`, which GitHub fills in: w
 pages to look at, screenshots at 1440 and 390 for anything visible, the checks above ticked only when they
 were done, and what is not done. Review changes go on the same branch, and the pull request updates by
 itself.
+
+**Checks on GitHub.** Every pull request into `dev` or `main` runs `.github/workflows/checks.yml`, and
+GitHub shows the result on the pull request: a green tick, or a red cross with the step that failed. Click
+**Details** next to it to read why. Fix it on the same branch and push: the checks run again.
+
+| Check | Fails when |
+|---|---|
+| Pull request rules | The branch name doesn't follow the table above; a pull request into `main` comes from anything but `dev`; the title is longer than 72 characters or only says `fix`, `update` or `wip` |
+| Lint, types, tests and build | `npm run lint`, `npm run check`, `npm test` or the build fails, or a built page has an address without the GitHub Pages base path |
+
+Once Alexandru makes them required in the repository's rules, a pull request can't be merged until both
+are green. Dependabot (`.github/dependabot.yml`) opens a pull request into `dev` once a month with
+package and GitHub Actions updates; it goes through the same checks and the same review.
 
 **For people who don't write code** (the designer, for example). Talk to Claude in plain words, in any
 language. A good way to work:
@@ -351,8 +367,8 @@ agent".
 
 **Hooks** (`.claude/settings.json`, scripts in `.claude/hooks/`):
 
-- `test-on-stop.mjs`: when Claude finishes with uncommitted changes to the site, it runs the tests and sends
-  any failure back, so Claude fixes it before stopping.
+- `check-on-stop.mjs`: when Claude finishes with uncommitted changes to the site, it runs the tests and
+  the linters and sends any failure back, so Claude fixes it before stopping.
 - `figma-use-first.mjs`: refuses a write to Figma (`use_figma`) until the `figma-use` skill is loaded in the
   session.
 - `no-merge.mjs`: refuses merging a pull request, turning on auto-merge, pushing to `dev` or `main`, and
@@ -402,7 +418,10 @@ typing them.
 
 ## Code style
 
-- Single quotes, no semicolons, 2-space indent.
+- Single quotes, no semicolons, 2-space indent. ESLint enforces these, and `npm run lint:fix` fixes them.
 - Long single-line markup is normal: don't wrap at 80.
 - Comments are short plain sentences that say why.
-- There is no formatter, so match the surrounding code.
+- There is no formatter that rewrites whole files: it would rewrap the markup. Match the surrounding code.
+- The linters' settings are in `eslint.config.js` and `stylelint.config.js`, each rule turned off with
+  its reason. Don't silence a rule in the code (`eslint-disable`) to get a check through: fix the code,
+  or change the config with a reason that holds for the whole project.

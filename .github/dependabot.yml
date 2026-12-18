@@ -1,0 +1,27 @@
+# Dependabot opens pull requests into dev once a month with updates to the npm packages and to the GitHub
+# Actions in the workflows. Minor and patch updates come grouped in one pull request; a major update, which
+# can break things, comes on its own. For a package still at 0.x a minor update can break too, so read the
+# grouped one with that in mind. The Checks workflow runs on them, and Alexandru reviews and merges
+# them like any other pull request.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    groups:
+      npm-minor-and-patch:
+        patterns: ['*']
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ['*']
+        update-types: [minor, patch]

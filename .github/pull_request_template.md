@@ -20,11 +20,14 @@
 
 ## Checks
 
-- [ ] `npm run build` passes (types, tests, build)
+- [ ] `npm run build` passes (types, lint, tests, build)
 - [ ] Looked at every changed page at 1440 and at 390, with no sideways scroll
 - [ ] The `code-reviewer` agent found nothing left to fix
 - [ ] Page, text, heading, image or link changes: the `seo-auditor` agent found nothing left to fix
 - [ ] Anything not real yet (placeholder text, a link that goes nowhere) is listed in CLAUDE.md under "Not real yet"
+
+GitHub runs the Checks workflow on this pull request (rules, lint, types, tests, build). Wait for it to
+turn green; if it is red, click Details, fix it on the same branch and push.
 
 ## Not done, or questions for the reviewer
 
