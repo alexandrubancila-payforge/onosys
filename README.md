@@ -12,8 +12,9 @@ npm run dev
 
 Then open http://localhost:4195. To open it on a phone on the same network, use `npm run phone` instead.
 
-`npm test` runs the unit tests. `npm run build` checks the types, runs the tests and builds the static
-site into `dist/`. `npm run preview` serves that build.
+`npm test` runs the unit tests. `npm run lint` checks the code and the CSS (`npm run lint:fix` fixes
+what it can). `npm run build` checks the types, lints, runs the tests and builds the static site into
+`dist/`. `npm run preview` serves that build.
 
 ## Online
 
@@ -33,7 +34,8 @@ under "Build and deployment" set Source to "GitHub Actions".
 Work happens on its own branch, started from `dev`. Every change goes into `dev` through a pull request
 that Alexandru reviews and merges, and `dev` goes into `main` (the released site) in a release pull
 request, also merged by Alexandru. Claude can open the pull request for you ("open a PR"), but it never
-merges. The steps are in CLAUDE.md under "Branches and pull requests".
+merges. GitHub checks every pull request (`.github/workflows/checks.yml`): the branch and title, lint,
+types, tests and the build. The steps are in CLAUDE.md under "Branches and pull requests".
 
 ## Pages
 

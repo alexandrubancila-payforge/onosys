@@ -88,3 +88,11 @@ describe('components', () => {
     expect(unused).toEqual([])
   })
 })
+
+describe('lint', () => {
+  test('no lint rule is silenced in the code: fix the code, or change the config with a reason', () => {
+    const silenced = [...files('src'), ...files('tests'), ...files('.claude/hooks')].filter((file) => /(eslint|stylelint)-disable/.test(read(file)))
+    // This file names the comment in its own test.
+    expect(silenced.filter((file) => file !== 'tests/conventions.test.ts')).toEqual([])
+  })
+})

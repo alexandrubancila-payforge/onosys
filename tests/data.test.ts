@@ -68,3 +68,33 @@ describe('hosting', () => {
     expect(workflow).toContain('node-version-file: dev/.nvmrc')
   })
 })
+
+describe('checks', () => {
+  const read = (file: string) => readFileSync(join(import.meta.dirname, '..', file), 'utf8')
+  const pkg = JSON.parse(read('package.json'))
+  const checks = read('.github/workflows/checks.yml')
+
+  test('the build lints, so a lint error stops a deploy as a failing test does', () => {
+    expect(pkg.scripts.build).toContain('npm run lint')
+    expect(pkg.scripts.lint).toContain('eslint . --max-warnings 0')
+    expect(pkg.scripts.lint).toContain('stylelint "src/**/*.css"')
+  })
+
+  test('every pull request into dev or main is checked: rules, lint, types, tests and the build', () => {
+    expect(checks).toContain('branches: [dev, main]')
+    for (const step of ['npm ci', 'npm run lint', 'npm run check', 'npm test', 'npx astro build']) expect(checks).toContain(`run: ${step}`)
+    expect(checks).toContain('node-version-file: .nvmrc')
+  })
+
+  test('only dev goes into main, and the title is read from env, never written into the script', () => {
+    expect(checks).toContain('[ "$HEAD" = dev ] || fail')
+    expect(checks).toContain('TITLE: ${{ github.event.pull_request.title }}')
+    expect(checks.match(/\$\{\{ github\.event\.pull_request\.title \}\}/g)).toHaveLength(1)
+  })
+
+  test('Dependabot opens its pull requests into dev', () => {
+    const dependabot = read('.github/dependabot.yml')
+    expect(dependabot.match(/target-branch: dev/g)).toHaveLength(2)
+    expect(dependabot).not.toContain('target-branch: main')
+  })
+})
