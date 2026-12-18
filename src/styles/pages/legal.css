@@ -156,6 +156,10 @@
   .lg-text li :where(ul, ol) {
     margin: 8px 0 0;
   }
+  /* The Cookie Policy's button stays hidden until the cookie banner's script shows it. */
+  .lg-text [hidden] {
+    display: none;
+  }
   .lg-text li > p {
     margin: 0 0 10px;
   }

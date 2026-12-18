@@ -40,9 +40,12 @@ The providers may change their cookies. Their own pages describe them: [how Goog
 ## Your choices
 
 - **The cookie banner.** The first time you visit, the Website asks whether you accept analytics and marketing cookies. Nothing in that group loads until you choose Accept. If you choose Decline, or make no choice, it stays off.
-- **Changing your mind.** Choose Cookie settings at the bottom of any page to change your choice at any time. If you decline after accepting, the Website deletes the analytics and marketing cookies it set and reloads the page.
+- **Changing your mind.** Change your choice at any time with the button at the end of this section. If you decline after accepting, the Website deletes the analytics and marketing cookies it set and reloads the page.
 - **Your browser.** Most browsers let you block or delete cookies in their settings. If you block all cookies, parts of some websites may stop working.
 - **Google Analytics.** Google offers a [browser add-on](https://tools.google.com/dlpage/gaoptout) that stops Google Analytics from collecting data on any website.
+
+<!-- Opens the cookie banner again. Its script shows it: without JavaScript nothing loads, so there is nothing to change. -->
+<p><button class="btn btn--moss btn--small" type="button" data-cookie-settings hidden>Change your cookie choice</button></p>
 
 ## Changes to this policy
 

@@ -176,10 +176,16 @@ describe('legal pages', () => {
     expect(time.text).toBe(text)
   })
 
-  test('the footer links to each, and has a way back to the cookie choice', () => {
+  test('the footer links to each', () => {
     const footer = rendered.get('/')!.querySelector('footer')!
     for (const path of ['/privacy-policy', '/terms-and-conditions-of-use', '/cookie-policy']) expect(footer.querySelector(`a[href="${path}"]`), path).not.toBeNull()
-    expect(footer.querySelector('button[data-cookie-settings]')?.text).toBe('Cookie settings')
+  })
+
+  test('the Cookie Policy has the one way back to the cookie choice, in the section that promises it', () => {
+    for (const [path, page] of rendered) expect(page.querySelectorAll('[data-cookie-settings]'), path).toHaveLength(path === '/cookie-policy' ? 1 : 0)
+    const button = rendered.get('/cookie-policy')!.querySelector('.lg-text button[data-cookie-settings]')!
+    expect(button.text).toBe('Change your cookie choice')
+    expect(button.getAttribute('type')).toBe('button')
   })
 
   test('the Terms link to the Cookie Policy they mention', () => {
