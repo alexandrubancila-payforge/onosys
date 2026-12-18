@@ -1,6 +1,7 @@
 ---
 import { CONTACT } from '../../config/site'
 import { stagger } from '../../lib/motion'
+import { withBase } from '../../lib/paths'
 
 const MORE = [
   {
@@ -28,7 +29,7 @@ const MORE = [
         <article class="ct-more-card" style={{ ...stagger(i), background: `var(--${item.color})` }} data-reveal>
           <h2>{item.title}</h2>
           <p>{item.text}</p>
-          <a class="text-link text-link--ink" href={item.href}>
+          <a class="text-link text-link--ink" href={withBase(item.href)}>
             {item.link}
           </a>
         </article>

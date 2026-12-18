@@ -71,7 +71,7 @@ src/
   assets/images/      Pictures, optimised at build: food/, people/, team/, cases/, logos/, textures/.
 public/               Files served as they are, at fixed URLs: favicon, touch icon, logo.png, social card.
 tests/                Vitest: lib/, components/, pages, conventions, data, hooks (see Tests).
-.github/              The pull request template.
+.github/              The pull request template, and workflows/pages.yml (GitHub Pages).
 .claude/
   agents/             The project's Claude Code agents (see Agents).
   skills/             Project skills: open-pr, add-photo, launch-checklist (see Skills and hooks).
@@ -216,9 +216,40 @@ SSIM 0.99 or more against the original, so the loss can't be seen. Don't lower t
 
   Only state what is true on the page.
 - **Social card.** `public/social-card.jpg` (1200 x 630) is used for every page.
-- **Links.** Internal links are plain `<a href="/about-us">`. Section links use anchors (`/#demo`), and the
-  ids must exist.
+- **Links.** Internal links, and files from `public/`, go through `withBase()` from `src/lib/paths.ts`:
+  `<a href={withBase('/about-us')}>`, `withBase('/#demo')`, `withBase('/favicon.svg')`. Never write
+  `href="/about-us"` directly: the site is also served under `/onosys` on GitHub Pages, where that link
+  breaks, and the tests refuse it written in markup. Section links use anchors (`/#demo`), and the ids must exist.
 - **Fonts** are self-hosted from Fontsource, and the two text fonts are preloaded.
+
+## Hosting
+
+The site is static files on GitHub Pages, built by `.github/workflows/pages.yml` on every push to `main`
+or `dev`. Each push rebuilds both branches and publishes them together:
+
+| Branch | Address | In search |
+|---|---|---|
+| `main` | https://alexandrubancila-payforge.github.io/onosys/ | `noindex` until launch (`SITE.indexable`) |
+| `dev` | https://alexandrubancila-payforge.github.io/onosys/dev/ | Never: built with `PUBLIC_NOINDEX=true` |
+
+- The build is `npm run build`, so a type error or a failing test stops the deploy, and the site already
+  online stays as it was. Both branches go online together, so a broken `main` also holds back `dev`.
+  After each build the workflow checks that every `href` and `src` starts with that copy's base path.
+- The base path comes from `BASE_PATH` (`/onosys`, `/onosys/dev`); without it the site builds for the
+  root of a domain, as on www.onosys.com. That is why links go through `withBase()` (see SEO, Links).
+  Canonicals, Open Graph, structured data and the sitemap always use `https://www.onosys.com`.
+- GitHub serves `about-us.html` at `/onosys/about-us`, and unknown addresses get `main`'s `404.html`
+  (also under `/onosys/dev/`).
+- Work branches are not published, and nothing runs on GitHub for a pull request: `npm run build` on your
+  machine is the check before it (see Branches and pull requests).
+- Node 22 (`.nvmrc`, and `engines` in `package.json`).
+- To see the build as GitHub Pages serves it: `BASE_PATH=/onosys npm run build`, then
+  `BASE_PATH=/onosys npx astro preview --port 4196` and open http://localhost:4196/onosys/ (in the
+  desktop app, the `github-pages` preview in `.claude/launch.json`).
+- Anyone with the link can open the site, and the repository is public. Until the demo form sends, share
+  the link with the team and the people meant to see the work, not more widely.
+- www.onosys.com still points to the old Webflow site. Moving it is a launch step (`/launch-checklist`),
+  never part of another change.
 
 ## Tests
 
@@ -230,8 +261,8 @@ container API (`tests/render.ts`), the way the build does.
 | `tests/lib/` | The helpers in `src/lib/` |
 | `tests/components/` | LogoImage, Photo, SiteHeader, DemoForm on their own |
 | `tests/pages.test.ts` | Every page: one h1 and heading order, title and description length, unique titles, alt on every image, unique ids, internal links and `#anchors` that exist, canonical and structured data, noindex on previews and the 404, the launch switch |
-| `tests/conventions.test.ts` | The rules of this file that can be read from the files: names, cascade layers, class prefixes, no photos in CSS, no `<style>` blocks, no unused images |
-| `tests/data.test.ts` | Site config, content lists, robots.txt |
+| `tests/conventions.test.ts` | The rules of this file that can be read from the files: names, cascade layers, class prefixes, no photos in CSS, no `<style>` blocks, internal links through `withBase()`, no unused images |
+| `tests/data.test.ts` | Site config, content lists, robots.txt, the GitHub Pages workflow |
 | `tests/hooks.test.ts` | The Claude Code hooks in `.claude/hooks/` |
 
 - A new page goes in `PAGES` in `tests/pages.test.ts`.
@@ -364,6 +395,8 @@ typing them.
   - the review arrows on homepage A and preview C. Preview B's slider works.
 - Sample content: the brand "Fennel & Fire", two of the three Careers roles, and the reworded reviews.
 - Previews B and C have no phone layout. They show the 1440 design scaled down.
+- Link previews (Slack, LinkedIn) show no picture yet: the social card's address is on www.onosys.com,
+  which still serves the Webflow site.
 
 ## Code style
 

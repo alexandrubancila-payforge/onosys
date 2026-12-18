@@ -1,5 +1,6 @@
 ---
 import '../../styles/components/logo.css'
+import { withBase } from '../../lib/paths'
 import Pin from './Pin.astro'
 
 /** Logo lockup, linking home. On dark ground the pin and name are paper; `light` (paper ground) makes them moss. */
@@ -12,7 +13,7 @@ interface Props {
 const { ground, small = false, light = false } = Astro.props
 ---
 
-<a class:list={['logo', { 'logo--small': small, 'logo--light': light }]} href="/" aria-label="Onosys, home">
+<a class:list={['logo', { 'logo--small': small, 'logo--light': light }]} href={withBase('/')} aria-label="Onosys, home">
   <Pin size={small ? 27.5 : 32.5} color={light ? 'var(--moss)' : 'var(--paper)'} ground={ground} dot="var(--butter)" />
   onosys
 </a>

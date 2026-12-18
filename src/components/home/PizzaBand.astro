@@ -2,6 +2,7 @@
 import pepperoniPizza from '../../assets/images/food/pepperoni-pizza.jpg'
 import { photoBackground } from '../../lib/images'
 import { stagger } from '../../lib/motion'
+import { withBase } from '../../lib/paths'
 import { joinStyles } from '../../lib/style'
 import Grain from '../brand/Grain.astro'
 import OrderCard from '../cards/OrderCard.astro'
@@ -19,7 +20,7 @@ const pizzaPhoto = await photoBackground(pepperoniPizza)
   <div class="pizza-copy" data-reveal>
     <h2 class="display display--80 on-dark">Onosys slices better.</h2>
     <p>Onosys is built for pizza and offers a comprehensive platform for managing pizza orders, delivery and menus, with a focus on customization, efficiency and flexibility.</p>
-    <a class="btn btn--butter" href="/#demo">See pizza ordering</a>
+    <a class="btn btn--butter" href={withBase('/#demo')}>See pizza ordering</a>
   </div>
   <div class="art pizza-art">
     <div class="art-frame">

@@ -15,6 +15,19 @@ Then open http://localhost:4195. To open it on a phone on the same network, use 
 `npm test` runs the unit tests. `npm run build` checks the types, runs the tests and builds the static
 site into `dist/`. `npm run preview` serves that build.
 
+## Online
+
+GitHub builds and publishes the site on every push to `main` or `dev`:
+
+- `main`: https://alexandrubancila-payforge.github.io/onosys/
+- `dev`: https://alexandrubancila-payforge.github.io/onosys/dev/
+
+Both stay out of Google until launch, and `dev` for good. The workflow is
+`.github/workflows/pages.yml`, and the details are in CLAUDE.md under "Hosting".
+
+To turn it on the first time (the repository must be public on a free GitHub plan): Settings, Pages, and
+under "Build and deployment" set Source to "GitHub Actions".
+
 ## Changes
 
 Work happens on its own branch, started from `dev`. Every change goes into `dev` through a pull request

@@ -1,0 +1,83 @@
+# Publishes the site on GitHub Pages:
+#   main  https://alexandrubancila-payforge.github.io/onosys/
+#   dev   https://alexandrubancila-payforge.github.io/onosys/dev/  (always noindex)
+# A push to either branch rebuilds both, so the site online always has the latest of each. A branch that
+# fails its build (types, tests) stops the deploy, and the site already online stays as it was.
+# See Hosting in CLAUDE.md.
+name: Pages
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; a newer push waits instead of cancelling a deploy halfway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: main
+
+      - name: Check out dev
+        uses: actions/checkout@v7
+        with:
+          ref: dev
+          path: dev
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: dev/.nvmrc
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
+
+      # A branch is built only once it has this workflow, so it supports the base path. Until the setup
+      # reaches main, only dev goes online.
+      - name: Build main and dev
+        run: |
+          set -euo pipefail
+          mkdir site
+          build() {
+            local branch=$1 base=$2 out=$3 noindex=$4
+            if [ ! -f "$branch/.github/workflows/pages.yml" ]; then
+              echo "::notice::$branch is not set up for GitHub Pages yet, so it is not published"
+              return
+            fi
+            (cd "$branch" && npm ci && BASE_PATH="$base" PUBLIC_NOINDEX="$noindex" npm run build)
+            # Every href and src of this copy must start with its own base path (withBase() in src/lib/paths.ts).
+            if grep -rnoP "(href|src)=\"(?!$base[/\"#])/[^\"]*\"" "$branch/dist" --include='*.html'; then
+              echo "::error::These addresses in $branch miss the $base base path: use withBase() from src/lib/paths.ts"
+              exit 1
+            fi
+            mkdir -p "$out"
+            cp -R "$branch/dist/." "$out/"
+          }
+          build main /onosys site false
+          build dev /onosys/dev site/dev true
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

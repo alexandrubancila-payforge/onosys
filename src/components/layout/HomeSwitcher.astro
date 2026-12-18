@@ -1,6 +1,7 @@
 ---
 import '../../styles/components/home-switcher.css'
 import { HOME_VARIANTS, type HomeVariant } from '../../config/site'
+import { withBase } from '../../lib/paths'
 
 /** Prototype control on the homepages: jump between takes A, B and C. Not part of the design. */
 interface Props {
@@ -16,7 +17,7 @@ const { current } = Astro.props
     <span class="switcher-mark" aria-hidden="true"></span>
     {
       HOME_VARIANTS.map((variant) => (
-        <a class="switcher-option" href={variant.path} aria-current={variant.id === current ? 'page' : undefined}>
+        <a class="switcher-option" href={withBase(variant.path)} aria-current={variant.id === current ? 'page' : undefined}>
           <span class="switcher-letter">{variant.id.toUpperCase()}</span>
           {variant.name}
         </a>

@@ -4,6 +4,7 @@ import managerWithTablet from '../../assets/images/people/manager-with-tablet.jp
 import { CONTACT } from '../../config/site'
 import { FINE_QUALITY, photoBackground } from '../../lib/images'
 import { stagger } from '../../lib/motion'
+import { withBase } from '../../lib/paths'
 import { joinStyles } from '../../lib/style'
 import Grain from '../brand/Grain.astro'
 import SiteHeader from '../layout/SiteHeader.astro'
@@ -83,7 +84,7 @@ const SHAPES: Shape[] = [
       </h1>
       <p class="cr-lead" data-reveal style={stagger(2)}>We work hard, and we make time to recharge.</p>
       <div class="actions" data-reveal style={stagger(3)}>
-        <a class="btn btn--butter" href="/careers#roles">See open roles</a>
+        <a class="btn btn--butter" href={withBase('/careers#roles')}>See open roles</a>
         <a class="btn btn--outline" href={`mailto:${CONTACT.jobsEmail}`}>Email your resume</a>
       </div>
     </div>
