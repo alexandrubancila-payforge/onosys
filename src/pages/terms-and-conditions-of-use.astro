@@ -1,0 +1,27 @@
+---
+import '../styles/pages/legal.css'
+import LegalHero from '../components/legal/LegalHero.astro'
+import LegalTextSection from '../components/legal/LegalTextSection.astro'
+import SiteFooter from '../components/layout/SiteFooter.astro'
+import { Content, frontmatter, getHeadings } from '../data/legal/terms-and-conditions-of-use.md'
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Terms and Conditions of Use | Onosys"
+  description="The terms for using the Onosys website and the online ordering storefronts Onosys runs with restaurant brands: permitted use, content, payments and liability."
+  breadcrumb="Terms and Conditions of Use"
+>
+  <LegalHero
+    title="Terms and Conditions of Use"
+    intro="The rules for using the Onosys website and the online ordering storefronts Onosys provides together with the restaurant brands it serves."
+    updated={frontmatter.updated}
+    path="/terms-and-conditions-of-use"
+  />
+  <main>
+    <LegalTextSection headings={getHeadings()}>
+      <Content />
+    </LegalTextSection>
+  </main>
+  <SiteFooter />
+</BaseLayout>

@@ -1,0 +1,27 @@
+---
+import '../styles/pages/legal.css'
+import LegalHero from '../components/legal/LegalHero.astro'
+import LegalTextSection from '../components/legal/LegalTextSection.astro'
+import SiteFooter from '../components/layout/SiteFooter.astro'
+import { Content, frontmatter, getHeadings } from '../data/legal/cookie-policy.md'
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Cookie Policy | Onosys"
+  description="Which cookies the Onosys website uses, what Google Analytics and HubSpot record once you accept, how long each lasts, and how to change your choice."
+  breadcrumb="Cookie Policy"
+>
+  <LegalHero
+    title="Cookie Policy"
+    intro="Which cookies the Onosys website uses, what each one does and how long it lasts, and how to accept, decline or change your choice."
+    updated={frontmatter.updated}
+    path="/cookie-policy"
+  />
+  <main>
+    <LegalTextSection headings={getHeadings()}>
+      <Content />
+    </LegalTextSection>
+  </main>
+  <SiteFooter />
+</BaseLayout>

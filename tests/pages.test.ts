@@ -1,15 +1,18 @@
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
 import type { HTMLElement } from 'node-html-parser'
 import { afterEach, beforeAll, describe, expect, test } from 'vitest'
-import { SITE } from '../src/config/site'
+import { SITE, TRACKING } from '../src/config/site'
 import NotFound from '../src/pages/404.astro'
 import AboutUs from '../src/pages/about-us.astro'
+import CookiePolicy from '../src/pages/cookie-policy.astro'
 import Careers from '../src/pages/careers.astro'
 import ContactUs from '../src/pages/contact-us.astro'
 import Home from '../src/pages/index.astro'
 import InAction from '../src/pages/onosys-in-action.astro'
 import HomeB from '../src/pages/preview/home-b.astro'
 import HomeC from '../src/pages/preview/home-c.astro'
+import PrivacyPolicy from '../src/pages/privacy-policy.astro'
+import Terms from '../src/pages/terms-and-conditions-of-use.astro'
 import { renderPage } from './render'
 
 /** SEO and link checks on every page, rendered the way the build renders it. */
@@ -20,6 +23,9 @@ const PAGES: { path: string; page: AstroComponentFactory; indexable: boolean }[]
   { path: '/onosys-in-action', page: InAction, indexable: true },
   { path: '/careers', page: Careers, indexable: true },
   { path: '/contact-us', page: ContactUs, indexable: true },
+  { path: '/privacy-policy', page: PrivacyPolicy, indexable: true },
+  { path: '/terms-and-conditions-of-use', page: Terms, indexable: true },
+  { path: '/cookie-policy', page: CookiePolicy, indexable: true },
   { path: '/preview/home-b', page: HomeB, indexable: false },
   { path: '/preview/home-c', page: HomeC, indexable: false },
   { path: '/404', page: NotFound, indexable: false },
@@ -134,3 +140,68 @@ describe('the launch switch', () => {
     }
   })
 })
+
+describe('legal pages', () => {
+  test.each([
+    ['/privacy-policy', '2024-09-03', 'September 3, 2024'],
+    ['/terms-and-conditions-of-use', '2021-08-16', 'August 16, 2021'],
+    ['/cookie-policy', '2026-12-18', 'December 18, 2026'],
+  ])('%s says when its text last changed', (path, datetime, text) => {
+    const time = rendered.get(path)!.querySelector('.lg-updated time')!
+    expect(time.getAttribute('datetime')).toBe(datetime)
+    expect(time.text).toBe(text)
+  })
+
+  test('the footer links to each, and has a way back to the cookie choice', () => {
+    const footer = rendered.get('/')!.querySelector('footer')!
+    for (const path of ['/privacy-policy', '/terms-and-conditions-of-use', '/cookie-policy']) expect(footer.querySelector(`a[href="${path}"]`), path).not.toBeNull()
+    expect(footer.querySelector('button[data-cookie-settings]')?.text).toBe('Cookie settings')
+  })
+
+  test('the Terms link to the Cookie Policy they mention', () => {
+    expect(rendered.get('/terms-and-conditions-of-use')!.querySelector('.lg-text a[href="/cookie-policy"]')).not.toBeNull()
+  })
+
+  test('the table of cookies scrolls in a box a keyboard can reach', () => {
+    const box = rendered.get('/cookie-policy')!.querySelector('.lg-table')!
+    expect(box.getAttribute('tabindex')).toBe('0')
+    expect(box.getAttribute('aria-label')).toBeTruthy()
+    expect(box.querySelector('table')).not.toBeNull()
+  })
+})
+
+describe('cookie banner', () => {
+  const launched = SITE.indexable
+  afterEach(() => {
+    SITE.indexable = launched
+  })
+
+  test('every page has one, hidden until its script finds no saved choice', () => {
+    for (const [path, html] of rendered) {
+      const banners = html.querySelectorAll('[data-cookie-banner]')
+      expect(banners.length, path).toBe(1)
+      expect(banners[0].hasAttribute('hidden'), path).toBe(true)
+    }
+  })
+
+  test('offers Accept and Decline, and links to the Cookie Policy', () => {
+    const banner = rendered.get('/')!.querySelector('[data-cookie-banner]')!
+    expect(banner.querySelectorAll('[data-cookie-choice]').map((button) => button.getAttribute('data-cookie-choice'))).toEqual(['accepted', 'declined'])
+    expect(banner.querySelector('a[href="/cookie-policy"]')).not.toBeNull()
+  })
+
+  test('before launch the page carries no tracker IDs, so nothing can load', async () => {
+    SITE.indexable = false
+    const banner = (await renderPage(Home, '/')).querySelector('[data-cookie-banner]')!
+    expect(banner.hasAttribute('data-gtm')).toBe(false)
+    expect(banner.hasAttribute('data-hubspot')).toBe(false)
+  })
+
+  test('after launch it carries the IDs, which load only once a visitor accepts', async () => {
+    SITE.indexable = true
+    const banner = (await renderPage(Home, '/')).querySelector('[data-cookie-banner]')!
+    expect(banner.getAttribute('data-gtm')).toBe(TRACKING.googleTagManager)
+    expect(banner.getAttribute('data-hubspot')).toBe(TRACKING.hubspot)
+  })
+})
+

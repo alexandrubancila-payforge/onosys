@@ -1,0 +1,127 @@
+---
+import '../../styles/components/cookie-banner.css'
+import { SITE, TRACKING } from '../../config/site'
+import { withBase } from '../../lib/paths'
+
+/**
+ * Asks once whether analytics and marketing cookies may load, and keeps the answer (src/lib/consent.ts).
+ * Hidden until its script finds no saved choice; "Cookie settings" in the footer opens it again. The tracker
+ * IDs are written into the page only on the launched site, so nothing can load before launch or on the dev
+ * copy. Every page gets it from BaseLayout.
+ */
+const live = SITE.indexable && import.meta.env.PUBLIC_NOINDEX !== 'true'
+---
+
+<section
+  class="cookies"
+  aria-labelledby="cookies-title"
+  tabindex="-1"
+  hidden
+  data-cookie-banner
+  data-gtm={live ? TRACKING.googleTagManager : undefined}
+  data-hubspot={live ? TRACKING.hubspot : undefined}
+>
+  <p class="cookies-title" id="cookies-title">Cookies</p>
+  <p class="cookies-text">
+    We’d like to use cookies to see how visitors use this site, so we can improve it. They stay off unless you
+    accept. <a href={withBase('/cookie-policy')}>Read the Cookie Policy</a>
+  </p>
+  <p class="cookies-now" data-cookie-now></p>
+  <div class="cookies-actions">
+    <button class="btn btn--butter btn--small" type="button" data-cookie-choice="accepted">Accept</button>
+    <button class="btn btn--outline btn--small" type="button" data-cookie-choice="declined">Decline</button>
+  </div>
+</section>
+
+<script>
+  import { cookieDomains, isTrackerCookie, readConsent, saveConsent, trackerScripts, type Consent } from '../../lib/consent'
+
+  declare global {
+    interface Window {
+      dataLayer?: unknown[]
+    }
+  }
+
+  const banner = document.querySelector<HTMLElement>('[data-cookie-banner]')
+
+  if (banner) {
+    // Some browsers refuse local storage when cookies are blocked: the choice then lasts until the page closes.
+    const noStorage = { getItem: () => null, setItem: () => {} }
+    let storage: Pick<Storage, 'getItem' | 'setItem'> = noStorage
+    try {
+      storage = window.localStorage
+    } catch {
+      storage = noStorage
+    }
+
+    const ids = { googleTagManager: banner.dataset.gtm, hubspot: banner.dataset.hubspot }
+    let choice = readConsent(storage)
+    let opener: HTMLElement | null = null
+    const now = banner.querySelector<HTMLElement>('[data-cookie-now]')
+
+    const loaded = () => trackerScripts(ids).some(({ id }) => document.getElementById(id))
+
+    // Once per page: accepting again from "Cookie settings" must not start Tag Manager a second time.
+    const load = () => {
+      if (loaded()) return
+      if (ids.googleTagManager) (window.dataLayer ??= []).push({ 'gtm.start': Date.now(), event: 'gtm.js' })
+      for (const { id, src } of trackerScripts(ids)) {
+        const script = document.createElement('script')
+        script.id = id
+        script.async = true
+        script.src = src
+        document.head.append(script)
+      }
+    }
+
+    // Deletes what Google Analytics and HubSpot left, on every domain they may have used.
+    const forget = () => {
+      const names = document.cookie.split(';').map((cookie) => cookie.split('=')[0].trim())
+      for (const name of names.filter(isTrackerCookie)) {
+        document.cookie = `${name}=; Max-Age=0; path=/`
+        for (const domain of cookieDomains(location.hostname)) document.cookie = `${name}=; Max-Age=0; path=/; domain=${domain}`
+      }
+    }
+
+    const open = (from: HTMLElement | null) => {
+      opener = from
+      if (now) now.textContent = choice ? `Right now, cookies are ${choice}.` : ''
+      banner.hidden = false
+      if (from) banner.focus()
+    }
+
+    const close = () => {
+      banner.hidden = true
+      opener?.focus()
+      opener = null
+    }
+
+    for (const button of banner.querySelectorAll<HTMLButtonElement>('[data-cookie-choice]')) {
+      button.addEventListener('click', () => {
+        const wasLoaded = loaded()
+        choice = button.dataset.cookieChoice as Consent
+        saveConsent(storage, choice)
+        close()
+        if (choice === 'accepted') load()
+        else {
+          forget()
+          // A script that already ran keeps running until the page reloads.
+          if (wasLoaded) location.reload()
+        }
+      })
+    }
+
+    // Escape closes the banner only when "Cookie settings" opened it: a first visit still needs an answer.
+    banner.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && opener) close()
+    })
+
+    for (const settings of document.querySelectorAll<HTMLButtonElement>('[data-cookie-settings]')) {
+      settings.hidden = false
+      settings.addEventListener('click', () => open(settings))
+    }
+
+    if (choice === 'accepted') load()
+    if (!choice) open(null)
+  }
+</script>

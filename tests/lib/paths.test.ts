@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { absoluteUrl, pagePath, withBase } from '../../src/lib/paths'
+import { absoluteUrl, pagePath, withBase, withBaseInHtml } from '../../src/lib/paths'
 
 describe('pagePath', () => {
   test.each([
@@ -58,5 +58,17 @@ describe('withBase', () => {
 describe('absoluteUrl', () => {
   test('puts the path on the production domain', () => {
     expect(absoluteUrl('/about-us', new URL('https://www.onosys.com'))).toBe('https://www.onosys.com/about-us')
+  })
+})
+
+describe('withBaseInHtml', () => {
+  const html = '<a href="/privacy-policy">Privacy</a> <a href="/#demo">Demo</a> <a href="https://www.onosys.com/">Site</a> <a href="//cdn.example.com/x">CDN</a> <a href="#top">Top</a>'
+
+  test('puts the base path in front of links from the site root only', () => {
+    expect(withBaseInHtml(html, '/onosys')).toBe('<a href="/onosys/privacy-policy">Privacy</a> <a href="/onosys/#demo">Demo</a> <a href="https://www.onosys.com/">Site</a> <a href="//cdn.example.com/x">CDN</a> <a href="#top">Top</a>')
+  })
+
+  test('changes nothing at the root of a domain', () => {
+    expect(withBaseInHtml(html, '/')).toBe(html)
   })
 })

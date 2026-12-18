@@ -39,6 +39,7 @@ newer, or 26.3 or newer: Astro and the linters need those (`engines` in `package
 | `/onosys-in-action` | `src/pages/onosys-in-action.astro` | Figma `202:2289` |
 | `/careers` | `src/pages/careers.astro` | Figma `202:2520` |
 | `/contact-us` | `src/pages/contact-us.astro` | Figma `202:2853` |
+| `/privacy-policy`, `/terms-and-conditions-of-use`, `/cookie-policy` | `src/pages/` | Not in Figma. The text is Markdown in `src/data/legal/`: Privacy and Terms copied from the live onosys.com, the Cookie Policy written for this site |
 | `/preview/home-b`, `/preview/home-c` | `src/pages/preview/` | Homepages B "Bento" (`202:541`) and C "Editorial" (`202:1099`). Design previews: `noindex`, not in the sitemap, no phone layout |
 | 404 | `src/pages/404.astro` | `noindex` |
 | `/robots.txt` | `src/pages/robots.txt.ts` | Generated |
@@ -54,15 +55,17 @@ src/
   layouts/
     BaseLayout.astro  Every page: <head> and SEO, fonts, base styles, page scaling, entrance animations.
   components/
-    <page>/           Sections used by one page: home/, about/, in-action/, careers/, contact/.
-    layout/           Site chrome: SiteHeader, CompanyMenu, SiteFooter, HomeSwitcher.
+    <page>/           Sections used by one page: home/, about/, in-action/, careers/, contact/, legal/.
+    layout/           Site chrome: SiteHeader, CompanyMenu, SiteFooter, HomeSwitcher, CookieBanner.
     sections/         Whole sections shared by pages: ClosingBand.
     cards/            Product cards drawn in the design: MenuCard, Ticket, OrderCard, ReadyCard...
     forms/            DemoForm.
     brand/            Logo, Pin, Grain, ShaderGround (the moving mesh gradient, Paper Shaders).
     ui/               Small building blocks: Band, Icon, Badge, Food, LogoImage, Photo.
   data/               Content lists, typed: brands.ts (logos, reviews), home.ts (features, news...).
-  config/site.ts      Site-wide facts: URL, the launch switch, phone, emails, nav pages, homepage paths.
+                      legal/: the Privacy Policy, the Terms and the Cookie Policy, in Markdown.
+  config/site.ts      Site-wide facts: URL, the launch switch, phone, emails, nav pages, homepage paths,
+                      the analytics IDs.
   lib/                Helpers: seo.ts (structured data), images.ts (photo formats and quality), style.ts,
                       paths.ts, motion.ts (stagger, step), icons.ts.
   styles/
@@ -104,7 +107,8 @@ Where a new piece goes:
 Never name a file after its position or a guess (`img_1.jpg`, `g_burger.jpg`, `action_2.jpg`, `Section3`).
 
 Class prefixes: homepage A and shared components have none. About `.ab-`, In action `.ia-`, Careers `.cr-`,
-Contact `.ct-`, 404 `.nf-`, preview B `.hb-`, preview C `.hc-`. A new page gets a new two-letter prefix.
+Contact `.ct-`, the legal pages `.lg-`, 404 `.nf-`, preview B `.hb-`, preview C `.hc-`. A new page gets a new
+two-letter prefix.
 
 ## How a page is put together
 
@@ -197,6 +201,12 @@ SSIM 0.99 or more against the original, so the loss can't be seen. Don't lower t
   `"surface"`), plus `style={stagger(i)}` for its place in a stagger. BaseLayout adds `.is-in` when it
   scrolls into view. Elements are only hidden once `.js` is on `<html>`, so the page reads without
   JavaScript. `prefers-reduced-motion` turns the movement off.
+- **Cookies.** The site sets no cookies of its own. `CookieBanner` (on every page, from BaseLayout) asks
+  once and keeps the answer in local storage (`src/lib/consent.ts`); "Cookie settings" in the footer opens
+  it again. Google Tag Manager and HubSpot (`TRACKING` in `src/config/site.ts`) load only after Accept, and
+  only on the launched site: never before launch, never on the dev copy. Anything else that sets cookies
+  or loads a script from another site goes through the banner too, and into the table in the Cookie
+  Policy (`src/data/legal/cookie-policy.md`).
 
 ## SEO
 
@@ -207,7 +217,8 @@ SSIM 0.99 or more against the original, so the loss can't be seen. Don't lower t
   - `pageType`: the schema.org type (`AboutPage`, `ContactPage`...).
 - One `<h1>` per page. Headings go down one level at a time.
 - **The launch switch.** `SITE.indexable` in `src/config/site.ts` is `false` until launch, so every page is
-  `noindex`. Set it to `true` when the site replaces the live one.
+  `noindex`. Set it to `true` when the site replaces the live one. It also lets the cookie banner load the
+  analytics after a visitor accepts (see Scripts and motion, Cookies).
 - **Pages kept out of search for good.** Pass `noindex` for pages that must never be indexed (previews,
   404). They get no canonical tag and no structured data, and the sitemap leaves them out (add new ones to
   its filter in `astro.config.ts`).
@@ -405,9 +416,18 @@ typing them.
 ## Not real yet
 
 - The demo form sends nothing: it shows a thank-you message. It needs an endpoint before launch.
-- These links go nowhere:
-  - LinkedIn on About;
-  - Privacy Policy and Terms in the footer.
+- LinkedIn on About goes nowhere.
+- The Cookie Policy is a draft written for this site, from the cookies Google Analytics and HubSpot document.
+  A lawyer must approve it before launch.
+- The Privacy Policy and the Terms are the live onosys.com's, word for word, with gaps they already had
+  there (only a lawyer should change them):
+  - the Privacy Policy leaves a template choice open: "up to [45/90] days", and doesn't name HubSpot, which
+    the live site and the cookie banner load;
+  - the Terms give a different Compliance Department address from the Privacy Policy;
+  - links the live Terms left empty or out: here "Privacy Policy" links to `/privacy-policy` and "Cookie
+    Policy" to `/cookie-policy`.
+- Before launch the cookie banner keeps the choice but loads nothing: no analytics run until
+  `SITE.indexable` is `true`.
 - Sample content: the brand "Fennel & Fire" (with every number in the homepage's app screens, devices and
   feature stories), two of the three Careers roles, and the reworded reviews.
 - Homepage A's first screen (the app window) and its six feature stories are code only: Figma `241:1710`

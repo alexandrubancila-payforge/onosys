@@ -29,6 +29,26 @@ export const COMPANY_PAGES = [
   { path: '/contact-us', label: 'Contact us' },
 ]
 
+/**
+ * The legal pages, linked from the footer. Their text is in src/data/legal/: Privacy and Terms copied from the
+ * live onosys.com, the Cookie Policy written for this site.
+ */
+export const LEGAL_PAGES = [
+  { path: '/privacy-policy', label: 'Privacy Policy' },
+  { path: '/terms-and-conditions-of-use', label: 'Terms and Conditions' },
+  { path: '/cookie-policy', label: 'Cookie Policy' },
+]
+
+/**
+ * The analytics the live onosys.com runs, by their IDs. They load only after a visitor chooses Accept in the
+ * cookie banner, and only on the launched site (`SITE.indexable`): never before launch and never on the dev
+ * copy, so preview visits don't reach Onosys's own reports. The Cookie Policy lists the cookies they set.
+ */
+export const TRACKING = {
+  googleTagManager: 'GTM-P7WDQZ5',
+  hubspot: '8666871',
+}
+
 /** Homepage takes. A is the real homepage; B and C are design previews kept out of search. */
 export const HOME_VARIANTS = [
   { id: 'a', name: 'Product first', path: '/' },

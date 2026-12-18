@@ -7,6 +7,7 @@ import '../styles/tokens.css'
 import '../styles/base.css'
 import bricolageFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url'
 import instrumentFont from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url'
+import CookieBanner from '../components/layout/CookieBanner.astro'
 import { SITE } from '../config/site'
 import { pagePath, withBase } from '../lib/paths'
 import { breadcrumbs, graph, organization, robotsContent, webPage, website } from '../lib/seo'
@@ -110,6 +111,7 @@ const structuredData = noindex
   <body>
     <div class="page"><slot /></div>
     <slot name="overlay" />
+    <CookieBanner />
 
     <script>
       // Plays each [data-reveal] entrance once, when the element first comes into view.
