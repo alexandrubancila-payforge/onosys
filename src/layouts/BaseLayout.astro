@@ -9,7 +9,7 @@ import bricolageFont from '@fontsource-variable/bricolage-grotesque/files/bricol
 import instrumentFont from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url'
 import { SITE } from '../config/site'
 import { pagePath, withBase } from '../lib/paths'
-import { breadcrumbs, graph, organization, webPage, website } from '../lib/seo'
+import { breadcrumbs, graph, organization, robotsContent, webPage, website } from '../lib/seo'
 
 /**
  * Every page renders inside this layout. It writes the <head> (title, description, canonical, robots,
@@ -37,10 +37,7 @@ const { title, description, breadcrumb, pageType = 'WebPage', noindex = false, l
 
 const path = pagePath(Astro.url)
 const url = new URL(path, Astro.site).href
-// A preview copy built with PUBLIC_NOINDEX=true (the dev branch online) stays out of search, whatever the
-// launch switch says.
-const indexable = SITE.indexable && !noindex && import.meta.env.PUBLIC_NOINDEX !== 'true'
-const robots = indexable ? 'index, follow, max-image-preview:large' : 'noindex'
+const robots = robotsContent({ launched: SITE.indexable, noindex, previewCopy: import.meta.env.PUBLIC_NOINDEX === 'true' })
 const socialImage = new URL('/social-card.jpg', Astro.site).href
 
 // Pages kept out of search for good (404, previews) get no canonical and no structured data.
