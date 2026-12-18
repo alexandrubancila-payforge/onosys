@@ -13,6 +13,8 @@ const year = new Date().getFullYear()
     <nav aria-label="Legal">
       <span>Copyright {year}</span>
       {LEGAL_PAGES.map((page) => <a href={withBase(page.path)}>{page.label}</a>)}
+      {/* Opens the cookie banner again. Shown by its script: without JavaScript there is nothing to choose. */}
+      <button class="footer-button" type="button" data-cookie-settings hidden>Cookie settings</button>
     </nav>
   </div>
 </footer>

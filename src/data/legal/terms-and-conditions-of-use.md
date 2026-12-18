@@ -17,7 +17,7 @@ Notwithstanding anything to the contrary herein, all transactions for the sale o
 
 Additional terms and conditions (“Additional Terms”) may also apply to specific portions, services, or features of the Website or applicable Storefront. All such additional terms and conditions are hereby incorporated by this reference into these Terms.
 
-These Terms, our Privacy Policy and our Cookie Policy, described below, and any Additional Terms constitute the sole and entire agreement between you and Onosys regarding the Website and any Storefront and supersede all prior and contemporaneous understandings, agreements, representations, and warranties, both written and oral, regarding the Website or Storefronts.
+These Terms, our Privacy Policy and our [Cookie Policy](/cookie-policy), described below, and any Additional Terms constitute the sole and entire agreement between you and Onosys regarding the Website and any Storefront and supersede all prior and contemporaneous understandings, agreements, representations, and warranties, both written and oral, regarding the Website or Storefronts.
 
 ## Storefronts
 

@@ -13,8 +13,12 @@ interface Props {
 
 const { headings } = Astro.props
 const sections = headings.filter((heading) => heading.depth === 2)
-// Markdown links can't call withBase(), so the rendered text gets the base path here.
-const html = withBaseInHtml(await Astro.slots.render('default'))
+// Markdown links can't call withBase(), so the rendered text gets the base path here. A table gets a box of
+// its own that scrolls sideways on phones; the box takes focus so a keyboard can scroll it too.
+const html = withBaseInHtml(await Astro.slots.render('default')).replace(
+  /<table>([\s\S]*?)<\/table>/g,
+  '<div class="lg-table" role="region" aria-label="Table, scrolls sideways on small screens" tabindex="0"><table>$1</table></div>',
+)
 ---
 
 <section class="band band--paper lg-doc">

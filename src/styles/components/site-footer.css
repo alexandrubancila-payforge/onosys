@@ -17,12 +17,26 @@
     font: 400 14px/20px var(--font-text);
     color: var(--mint);
   }
-  .footer nav a {
+  .footer nav a,
+  .footer-button {
     transition: color 160ms ease;
+  }
+  /* "Cookie settings" opens the banner, so it is a button, drawn like the links beside it. */
+  .footer-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .footer-button[hidden] {
+    display: none;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .footer nav a:hover {
+    .footer nav a:hover,
+    .footer-button:hover {
       color: var(--paper);
     }
   }

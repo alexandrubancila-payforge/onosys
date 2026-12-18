@@ -1,0 +1,88 @@
+/* CookieBanner.astro. Fixed to the window, outside the scaled .page like the homepage switcher, so it keeps
+   its size; that is why it uses media queries and not container queries. */
+
+@layer components {
+  .cookies {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 60;
+    display: grid;
+    gap: 14px;
+    width: min(400px, calc(100vw - 32px));
+    padding: 22px 22px 20px;
+    border-radius: 16px;
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow:
+      0 1px 2px rgba(19, 32, 27, 0.18),
+      0 6px 16px rgba(19, 32, 27, 0.16),
+      0 18px 40px rgba(19, 32, 27, 0.14);
+    animation: rise 420ms var(--ease-out) backwards;
+  }
+  /* The class sets display, which would beat the hidden attribute. */
+  .cookies[hidden] {
+    display: none;
+  }
+  .cookies:focus {
+    outline: none;
+  }
+  .cookies:focus-visible {
+    outline: 2px solid var(--butter);
+    outline-offset: 3px;
+  }
+  .cookies-title {
+    font: 700 18px/24px var(--font-head);
+    letter-spacing: -0.01em;
+  }
+  .cookies-text {
+    font: 400 15px/22px var(--font-text);
+    color: var(--mint);
+  }
+  .cookies-text a {
+    color: var(--butter);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .cookies-now {
+    font: 600 13px/18px var(--font-ticket);
+    color: var(--butter);
+  }
+  .cookies-now:empty {
+    display: none;
+  }
+  .cookies-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .cookies-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cookies .btn--butter:hover {
+      background: var(--butter-soft);
+    }
+    .cookies .btn--outline:hover {
+      background: rgb(246 241 228 / 0.12);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cookies {
+      animation: fade 200ms ease backwards;
+    }
+  }
+
+  /* Phones: the full width of the window, above everything else at the bottom. */
+  @media (max-width: 639px) {
+    .cookies {
+      right: 12px;
+      bottom: 12px;
+      left: 12px;
+      width: auto;
+      padding: 20px 18px 18px;
+    }
+  }
+}

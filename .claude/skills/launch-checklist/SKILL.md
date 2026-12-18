@@ -10,14 +10,19 @@ Work through these in order and report each one as done, not done, or needs a de
 
 1. **Placeholders.** Read "Not real yet" in CLAUDE.md. Each item there must be real or removed:
    - the demo form posts to a real endpoint and shows an error when it fails;
-   - LinkedIn, Privacy Policy and Terms point at real pages;
+   - LinkedIn points at a real page;
+   - a lawyer has approved the Cookie Policy (a draft written for this site) and the gaps listed for the
+     Privacy Policy and the Terms;
    - the review arrows on the homepage work or are gone;
    - sample content (Fennel & Fire, the two sample Careers roles, the reworded reviews) is replaced with
      content the team has approved.
 2. **URLs.** List every page of the live www.onosys.com (its sitemap) and check each one has a page here
    or a redirect planned at the host. Paths must match exactly, without a trailing slash.
 3. **The launch switch.** Set `SITE.indexable` to `true` in `src/config/site.ts`. The tests check that the
-   real pages then get `index, follow` and that the previews and the 404 stay `noindex`.
+   real pages then get `index, follow` and that the previews and the 404 stay `noindex`. The switch also
+   lets the cookie banner load Google Tag Manager and HubSpot (`TRACKING` in the same file, the live
+   site's IDs): ask the team whether they are still the ones to use, and after the switch check in a
+   browser that nothing loads before Accept, both load after it, and Decline removes their cookies.
 4. **Checks.** `npm run build` (types, tests, build), then the `seo-auditor` agent on `dist/`, then the
    pages on a phone (`npm run phone`).
 5. **The domain.** The team decides where www.onosys.com is served from. On GitHub Pages: set www.onosys.com
