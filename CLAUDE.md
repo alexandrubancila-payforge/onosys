@@ -343,7 +343,9 @@ GitHub shows the result on the pull request: a green tick, or a red cross with t
 
 Once Alexandru makes them required in the repository's rules, a pull request can't be merged until both
 are green. Dependabot (`.github/dependabot.yml`) opens a pull request into `dev` once a month with
-package and GitHub Actions updates; it goes through the same checks and the same review.
+package and GitHub Actions updates; it goes through the same checks and the same review. It skips
+TypeScript 7 for now, because `astro check` and typescript-eslint don't accept it yet (the note in
+`dependabot.yml` says when to remove that).
 
 **For people who don't write code** (the designer, for example). Talk to Claude in plain words, in any
 language. A good way to work:

@@ -97,4 +97,10 @@ describe('checks', () => {
     expect(dependabot.match(/target-branch: dev/g)).toHaveLength(2)
     expect(dependabot).not.toContain('target-branch: main')
   })
+
+  test('Dependabot skips only the major TypeScript update, which the tools cannot install yet', () => {
+    const dependabot = read('.github/dependabot.yml')
+    expect(dependabot.match(/dependency-name:/g)).toHaveLength(1)
+    expect(dependabot).toMatch(/- dependency-name: typescript\n\s+update-types: \['version-update:semver-major'\]/)
+  })
 })
