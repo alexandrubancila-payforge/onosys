@@ -143,11 +143,42 @@
     .header--light .nav-toggle {
       color: var(--ink);
     }
-    .nav-toggle[aria-expanded='true'] .nav-toggle-open,
-    .nav-toggle[aria-expanded='false'] .nav-toggle-close {
-      display: none;
+
+    /* The menu button's three lines: opening, they close in on the middle, then turn into a cross.
+       Closing plays it backwards: the cross turns back first, then its lines spread apart. */
+    .nav-toggle-icon path {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      transform-box: fill-box;
+      transform-origin: center;
+      transition:
+        rotate 200ms var(--ease-out),
+        translate 180ms var(--ease-out) 110ms,
+        opacity 120ms ease 110ms;
     }
-    .site-menu:not([hidden]) {
+    .nav-toggle[aria-expanded='true'] .nav-toggle-icon path {
+      transition:
+        translate 180ms var(--ease-out),
+        rotate 260ms var(--ease-out) 110ms,
+        opacity 100ms ease;
+    }
+    .nav-toggle[aria-expanded='true'] .nav-toggle-icon path:nth-child(1) {
+      translate: 0 5px;
+      rotate: 45deg;
+    }
+    .nav-toggle[aria-expanded='true'] .nav-toggle-icon path:nth-child(2) {
+      opacity: 0;
+    }
+    .nav-toggle[aria-expanded='true'] .nav-toggle-icon path:nth-child(3) {
+      translate: 0 -5px;
+      rotate: -45deg;
+    }
+
+    /* The menu grows out of its button, and its links drop in one after another. Closing is quicker, and
+       all at once: CLOSE_MS in SiteHeader's script hides it when it is done. */
+    .site-menu {
       position: absolute;
       top: 64px;
       right: 12px;
@@ -159,7 +190,40 @@
       border-radius: 16px;
       background: var(--white);
       box-shadow: var(--shadow-float);
-      animation: rise 220ms var(--ease-out) backwards;
+      opacity: 0;
+      transform: translateY(-10px) scale(0.94);
+      /* The menu button's centre: 20px in from the menu's right edge, 28px above its top. */
+      transform-origin: calc(100% - 20px) -28px;
+      transition:
+        opacity 180ms ease,
+        transform 220ms var(--ease-out);
+    }
+    .site-menu[hidden] {
+      display: none;
+    }
+    .site-menu.is-open {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 200ms ease,
+        transform 420ms var(--ease-out);
+    }
+    .site-menu > * {
+      --delay: calc(60ms + var(--i, 0) * 30ms);
+
+      opacity: 0;
+      transform: translateY(-6px);
+      transition:
+        opacity 120ms ease,
+        transform 120ms ease;
+    }
+    .site-menu.is-open > * {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 260ms ease var(--delay),
+        transform 380ms var(--ease-out) var(--delay),
+        background-color 160ms ease;
     }
     .site-menu a:not(.btn) {
       padding: 12px 14px;
@@ -176,6 +240,20 @@
     }
     .site-menu :where(a, button):focus-visible {
       outline-color: var(--moss);
+    }
+
+    /* Without movement the menu and its links only fade, and the icon changes at once. */
+    @media (prefers-reduced-motion: reduce) {
+      .site-menu,
+      .site-menu.is-open,
+      .site-menu > *,
+      .site-menu.is-open > * {
+        transform: none;
+      }
+      .nav-toggle-icon path,
+      .nav-toggle[aria-expanded='true'] .nav-toggle-icon path {
+        transition: none;
+      }
     }
   }
 }
