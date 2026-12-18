@@ -1,0 +1,22 @@
+---
+/**
+ * One view of the Onosys app on the first screen, drawn inside the app window: the view's bar, then the view
+ * itself (the slot).
+ */
+interface Props {
+  title: string
+  meta: string
+  /** A pulsing green dot before the meta, for live views */
+  live?: boolean
+}
+
+const { title, meta, live = false } = Astro.props
+---
+
+<div class="hero-panel-bar">
+  <span class="hero-panel-title">{title}</span>
+  <span class:list={['hero-panel-meta', live && 'hero-panel-meta--live']}>{meta}</span>
+</div>
+<div class="hero-panel-body">
+  <slot />
+</div>

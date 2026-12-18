@@ -1,24 +1,41 @@
 ---
+import agentPhoto from '../../assets/images/people/agent-with-headset.jpg'
+import courierPhoto from '../../assets/images/people/courier-on-scooter.jpg'
+import guestPhoto from '../../assets/images/people/guest-at-door.jpg'
 import { SOLUTIONS } from '../../data/home'
+import { FINE_QUALITY } from '../../lib/images'
 import { stagger } from '../../lib/motion'
 import { withBase } from '../../lib/paths'
-import CallCard from '../cards/CallCard.astro'
-import MarketCard from '../cards/MarketCard.astro'
-import MenuCard from '../cards/MenuCard.astro'
+import CallCenterWindow from '../cards/CallCenterWindow.astro'
+import MarketplacesLaptop from '../cards/MarketplacesLaptop.astro'
+import OrderingPhone from '../cards/OrderingPhone.astro'
 import Band from '../ui/Band.astro'
+import Photo from '../ui/Photo.astro'
+
+// The photo in each card's arch, in the order of SOLUTIONS. Positions and crops are in home.css.
+const PHOTOS = [
+  { src: guestPhoto, alt: 'A guest takes a takeout bag at the door' },
+  { src: courierPhoto, alt: 'A courier in an orange jacket on a scooter' },
+  { src: agentPhoto, alt: 'A call center agent with a headset, smiling' },
+]
 ---
 
 <Band tone="paper" class="solutions" id="solutions">
-  <h2 class="display" data-reveal>Three ways to order. One kitchen.</h2>
+  <h2 class="display" data-reveal>Solutions</h2>
   <p class="lead" data-reveal style={stagger(1)}>Every order lands in the same place, whichever way the guest chose.</p>
   <div class="solution-row">
     {
       SOLUTIONS.map((solution, i) => (
         <article class="solution" data-reveal style={stagger(i)}>
-          <div class="solution-stage" aria-hidden="true">
-            {i === 0 && <MenuCard />}
-            {i === 1 && <MarketCard />}
-            {i === 2 && <CallCard />}
+          <div class="solution-stage">
+            <div class="solution-scene">
+              <Photo class="solution-arch" src={PHOTOS[i].src} alt={PHOTOS[i].alt} widths={[220, 440]} sizes="220px" quality={FINE_QUALITY} />
+              <div class="solution-device" aria-hidden="true">
+                {i === 0 && <OrderingPhone />}
+                {i === 1 && <MarketplacesLaptop />}
+                {i === 2 && <CallCenterWindow />}
+              </div>
+            </div>
           </div>
           <div class="solution-body">
             <h3>{solution.title}</h3>

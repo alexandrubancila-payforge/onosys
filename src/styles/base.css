@@ -45,9 +45,12 @@
     zoom: var(--fit, 1);
   }
 
+  /* Each band is its own stack, so decor at z-index -1 (rings, grain, shader ground) paints over the band's
+     colour but under all its content: buttons and cards never get grain. */
   .band {
     position: relative;
     overflow: hidden;
+    isolation: isolate;
   }
 
   .wrap {
@@ -263,17 +266,43 @@
   /* Decor shared by many bands */
   .soft-ring {
     position: absolute;
+    z-index: -1;
     border-style: solid;
     border-color: var(--moss);
     border-radius: 50%;
   }
-  .grain {
+  /* Grain and the shader ground sit inside the 1440 .wrap, but must reach both edges of a wider band: they are
+     at least as wide as the window, centred, and the band (overflow: hidden) trims the rest. */
+  .grain,
+  .shader-ground {
     position: absolute;
-    inset: 0;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: max(100%, 100vw);
+    z-index: -1;
+    translate: -50% 0;
+    pointer-events: none;
+  }
+  .grain {
     background: url('../assets/images/textures/grain.webp') 0 0 / 512px 512px;
     mix-blend-mode: soft-light;
     opacity: 0.9;
-    pointer-events: none;
+    transition: opacity 600ms ease;
+  }
+  /* ShaderGround: Paper's canvas fades in over the band, and the still grain under it fades out. */
+  .shader-ground {
+    opacity: 0;
+    transition: opacity 900ms ease;
+  }
+  .shader-ground.is-live {
+    opacity: 1;
+  }
+  .shader-ground-canvas {
+    height: 100%;
+  }
+  .grain:has(~ .shader-ground.is-live) {
+    opacity: 0;
   }
 
   /* ---------- Motion ----------

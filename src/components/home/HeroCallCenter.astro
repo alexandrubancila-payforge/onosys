@@ -1,0 +1,45 @@
+---
+import { step } from '../../lib/motion'
+import Icon from '../ui/Icon.astro'
+import HeroPanel from './HeroPanel.astro'
+
+/*
+ * Call center (sample data): a returning guest calls Downtown. The agent sees the last order and sends it again
+ * in one step. 11.50 + 6.50 + 7.00 = 25.00. The phone number is in the 555-01xx range kept for fiction.
+ */
+const LAST_ORDER = [
+  ['1 Smash burger', '$11.50'],
+  ['1 Garlic knots', '$6.50'],
+  ['2 Iced tea', '$7.00'],
+]
+---
+
+<HeroPanel title="Call center" meta="Downtown">
+  <div class="hp-call hp-in" style={step(0)}>
+    <span class="hp-call-icon"><Icon name="phone" size={18} /></span>
+    <span class="hp-call-who">
+      <b>Maya Rivera</b>
+      <span>(614) 555-0142, 6 past orders</span>
+    </span>
+    <span class="hp-call-time">0:42</span>
+  </div>
+  <p class="hp-label hp-in" style={step(0.8)}>Last order</p>
+  <ul class="hp-lines">
+    {
+      LAST_ORDER.map(([item, price], i) => (
+        <li class="hp-in" style={step(1.1 + i * 0.3)}>
+          <span>{item}</span>
+          <span>{price}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="hp-sum hp-in" style={step(2.1)}>
+    <span>Subtotal</span>
+    <b>$25.00</b>
+  </div>
+  <div class="hp-action hp-in" style={step(2.5)}>
+    <span class="hp-was hp-btn" style={step(3.6)}>Reorder</span>
+    <span class="hp-now hp-done" style={step(3.6)}><Icon name="check" size={16} /> Sent to Downtown</span>
+  </div>
+</HeroPanel>

@@ -32,7 +32,7 @@ Node 22.12 or newer.
 
 | URL | File | Notes |
 |---|---|---|
-| `/` | `src/pages/index.astro` | Homepage A, "Product first" (Figma `202:3`) |
+| `/` | `src/pages/index.astro` | Homepage A, "Product first" (Figma `202:3`, iteration 2 `241:1710`) |
 | `/about-us` | `src/pages/about-us.astro` | Figma `202:2027` |
 | `/onosys-in-action` | `src/pages/onosys-in-action.astro` | Figma `202:2289` |
 | `/careers` | `src/pages/careers.astro` | Figma `202:2520` |
@@ -57,12 +57,12 @@ src/
     sections/         Whole sections shared by pages: ClosingBand.
     cards/            Product cards drawn in the design: MenuCard, Ticket, OrderCard, ReadyCard...
     forms/            DemoForm.
-    brand/            Logo, Pin, Grain.
+    brand/            Logo, Pin, Grain, ShaderGround (the moving mesh gradient, Paper Shaders).
     ui/               Small building blocks: Band, Icon, Badge, Food, LogoImage, Photo.
   data/               Content lists, typed: brands.ts (logos, reviews), home.ts (features, news...).
   config/site.ts      Site-wide facts: URL, the launch switch, phone, emails, nav pages, homepage paths.
   lib/                Helpers: seo.ts (structured data), images.ts (photo formats and quality), style.ts,
-                      paths.ts, motion.ts (stagger), icons.ts.
+                      paths.ts, motion.ts (stagger, step), icons.ts.
   styles/
     tokens.css        Brand tokens: colours, fonts, easing, shadows.
     base.css          Reset, layout, type, buttons, entrance motion, phone scaling helpers.
@@ -391,9 +391,11 @@ typing them.
 - The demo form sends nothing: it shows a thank-you message. It needs an endpoint before launch.
 - These links go nowhere:
   - LinkedIn on About;
-  - Privacy Policy and Terms in the footer;
-  - the review arrows on homepage A and preview C. Preview B's slider works.
-- Sample content: the brand "Fennel & Fire", two of the three Careers roles, and the reworded reviews.
+  - Privacy Policy and Terms in the footer.
+- Sample content: the brand "Fennel & Fire" (with every number in the homepage's app screens, devices and
+  feature stories), two of the three Careers roles, and the reworded reviews.
+- Homepage A's first screen (the app window) and its six feature stories are code only: Figma `241:1710`
+  still shows the earlier first screen and feature cards.
 - Previews B and C have no phone layout. They show the 1440 design scaled down.
 - Link previews (Slack, LinkedIn) show no picture yet: the social card's address is on www.onosys.com,
   which still serves the Webflow site.

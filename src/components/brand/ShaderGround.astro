@@ -1,0 +1,47 @@
+---
+import Grain from './Grain.astro'
+
+/**
+ * A moving ground for a dark band, drawn with Paper Shaders (shaders.paper.design): a slow, calm mesh
+ * gradient in close greens with a fine grain. Place it first inside a `.band`, where Grain would go. The still
+ * grain stays underneath until the shader runs, and stays if WebGL 2 is missing. Under reduced motion the
+ * shader draws one still frame. Paper pauses it off screen and in hidden tabs.
+ */
+---
+
+<Grain />
+<div class="shader-ground" aria-hidden="true" data-shader-ground>
+  <div class="shader-ground-canvas"></div>
+</div>
+
+<script>
+  import { ShaderMount, getShaderColorFromString, meshGradientFragmentShader } from '@paper-design/shaders'
+
+  // Close greens with little distortion, so it reads as soft light moving over the moss. None is lighter than
+  // #26775A, so the paper text on top keeps at least 4.5:1. The first line fills the canvas, whatever its shape.
+  const UNIFORMS = {
+    u_fit: 0, u_scale: 1, u_rotation: 0, u_originX: 0.5, u_originY: 0.5, u_offsetX: 0, u_offsetY: 0, u_worldWidth: 0, u_worldHeight: 0,
+    u_colors: ['#1F6B4F', '#196047', '#25745A', '#1C6449'].map((color) => getShaderColorFromString(color)),
+    u_colorsCount: 4,
+    u_distortion: 0.45,
+    u_swirl: 0.08,
+    u_grainMixer: 0.08,
+    u_grainOverlay: 0.26,
+  }
+  const SPEED = 0.18
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  for (const ground of document.querySelectorAll<HTMLElement>('[data-shader-ground]')) {
+    const target = ground.firstElementChild
+    if (!(target instanceof HTMLElement)) continue
+    try {
+      // Frame 4000 starts it mid-flow, and is the still frame under reduced motion. Rendered at 1x and at
+      // most 2.4 million pixels: a soft gradient needs no more.
+      new ShaderMount(target, meshGradientFragmentShader, UNIFORMS, undefined, still ? 0 : SPEED, 4000, 1, 2_400_000)
+      ground.classList.add('is-live')
+    } catch {
+      // No WebGL 2: the band keeps its flat colour and the still grain.
+    }
+  }
+</script>

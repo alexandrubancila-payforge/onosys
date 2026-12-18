@@ -1,0 +1,51 @@
+---
+import pepperoni from '../../assets/images/food/pepperoni-pizza.jpg'
+import { FINE_QUALITY } from '../../lib/images'
+import { step } from '../../lib/motion'
+import Icon from '../ui/Icon.astro'
+import Photo from '../ui/Photo.astro'
+
+/** Custom menus: a guest builds a pizza, $16.00 + $1.25 = $17.25 (sample data). */
+const OPTIONS = [
+  { label: 'Size', value: '14 in', extra: '' },
+  { label: 'Crust', value: 'Thin', extra: '' },
+  { label: 'Left half', value: 'Extra cheese', extra: '+$1.25' },
+]
+---
+
+<div class="story-art">
+  <div class="story-card story-item story-pop" style={step(0)}>
+    <Photo src={pepperoni} alt="" widths={[104, 208]} sizes="88px" quality={FINE_QUALITY} />
+    <div class="story-fill">
+      <div class="story-item-name">Pepperoni, 14 in</div>
+      <div class="story-note">Hand-stretched, San Marzano sauce</div>
+      <div class="story-strong story-item-price">$16.00</div>
+    </div>
+    <span class="story-add">
+      <span class="story-add-plus">
+        <Icon name="plus" color="var(--ink)" size={20} />
+      </span>
+      <span class="story-add-done story-pop" style={step(1.2)}>
+        <Icon name="check" color="var(--white)" size={20} />
+      </span>
+    </span>
+  </div>
+  <div class="story-card story-options story-in" style={step(2)}>
+    {
+      OPTIONS.map((option, i) => (
+        <div class="story-option story-in" style={step(i + 2.6)}>
+          <span class="story-radio" />
+          <span class="story-option-label">{option.label}</span>
+          <span class="story-fill story-strong">{option.value}</span>
+          <span class="story-note">{option.extra}</span>
+        </div>
+      ))
+    }
+  </div>
+  <div class="story-cart story-in" style={step(6)}>
+    <Icon name="cart" color="var(--paper)" size={22} />
+    <span class="story-fill">Add to order</span>
+    <b>$17.25</b>
+    <span class="story-cart-count">1</span>
+  </div>
+</div>

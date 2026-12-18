@@ -1,33 +1,32 @@
 ---
-import pepperoniPizza from '../../assets/images/food/pepperoni-pizza.jpg'
-import { photoBackground } from '../../lib/images'
+import slice from '../../assets/images/food/pizza-slice-lift.jpg'
 import { stagger } from '../../lib/motion'
 import { withBase } from '../../lib/paths'
-import { joinStyles } from '../../lib/style'
-import Grain from '../brand/Grain.astro'
 import OrderCard from '../cards/OrderCard.astro'
 import ReadyCard from '../cards/ReadyCard.astro'
 import Band from '../ui/Band.astro'
+import Photo from '../ui/Photo.astro'
 
-const pizzaPhoto = await photoBackground(pepperoniPizza)
+/*
+ * Pizza, two tiles side by side (taken from homepage B and fitted to A's 1248 grid): the message on bottle green,
+ * with soft rings rippling out of its corner, and the cheese-pull photo with an order card and a status card.
+ */
 ---
 
-<Band tone="bottle" class="pizza">
-  <div class="soft-ring pizza-ring pizza-ring--0"></div>
-  <div class="soft-ring pizza-ring pizza-ring--1"></div>
-  <div class="soft-ring pizza-ring pizza-ring--2"></div>
-  <Grain />
-  <div class="pizza-copy" data-reveal>
-    <h2 class="display display--80 on-dark">Onosys slices better.</h2>
-    <p>Onosys is built for pizza and offers a comprehensive platform for managing pizza orders, delivery and menus, with a focus on customization, efficiency and flexibility.</p>
-    <a class="btn btn--butter" href={withBase('/#demo')}>See pizza ordering</a>
-  </div>
-  <div class="art pizza-art">
-    <div class="art-frame">
-      <div class="pizza-plate" data-reveal="pop" style={stagger(1)}></div>
-      <div class="pizza-photo" data-reveal="turn" style={joinStyles(pizzaPhoto, stagger(2))} role="img" aria-label="A pepperoni pizza seen from above"></div>
-      <ReadyCard class="float-card--ready" time="6:35 PM" place="Pickup, Downtown" reveal="pop" style={stagger(8)} />
-      <OrderCard reveal="pop" style={stagger(5)} />
+<Band tone="paper" class="pizza">
+  <div class="pizza-tiles">
+    <div class="pizza-copy" data-reveal>
+      <div class="soft-ring pizza-ring pizza-ring--0" aria-hidden="true"></div>
+      <div class="soft-ring pizza-ring pizza-ring--1" aria-hidden="true"></div>
+      <div class="soft-ring pizza-ring pizza-ring--2" aria-hidden="true"></div>
+      <h2 class="display pizza-title on-dark">Onosys slices better.</h2>
+      <p>Onosys is built for pizza and offers a comprehensive platform for managing pizza orders, delivery and menus, with a focus on customization, efficiency and flexibility.</p>
+      <a class="btn btn--butter" href={withBase('/#demo')}>See pizza ordering</a>
+    </div>
+    <div class="pizza-photo" data-reveal="pop" style={stagger(1)}>
+      <Photo class="pizza-picture" src={slice} alt="A pepperoni pizza with a slice being lifted" widths={[660, 1320]} sizes="(max-width: 1023px) 100vw, 660px" />
+      <ReadyCard class="float-card--ready" time="6:35 PM" place="Pickup, Downtown" reveal="pop" style={stagger(5)} />
+      <OrderCard reveal="pop" style={stagger(3)} />
     </div>
   </div>
 </Band>

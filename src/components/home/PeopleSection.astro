@@ -1,19 +1,23 @@
 ---
-import takeoutBags from '../../assets/images/people/takeout-bags.jpg'
+import cheering from '../../assets/images/people/manager-cheering.jpg'
+import smile from '../../assets/images/people/counter-smile.jpg'
 import { PEOPLE_POINTS } from '../../data/home'
-import { photoBackground } from '../../lib/images'
 import { stagger } from '../../lib/motion'
-import Pin from '../brand/Pin.astro'
+import Grain from '../brand/Grain.astro'
 import Band from '../ui/Band.astro'
-
-const photo = await photoBackground(takeoutBags)
+import Photo from '../ui/Photo.astro'
 ---
 
-<Band tone="bottle" id="people">
+<Band tone="bottle" class="people" id="people">
+  <Grain />
   <div class="people-row">
-    <div class="pin-photo" data-reveal="pop">
-      <Pin size={460} color="var(--moss)" ground="var(--bottle)" eye="var(--white)" />
-      <div style={photo} role="img" aria-label="A team member carrying takeout bags"></div>
+    <div class="people-bento" data-reveal="pop">
+      <Photo class="people-arch" src={smile} alt="A smiling server behind the counter" widths={[507, 1014]} sizes="507px" />
+      <Photo class="people-tablet" src={cheering} alt="A manager cheering at a tablet in the kitchen" widths={[316, 632]} sizes="316px" />
+      <div class="people-note" aria-hidden="true">
+        <span class="people-chip">Client success · 9:41 AM</span>
+        <p>Your new menu is live at all 42 locations.</p>
+      </div>
     </div>
     <div>
       <h2 class="display on-dark" data-reveal style={stagger(1)}>

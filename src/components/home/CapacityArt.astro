@@ -1,0 +1,94 @@
+---
+import { step } from '../../lib/motion'
+import Icon from '../ui/Icon.astro'
+
+/*
+ * Demand and capacity: one rush at one location, from both sides (sample data). The location's side: orders per
+ * 15 minutes pass the limit of 12, those bars turn honey, and the lead time goes up from 15 to 25 minutes
+ * (8 + 11 + 15 + 13 = 47 orders). The guest side: the full slots can't be picked, so the guest gets 7:00 PM.
+ */
+const SLOTS = [
+  { time: '6:00', orders: 8 },
+  { time: '6:15', orders: 11 },
+  { time: '6:30', orders: 15 },
+  { time: '6:45', orders: 13 },
+]
+const LIMIT = 12
+const SCALE = 16
+const BAR_AREA = 130
+const total = SLOTS.reduce((sum, slot) => sum + slot.orders, 0)
+
+const PICKUP = [
+  { time: '6:30 PM', state: 'full' },
+  { time: '6:45 PM', state: 'full' },
+  { time: '7:00 PM', state: 'picked' },
+  { time: '7:15 PM', state: 'open' },
+]
+---
+
+<div class="story-art story-art--capacity">
+  <div class="story-card story-chart story-in" style={step(0)}>
+    <div class="story-strong">Orders every 15 minutes</div>
+    <div class="story-note">Elm Street, 6 to 7 PM, {total} orders</div>
+    <div class="story-cols" style={{ '--limit': `${(LIMIT / SCALE) * BAR_AREA}px`, height: `${BAR_AREA + 8}px` }}>
+      <span class="story-limit story-in" style={step(0.8)}>
+        <span class="story-limit-label">Limit {LIMIT}</span>
+      </span>
+      {
+        SLOTS.map((slot, i) => (
+          <div class="story-col">
+            <span
+              class:list={['story-col-bar', { 'story-col-bar--over': slot.orders > LIMIT }]}
+              style={{ ...step(1.2 + i * 0.6), height: `${(slot.orders / SCALE) * BAR_AREA}px` }}
+            >
+              {slot.orders}
+            </span>
+          </div>
+        ))
+      }
+    </div>
+    <div class="story-times">
+      {SLOTS.map((slot) => <span class="story-note">{slot.time}</span>)}
+    </div>
+  </div>
+
+  <div class="story-card story-lead story-pop" style={step(4)}>
+    <div class="story-note">Lead time, Elm Street</div>
+    <div class="story-lead-time">
+      <span class="story-count" style={{ ...step(4.4), '--num': '25', '--from': '15' }}></span> min
+    </div>
+    <div class="story-lead-status">
+      <span class="story-flag-dot"></span>
+      Rush: up from 15 min
+    </div>
+  </div>
+
+  <div class="story-card story-pickup story-in" style={step(5.2)}>
+    <span class="story-pickup-handle"></span>
+    <div class="story-strong">Pickup time</div>
+    <div class="story-note">Fennel &amp; Fire, Elm Street</div>
+    <div class="story-pickup-list">
+      {
+        PICKUP.map((slot, i) => (
+          <div class={`story-slot story-slot--${slot.state}`}>
+            <span>{slot.time}</span>
+            {slot.state === 'full' && (
+              <span class="story-slot-tag story-pop" style={step(6 + i * 0.4)}>
+                Full
+              </span>
+            )}
+            {slot.state === 'picked' && (
+              <span class="story-slot-check story-pop" style={step(7.2)}>
+                <Icon name="check" size={14} />
+              </span>
+            )}
+          </div>
+        ))
+      }
+    </div>
+    <div class="story-pickup-foot">
+      <Icon name="clock" size={16} />
+      Ready in about 25 min
+    </div>
+  </div>
+</div>

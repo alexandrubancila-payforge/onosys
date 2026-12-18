@@ -1,0 +1,544 @@
+/* Product screens on devices (sample brand Fennel & Fire): OrderingPhone, MarketplacesLaptop, CallCenterWindow.
+   Each is drawn at real size; the page that uses it shrinks it with `scale`. */
+
+@layer components {
+  .device-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .device-dot--success {
+    background: var(--success);
+  }
+  .device-dot--honey {
+    background: var(--honey);
+  }
+
+  /* Phone: ordering site */
+  .device-phone {
+    position: relative;
+    width: 384px;
+    height: 780px;
+    padding: 12px;
+    border-radius: 56px;
+    background: var(--ink);
+    box-shadow: 0 16px 40px rgba(19, 32, 27, 0.22);
+    color: var(--ink);
+  }
+  .phone-notch {
+    position: absolute;
+    left: 144px;
+    top: 22px;
+    width: 96px;
+    height: 26px;
+    border-radius: 13px;
+    background: var(--ink);
+  }
+  .phone-screen {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    padding: 14px 20px 20px;
+    border-radius: 44px;
+    background: var(--white);
+    overflow: hidden;
+  }
+  .phone-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font: 600 15px/18px var(--font-text);
+  }
+  .phone-battery {
+    width: 26px;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--ink);
+  }
+  .phone-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .phone-head-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .phone-brand {
+    font: 700 22px/26px var(--font-head);
+  }
+  .phone-note {
+    font: 400 13px/16px var(--font-text);
+    color: var(--slate);
+  }
+  .phone-cart {
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--moss);
+    font: 600 13px/16px var(--font-text);
+    color: var(--paper);
+  }
+  .phone-hero {
+    position: relative;
+    flex: none;
+    height: 140px;
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .phone-hero img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .phone-tag {
+    position: absolute;
+    left: 12px;
+    bottom: 13px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--butter);
+    font: 600 12px/14px var(--font-text);
+  }
+  .phone-segment {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--oat);
+  }
+  .phone-segment span {
+    flex: 1;
+    padding: 9px 0;
+    border-radius: 9px;
+    text-align: center;
+    font: 600 14px/18px var(--font-text);
+  }
+  .phone-segment .is-on {
+    background: var(--moss);
+    color: var(--paper);
+  }
+  .phone-chips {
+    display: flex;
+    gap: 8px;
+  }
+  .phone-chip {
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: var(--oat);
+    font: 600 13px/16px var(--font-text);
+  }
+  .phone-chip.is-on {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .phone-title {
+    font: 700 18px/22px var(--font-head);
+  }
+  .phone-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .phone-item:last-child {
+    border-bottom: 0;
+  }
+  .phone-item .food {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background-repeat: no-repeat;
+  }
+  .phone-item-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .phone-item-name {
+    font: 600 15px/18px var(--font-text);
+  }
+  .phone-item-detail {
+    font: 400 12px/14px var(--font-text);
+    color: var(--slate);
+  }
+  .phone-item-end {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .phone-item-price {
+    font: 600 14px/18px var(--font-text);
+  }
+  .phone-add {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: var(--mint);
+    font: 600 16px/20px var(--font-text);
+    color: var(--moss);
+  }
+  .phone-checkout {
+    display: flex;
+    justify-content: space-between;
+    margin-top: auto;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: var(--moss);
+    font: 600 15px/18px var(--font-text);
+    color: var(--paper);
+  }
+
+  /* Laptop: Marketplaces dashboard */
+  .device-laptop {
+    position: relative;
+    width: 652px;
+    height: 386px;
+    color: var(--ink);
+  }
+  .laptop-lid {
+    position: absolute;
+    left: 36px;
+    top: 0;
+    width: 580px;
+    height: 370px;
+    padding: 10px;
+    border-radius: 22px;
+    background: var(--ink);
+    box-shadow: 0 16px 40px rgba(19, 32, 27, 0.22);
+  }
+  .laptop-screen {
+    display: flex;
+    height: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .laptop-side {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 132px;
+    padding: 18px 12px;
+    background: var(--deep);
+  }
+  .laptop-logo {
+    padding: 0 8px 14px;
+    font: 700 15px/19px var(--font-head);
+    color: var(--paper);
+  }
+  .laptop-nav {
+    padding: 7px 8px;
+    border-radius: 8px;
+    font: 600 11px/13px var(--font-text);
+    color: var(--mint);
+  }
+  .laptop-nav.is-on {
+    background: var(--moss);
+    color: var(--paper);
+  }
+  .laptop-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 16px 16px;
+    background: var(--paper);
+  }
+  .laptop-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .laptop-h {
+    margin-bottom: 2px;
+    font: 700 20px/24px var(--font-head);
+  }
+  .laptop-note {
+    font: 400 11px/13px var(--font-text);
+    color: var(--slate);
+  }
+  .laptop-range {
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--oat);
+    font: 600 11px/13px var(--font-text);
+  }
+  .laptop-stats {
+    display: flex;
+    gap: 10px;
+  }
+  .laptop-stat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--white);
+  }
+  .laptop-label {
+    font: 400 10px/13px var(--font-text);
+    color: var(--slate);
+  }
+  .laptop-value {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font: 700 22px/26px var(--font-head);
+  }
+  .laptop-table {
+    padding: 2px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--white);
+  }
+  .laptop-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    border-bottom: 1px solid var(--rule);
+    font: 400 11px/13px var(--font-text);
+  }
+  .laptop-row:last-child {
+    border-bottom: 0;
+  }
+  .laptop-row > :first-child {
+    width: 120px;
+  }
+  .laptop-row > :nth-child(2) {
+    flex: 1;
+  }
+  .laptop-row > :last-child {
+    width: 40px;
+    text-align: right;
+  }
+  .laptop-row--head {
+    font-size: 10px;
+    color: var(--slate);
+  }
+  .laptop-market,
+  .laptop-count {
+    font: 600 12px/15px var(--font-text);
+  }
+  .laptop-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .laptop-status .device-dot {
+    width: 7px;
+    height: 7px;
+  }
+  .laptop-base {
+    position: absolute;
+    left: 0;
+    top: 370px;
+    width: 652px;
+    height: 16px;
+    border-radius: 4px 4px 14px 14px;
+    background: var(--ink);
+    box-shadow: 0 16px 40px rgba(19, 32, 27, 0.22);
+  }
+  .laptop-groove {
+    position: absolute;
+    left: 278px;
+    top: 0;
+    width: 96px;
+    height: 5px;
+    border-radius: 0 0 3px 3px;
+    background: var(--slate);
+  }
+
+  /* Browser window: call center app */
+  .device-window {
+    width: 540px;
+    border-radius: 16px;
+    background: var(--white);
+    box-shadow: 0 16px 40px rgba(19, 32, 27, 0.22);
+    overflow: hidden;
+    color: var(--ink);
+  }
+  .window-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 14px;
+    background: var(--oat);
+  }
+  .window-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--slate);
+  }
+  .window-address {
+    display: flex;
+    align-items: center;
+    width: 260px;
+    height: 22px;
+    padding: 0 10px;
+    border-radius: 7px;
+    background: var(--white);
+    font: 400 11px/14px var(--font-text);
+    color: var(--slate);
+  }
+  .window-app {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    background: var(--paper);
+  }
+  .window-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .window-h {
+    font: 700 18px/21px var(--font-head);
+  }
+  .window-call {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--white);
+    font: 600 11px/14px var(--font-text);
+  }
+  .window-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .window-guest,
+  .window-order {
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--white);
+  }
+  .window-guest {
+    gap: 12px;
+    width: 292px;
+  }
+  .window-order {
+    gap: 10px;
+    width: 200px;
+  }
+  .window-guest-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .window-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--mint);
+  }
+  .window-name {
+    margin-bottom: 2px;
+    font: 600 14px/18px var(--font-text);
+  }
+  .window-note {
+    font: 400 11px/14px var(--font-text);
+    color: var(--slate);
+  }
+  .window-last {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    background: var(--oat);
+  }
+  .window-label {
+    font: 400 10px/13px var(--font-text);
+    color: var(--slate);
+  }
+  .window-last-order {
+    font: 600 12px/14px var(--font-text);
+  }
+  .window-favorites {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .window-chips {
+    display: flex;
+    gap: 6px;
+  }
+  .window-chip {
+    padding: 5px 8px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    font: 600 10px/13px var(--font-text);
+  }
+  .window-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .window-actions .window-btn {
+    flex: 1;
+  }
+  .window-btn {
+    padding: 9px 0;
+    border: 1px solid var(--ink);
+    border-radius: 10px;
+    text-align: center;
+    font: 600 12px/14px var(--font-text);
+  }
+  .window-btn--fill {
+    border-color: var(--moss);
+    background: var(--moss);
+    color: var(--paper);
+  }
+  .window-order-h {
+    font: 700 15px/18px var(--font-head);
+  }
+  .window-pickup {
+    align-self: flex-start;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--mint);
+    font: 600 10px/13px var(--font-text);
+    color: var(--bottle);
+  }
+  .window-line,
+  .window-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font: 400 11px/14px var(--font-text);
+  }
+  .window-line strong {
+    font-weight: 600;
+  }
+  .window-rule {
+    height: 1px;
+    background: var(--rule);
+  }
+  .window-total span {
+    font: 600 12px/14px var(--font-text);
+  }
+  .window-total strong {
+    font: 700 16px/20px var(--font-head);
+  }
+}

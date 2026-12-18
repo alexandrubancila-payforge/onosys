@@ -5,7 +5,13 @@ import Band from '../ui/Band.astro'
 import Icon from '../ui/Icon.astro'
 import LogoImage from '../ui/LogoImage.astro'
 
-/** Client reviews. The arrows are not wired yet (see README, "Not real yet"). */
+/**
+ * Client reviews as an endless slider: three cards in view, the next one waiting under the faded edge. The
+ * arrows, a swipe or a trackpad move it one card at a time, and after the last card the first comes round
+ * again (the script adds a hidden copy of the set and jumps back by one set when it gets there). While it is on
+ * screen it moves on by itself every 6 s, holding while hovered or focused. Cards grow to the longest quote,
+ * all to the same height.
+ */
 interface Props {
   tone?: 'paper' | 'oat'
   class?: string
@@ -14,19 +20,19 @@ interface Props {
 const { tone = 'paper', class: className } = Astro.props
 ---
 
-<Band tone={tone} class={className}>
+<Band tone={tone} class:list={['reviews', className]}>
   <div class="head-row" data-reveal>
     <h2 class="display">What brands say.</h2>
     <div class="arrows">
-      <button class="arrow" type="button" aria-label="Previous reviews">
+      <button class="arrow" type="button" aria-label="Previous review" data-reviews-prev>
         <Icon name="previous" />
       </button>
-      <button class="arrow arrow--fill" type="button" aria-label="Next reviews">
+      <button class="arrow arrow--fill" type="button" aria-label="Next review" data-reviews-next>
         <Icon name="next" />
       </button>
     </div>
   </div>
-  <div class="review-row">
+  <div class="review-row" role="region" aria-label="Reviews" tabindex="0" data-reviews>
     {
       REVIEWS.map((review, i) => (
         <figure class="review" data-reveal style={stagger(i)}>
@@ -40,3 +46,103 @@ const { tone = 'paper', class: className } = Astro.props
     }
   </div>
 </Band>
+
+<script>
+  const AUTO_MS = 6000
+
+  for (const track of document.querySelectorAll<HTMLElement>('[data-reviews]')) {
+    const band = track.closest('.band')
+    const prev = band?.querySelector<HTMLButtonElement>('[data-reviews-prev]')
+    const next = band?.querySelector<HTMLButtonElement>('[data-reviews-next]')
+    const originals = [...track.querySelectorAll<HTMLElement>('.review')]
+    if (!prev || !next || originals.length < 2) continue
+
+    // A second, hidden copy of the set follows the first, so the row can always move on.
+    for (const card of originals) {
+      const copy = card.cloneNode(true) as HTMLElement
+      copy.removeAttribute('data-reveal')
+      copy.removeAttribute('style')
+      copy.setAttribute('aria-hidden', 'true')
+      copy.inert = true
+      track.append(copy)
+    }
+    const cards = [...track.querySelectorAll<HTMLElement>('.review')]
+    const count = originals.length
+
+    const still = matchMedia('(prefers-reduced-motion: reduce)')
+    const behavior = (): ScrollBehavior => (still.matches ? 'auto' : 'smooth')
+    // Offsets and scrollLeft are both in the track's own, unzoomed pixels.
+    const offsetOf = (card: HTMLElement) => card.offsetLeft - cards[0].offsetLeft
+    const setWidth = () => offsetOf(cards[count])
+    const jump = (left: number) => track.scrollTo({ left, behavior: 'instant' })
+    const current = () => {
+      let best = 0
+      cards.forEach((card, i) => {
+        if (Math.abs(offsetOf(card) - track.scrollLeft) < Math.abs(offsetOf(cards[best]) - track.scrollLeft)) best = i
+      })
+      return best
+    }
+    const go = (index: number) => track.scrollTo({ left: offsetOf(cards[index]), behavior: behavior() })
+
+    // Once a move ends inside the copy, jump back to the same card in the first set: it looks the same.
+    const settle = () => {
+      if (track.scrollLeft >= setWidth() - 2) jump(track.scrollLeft - setWidth())
+    }
+    let settleTimer = 0
+    track.addEventListener(
+      'scroll',
+      () => {
+        clearTimeout(settleTimer)
+        settleTimer = window.setTimeout(settle, 140)
+      },
+      { passive: true },
+    )
+
+    const forward = () => go(Math.min(current() + 1, cards.length - 1))
+    const back = () => {
+      let at = current()
+      if (at === 0) {
+        jump(setWidth())
+        at = count
+      }
+      go(at - 1)
+    }
+
+    // Moving on by itself while it is on screen and nobody is using it.
+    let visible = false
+    let held = false
+    let timer = 0
+    const schedule = () => {
+      clearTimeout(timer)
+      if (still.matches || !visible || held || document.hidden) return
+      timer = window.setTimeout(() => {
+        forward()
+        schedule()
+      }, AUTO_MS)
+    }
+
+    prev.addEventListener('click', () => {
+      back()
+      schedule()
+    })
+    next.addEventListener('click', () => {
+      forward()
+      schedule()
+    })
+    for (const type of ['pointerdown', 'wheel', 'keydown'] as const) track.addEventListener(type, schedule, { passive: true })
+    for (const el of [track, prev.parentElement]) {
+      el?.addEventListener('pointerenter', () => ((held = true), schedule()))
+      el?.addEventListener('pointerleave', () => ((held = false), schedule()))
+    }
+    track.addEventListener('focusin', () => ((held = true), schedule()))
+    track.addEventListener('focusout', () => ((held = false), schedule()))
+    document.addEventListener('visibilitychange', schedule)
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting
+        schedule()
+      },
+      { threshold: 0.5 },
+    ).observe(track)
+  }
+</script>

@@ -1,0 +1,45 @@
+---
+import burger from '../../assets/images/food/smash-burger.jpg'
+import { step } from '../../lib/motion'
+import Food from '../ui/Food.astro'
+import Icon from '../ui/Icon.astro'
+import HeroPanel from './HeroPanel.astro'
+
+/*
+ * Marketplaces (sample data): the smash burger sells out at Elm Street. One switch, and it is paused on the
+ * brand's own ordering site and on every marketplace, one after another.
+ */
+const CHANNELS = ['Online ordering', 'DoorDash', 'Uber Eats', 'Grubhub']
+---
+
+<HeroPanel title="Marketplaces" meta="Elm Street">
+  <div class="hp-item hp-in" style={step(0)}>
+    <Food image={burger} position="42% 62%" zoom="210%" />
+    <span class="hp-item-text">
+      <b>Smash burger</b>
+      <span>$11.50, on {CHANNELS.length} menus</span>
+    </span>
+    <span class="hp-flip hp-flip--label" style={step(1.2)}>
+      <span class="hp-was">In stock</span>
+      <span class="hp-now">Sold out</span>
+    </span>
+    <span class="hp-switch" style={step(1.2)}><i></i></span>
+  </div>
+  <ul class="hp-channels">
+    {
+      CHANNELS.map((channel, i) => (
+        <li class="hp-channel hp-in" style={step(0.4 + i * 0.25)}>
+          <span>{channel}</span>
+          <span class="hp-flip" style={step(2 + i * 0.4)}>
+            <span class="hp-was hp-status">Live</span>
+            <span class="hp-now hp-status hp-status--info">Paused</span>
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="hp-foot hp-in" style={step(3.8)}>
+    <Icon name="check" size={16} />
+    Updated on {CHANNELS.length} channels
+  </div>
+</HeroPanel>

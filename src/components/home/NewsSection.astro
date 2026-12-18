@@ -1,8 +1,10 @@
 ---
+import hands from '../../assets/images/people/hands-on-phone.jpg'
 import { NEWS } from '../../data/home'
 import { stagger } from '../../lib/motion'
 import { withBase } from '../../lib/paths'
 import Band from '../ui/Band.astro'
+import Photo from '../ui/Photo.astro'
 ---
 
 <Band tone="oat" id="news">
@@ -14,6 +16,24 @@ import Band from '../ui/Band.astro'
     {
       NEWS.map((item, i) => (
         <article class="news" data-reveal style={stagger(i)}>
+          <div class={`news-cover news-cover--${item.cover}`} aria-hidden="true">
+            {item.cover === 'photo' && <Photo src={hands} alt="" widths={[343, 686]} sizes="(max-width: 1023px) 100vw, 343px" />}
+            {item.cover === 'rings' && (
+              <svg viewBox="0 0 344 200" preserveAspectRatio="xMidYMid slice">
+                <circle cx="172" cy="100" r="193" />
+                <circle cx="172" cy="100" r="133" />
+                <circle cx="172" cy="100" r="73" />
+                <circle class="news-dot" cx="172" cy="100" r="36" />
+              </svg>
+            )}
+            {item.cover === 'circles' && (
+              <svg viewBox="0 0 344 200" preserveAspectRatio="xMidYMid slice">
+                <circle cx="95" cy="161" r="65" fill="var(--moss)" />
+                <circle cx="172" cy="105" r="65" fill="var(--bottle)" />
+                <circle cx="249" cy="161" r="65" fill="var(--moss)" />
+              </svg>
+            )}
+          </div>
           <time datetime={item.iso}>{item.date}</time>
           <h3>{item.title}</h3>
           <p class="body">{item.text}</p>

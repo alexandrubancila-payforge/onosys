@@ -1,23 +1,132 @@
 ---
-import { FEATURES } from '../../data/home'
+import { FEATURE_STORIES } from '../../data/home'
 import { stagger } from '../../lib/motion'
 import Band from '../ui/Band.astro'
 import Icon from '../ui/Icon.astro'
+import CapacityArt from './CapacityArt.astro'
+import ChannelsArt from './ChannelsArt.astro'
+import FulfillmentArt from './FulfillmentArt.astro'
+import IntegrationsArt from './IntegrationsArt.astro'
+import LocationsArt from './LocationsArt.astro'
+import ModifiersArt from './ModifiersArt.astro'
+
+/*
+ * Six feature stories behind tabs. The open tab's line fills while its story plays, then the next tab opens.
+ * It waits until the panels are on screen, pauses while the pointer is over the section, and stops for good
+ * once someone picks a tab. With reduced motion nothing moves on its own.
+ */
+const ART = {
+  integrations: IntegrationsArt,
+  channels: ChannelsArt,
+  fulfillment: FulfillmentArt,
+  capacity: CapacityArt,
+  menus: ModifiersArt,
+  locations: LocationsArt,
+}
 ---
 
-<Band tone="paper">
+<Band tone="paper" class="stories" id="features">
   <h2 class="display" data-reveal>What every location gets.</h2>
-  <div class="feature-grid">
-    {
-      FEATURES.map((feature, i) => (
-        <article class="feature" data-reveal style={stagger(i)}>
-          <div class="icon-badge">
-            <Icon name={feature.icon} color="var(--butter)" />
-          </div>
-          <h3>{feature.title}</h3>
-          <p class="body">{feature.text}</p>
-        </article>
-      ))
-    }
+  <div class="stories-body" data-stories>
+    <div class="story-tabs" role="tablist" aria-label="Features" data-reveal style={stagger(1)}>
+      {
+        FEATURE_STORIES.map((story, i) => (
+          <button class:list={['story-tab', `story-tab--${story.tone}`]} type="button" role="tab" id={`story-tab-${story.id}`} aria-controls={`story-${story.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+            <span class="story-tab-icon">
+              <Icon name={story.icon} size={18} />
+            </span>
+            {story.tab}
+          </button>
+        ))
+      }
+    </div>
+    <div class="story-panels" data-reveal style={stagger(2)}>
+      {
+        FEATURE_STORIES.map((story, i) => {
+          const Art = ART[story.id]
+          return (
+            <div class:list={['story', `story--${story.tone}`]} id={`story-${story.id}`} role="tabpanel" aria-labelledby={`story-tab-${story.id}`} data-active={i === 0 ? '' : undefined}>
+              <div class="story-copy">
+                <h3>{story.title}</h3>
+                <p>{story.text}</p>
+              </div>
+              <div class="story-stage" aria-hidden="true">
+                <Art />
+              </div>
+            </div>
+          )
+        })
+      }
+    </div>
   </div>
 </Band>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-stories]')) {
+    const tabList = root.querySelector<HTMLElement>('[role="tablist"]')
+    const panelBox = root.querySelector<HTMLElement>('.story-panels')
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls') ?? ''))
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let current = 0
+
+    const open = (index: number, focus = false) => {
+      current = (index + tabs.length) % tabs.length
+      tabs.forEach((tab, i) => {
+        const on = i === current
+        tab.setAttribute('aria-selected', String(on))
+        tab.tabIndex = on ? 0 : -1
+        panels[i]?.toggleAttribute('data-active', on)
+        if (panels[i]) panels[i].inert = !on
+      })
+      const tab = tabs[current]
+      if (focus) tab.focus()
+      // Keep the open tab in view where the tabs scroll sideways (phones), without moving the page.
+      if (tabList && tabList.scrollWidth > tabList.clientWidth) {
+        tabList.scrollTo({ left: tab.offsetLeft - 20, behavior: still ? 'auto' : 'smooth' })
+      }
+    }
+    const stop = () => root.removeAttribute('data-playing')
+
+    // The closed stories are only hidden once this runs (see home.css), so they only go inert now.
+    panels.forEach((panel, i) => {
+      if (panel) panel.inert = i !== current
+    })
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => {
+        stop()
+        open(i)
+      })
+      // The open tab's line has filled: move on to the next story.
+      tab.addEventListener('animationend', (event) => {
+        if (event.animationName === 'story-progress' && root.hasAttribute('data-playing')) open(current + 1)
+      })
+    })
+    tabList?.addEventListener('keydown', (event) => {
+      const moves: Record<string, number> = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: tabs.length - 1 }
+      if (!(event.key in moves)) return
+      event.preventDefault()
+      stop()
+      open(moves[event.key], true)
+    })
+
+    // Stories play once the panels are well on screen, and the timer rests while they are not.
+    if (panelBox) {
+      new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            if (!root.hasAttribute('data-seen')) {
+              root.setAttribute('data-seen', '')
+              if (!still) root.setAttribute('data-playing', '')
+            }
+            root.removeAttribute('data-paused')
+          } else if (root.hasAttribute('data-seen')) {
+            root.setAttribute('data-paused', '')
+          }
+        },
+        { threshold: 0.45 },
+      ).observe(panelBox)
+    }
+  }
+</script>
