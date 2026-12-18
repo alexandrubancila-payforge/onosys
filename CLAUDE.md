@@ -380,6 +380,12 @@ agent".
 
 **Hooks** (`.claude/settings.json`, scripts in `.claude/hooks/`):
 
+- `start-check.mjs`: before Claude starts on each message, it fetches `dev` from GitHub (at most once a
+  minute) and tells Claude when this checkout is behind it, is on `dev` or `main`, is on a branch already
+  merged, or misses commits pushed to its own branch (after a review, say). It also names the project skill
+  or agent that fits the message (`open-pr` for a pull request, `add-photo` for a picture...) and the design
+  skills for the step, so Claude says when one is missing and should be added. It only adds notes and
+  never blocks; without a network it uses the last fetched copy.
 - `check-on-stop.mjs`: when Claude finishes with uncommitted changes to the site, it runs the tests and
   the linters and sends any failure back, so Claude fixes it before stopping.
 - `figma-use-first.mjs`: refuses a write to Figma (`use_figma`) until the `figma-use` skill is loaded in the
