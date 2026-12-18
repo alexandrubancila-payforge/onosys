@@ -1,0 +1,44 @@
+---
+import pepperoni from '../../assets/images/food/pepperoni-pizza.jpg'
+import { FINE_QUALITY } from '../../lib/images'
+import Icon from '../ui/Icon.astro'
+import Photo from '../ui/Photo.astro'
+
+/**
+ * The guest's side of the first screen: a guest's phone with the brand's own app (sample brand Fennel & Fire),
+ * just after they ordered. The same order lands in the Onosys window as "New order #487":
+ * $16.00 pepperoni + $11.50 burger = $27.50. Decorative: the window carries the description.
+ */
+---
+
+<div class="hero-phone" aria-hidden="true">
+  <span class="hero-tag hero-tag--guest">
+    <Icon name="user" size={14} />
+    Your guest
+  </span>
+  <div class="hero-phone-screen">
+    <div class="hero-phone-status">
+      <span>9:41</span>
+      <i></i>
+    </div>
+    <div class="hero-phone-brand">
+      <span class="hero-phone-logo">F</span>
+      Fennel &amp; Fire
+    </div>
+    <Photo src={pepperoni} alt="" widths={[150, 300]} sizes="150px" quality={FINE_QUALITY} pictureClass="hero-phone-photo" class="hero-phone-img" />
+    <div class="hero-phone-done">
+      <span class="hero-phone-check"><Icon name="check" size={14} /></span>
+      Thanks, Lena!
+    </div>
+    <div class="hero-phone-note">Order #487 is in. Pickup at 6:35 PM.</div>
+    <div class="hero-phone-steps">
+      <i class="is-done"></i>
+      <i class="is-now"></i>
+      <i></i>
+    </div>
+    <div class="hero-phone-total">
+      <span>2 items</span>
+      <b>$27.50</b>
+    </div>
+  </div>
+</div>

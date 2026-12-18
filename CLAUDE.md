@@ -40,7 +40,8 @@ newer, or 26.3 or newer: Astro and the linters need those (`engines` in `package
 | `/careers` | `src/pages/careers.astro` | Figma `202:2520` |
 | `/contact-us` | `src/pages/contact-us.astro` | Figma `202:2853` |
 | `/privacy-policy`, `/terms-and-conditions-of-use`, `/cookie-policy` | `src/pages/` | Not in Figma. The text is Markdown in `src/data/legal/`: Privacy and Terms copied from the live onosys.com, the Cookie Policy written for this site |
-| `/preview/home-b`, `/preview/home-c` | `src/pages/preview/` | Homepages B "Bento" (`202:541`) and C "Editorial" (`202:1099`). Design previews: `noindex`, not in the sitemap, no phone layout |
+| `/preview/home-b`, `/preview/home-c` | `src/pages/preview/` | Homepages B "Bento" (`202:541`) and C "Editorial" (`202:1099`). Design previews: `noindex`, not in the sitemap, no phone layout. C is not offered in the switcher |
+| `/preview/home-d` | `src/pages/preview/home-d.astro` | Homepage D "Seamless": A's sections on one ground, dark sections as rounded islands, Solutions as a stack of wide cards (`SolutionsSection layout="stack"`). Code only. `noindex`, phone layout from A |
 | 404 | `src/pages/404.astro` | `noindex` |
 | `/robots.txt` | `src/pages/robots.txt.ts` | Generated |
 | `/sitemap-index.xml` | `@astrojs/sitemap` | Generated at build, leaves out `/preview/` and the 404 |
@@ -107,8 +108,8 @@ Where a new piece goes:
 Never name a file after its position or a guess (`img_1.jpg`, `g_burger.jpg`, `action_2.jpg`, `Section3`).
 
 Class prefixes: homepage A and shared components have none. About `.ab-`, In action `.ia-`, Careers `.cr-`,
-Contact `.ct-`, the legal pages `.lg-`, 404 `.nf-`, preview B `.hb-`, preview C `.hc-`. A new page gets a new
-two-letter prefix.
+Contact `.ct-`, the legal pages `.lg-`, 404 `.nf-`, preview B `.hb-`, preview C `.hc-`, preview D `.hd-`. A new
+page gets a new two-letter prefix.
 
 ## How a page is put together
 
@@ -233,7 +234,8 @@ SSIM 0.99 or more against the original, so the loss can't be seen. Don't lower t
 - **Links.** Internal links, and files from `public/`, go through `withBase()` from `src/lib/paths.ts`:
   `<a href={withBase('/about-us')}>`, `withBase('/#demo')`, `withBase('/favicon.svg')`. Never write
   `href="/about-us"` directly: the site is also served under `/onosys` on GitHub Pages, where that link
-  breaks, and the tests refuse it written in markup. Section links use anchors (`/#demo`), and the ids must exist.
+  breaks, and the tests refuse it written in markup. Section links use anchors (`/#demo`), and the ids must
+  exist. A link to a section of the page it is on can be a plain `#demo`.
 - **Fonts** are self-hosted from Fontsource, and the two text fonts are preloaded.
 
 ## Hosting
@@ -438,8 +440,8 @@ typing them.
   `SITE.indexable` is `true`.
 - Sample content: the brand "Fennel & Fire" (with every number in the homepage's app screens, devices and
   feature stories), two of the three Careers roles, and the reworded reviews.
-- Homepage A's first screen (the app window) and its six feature stories are code only: Figma `241:1710`
-  still shows the earlier first screen and feature cards.
+- Homepage A's first screen (the app window and the guest's phone) and its six feature stories are code
+  only: Figma `241:1710` still shows the earlier first screen and feature cards. Preview D is code only too.
 - Previews B and C have no phone layout. They show the 1440 design scaled down.
 - Link previews (Slack, LinkedIn) show no picture yet: the social card's address is on www.onosys.com,
   which still serves the Webflow site.

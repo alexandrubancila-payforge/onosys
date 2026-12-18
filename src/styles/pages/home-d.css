@@ -1,0 +1,62 @@
+/* Homepage D, "seamless" (pages/preview/home-d.astro): homepage A's sections on one paper ground. Prefix hd-. */
+
+@layer preview {
+  /* One ground for the whole page: the light sections lose their own colour, so they run into each other. */
+  .hd-page {
+    --island-r: 40px;
+    padding-bottom: 16px;
+  }
+  .hd-page :is(.band--paper, .band--oat, .band--white) {
+    background: transparent;
+  }
+  /* No rule between the logo strip and Solutions: the ground just runs on. */
+  .hd-page .trusted {
+    border-bottom: 0;
+  }
+  /* The news cards were paper on A's oat band. On the one paper ground they are white, like the review cards. */
+  .hd-page .news {
+    background: var(--white);
+  }
+
+  /* The dark sections become islands: inset from the window, round at the corners, at most 1600 wide on very
+     wide screens. Their 1440 .wrap is centred back over the window, so the content lines up with the rest. */
+  .hd-page :is(.band--moss, .band--bottle, .footer) {
+    margin-inline: max(16px, calc((100% - 1600px) / 2));
+    border-radius: var(--island-r);
+  }
+  .hd-page :is(.band--moss, .band--bottle, .footer) > .wrap {
+    margin-inline: calc(50% - 720px);
+  }
+  .hd-page .hero {
+    margin-top: 16px;
+  }
+  .hd-page .people {
+    margin-block: 24px;
+  }
+
+  /* The demo and the footer are one island: the moss darkens into the footer's green, with no edge. */
+  .hd-page #demo {
+    margin-top: 24px;
+    border-radius: var(--island-r) var(--island-r) 0 0;
+    background: linear-gradient(to bottom, var(--moss) 0, var(--moss) calc(100% - 320px), var(--deep) 100%);
+  }
+  .hd-page .footer {
+    border-radius: 0 0 var(--island-r) var(--island-r);
+  }
+
+  /* Phones and small tablets: smaller islands, and the .wrap is fluid again. */
+  @container page (max-width: 1023px) {
+    .hd-page {
+      --island-r: 28px;
+    }
+    .hd-page :is(.band--moss, .band--bottle, .footer) {
+      margin-inline: 8px;
+    }
+    .hd-page :is(.band--moss, .band--bottle, .footer) > .wrap {
+      margin-inline: 0;
+    }
+    .hd-page .hero {
+      margin-top: 8px;
+    }
+  }
+}
