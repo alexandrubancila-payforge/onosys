@@ -77,6 +77,11 @@ describe('components', () => {
     expect(withStyle).toEqual([])
   })
 
+  test('internal links and site files go through withBase(), so they work under a base path', () => {
+    const hardCoded = files('src').filter((file) => file.endsWith('.astro') && /\b(href|src)="\/(?!\/)/.test(read(file)))
+    expect(hardCoded).toEqual([])
+  })
+
   test('every image in src/assets is used', () => {
     const code = files('src').filter((file) => /\.(astro|ts|css)$/.test(file)).map(read).join('\n')
     const unused = files('src/assets/images').filter((file) => !code.includes(relative('src/assets/images', file)))

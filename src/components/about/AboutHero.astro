@@ -2,6 +2,7 @@
 import takeoutBags from '../../assets/images/people/takeout-bags.jpg'
 import { photoBackground } from '../../lib/images'
 import { stagger } from '../../lib/motion'
+import { withBase } from '../../lib/paths'
 import { joinStyles } from '../../lib/style'
 import Grain from '../brand/Grain.astro'
 import SiteHeader from '../layout/SiteHeader.astro'
@@ -40,8 +41,8 @@ const LEAD =
       </h1>
       <p class="lead lead--mint ab-lead" data-reveal style={stagger(2)}>{LEAD}</p>
       <div class="actions" data-reveal style={stagger(3)}>
-        <a class="btn btn--butter" href="/contact-us">Schedule a demo</a>
-        <a class="btn btn--outline" href="/about-us#leadership">Meet the team</a>
+        <a class="btn btn--butter" href={withBase('/contact-us')}>Schedule a demo</a>
+        <a class="btn btn--outline" href={withBase('/about-us#leadership')}>Meet the team</a>
       </div>
     </div>
   </div>

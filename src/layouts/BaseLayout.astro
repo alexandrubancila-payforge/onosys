@@ -8,7 +8,7 @@ import '../styles/base.css'
 import bricolageFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url'
 import instrumentFont from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url'
 import { SITE } from '../config/site'
-import { pagePath } from '../lib/paths'
+import { pagePath, withBase } from '../lib/paths'
 import { breadcrumbs, graph, organization, webPage, website } from '../lib/seo'
 
 /**
@@ -37,7 +37,10 @@ const { title, description, breadcrumb, pageType = 'WebPage', noindex = false, l
 
 const path = pagePath(Astro.url)
 const url = new URL(path, Astro.site).href
-const robots = SITE.indexable && !noindex ? 'index, follow, max-image-preview:large' : 'noindex'
+// A preview copy built with PUBLIC_NOINDEX=true (the dev branch online) stays out of search, whatever the
+// launch switch says.
+const indexable = SITE.indexable && !noindex && import.meta.env.PUBLIC_NOINDEX !== 'true'
+const robots = indexable ? 'index, follow, max-image-preview:large' : 'noindex'
 const socialImage = new URL('/social-card.jpg', Astro.site).href
 
 // Pages kept out of search for good (404, previews) get no canonical and no structured data.
@@ -66,9 +69,9 @@ const structuredData = noindex
     {!noindex && <link rel="canonical" href={url} />}
     <meta name="robots" content={robots} />
     <meta name="theme-color" content={SITE.themeColor} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />

@@ -1,6 +1,6 @@
 ---
 import { COMPANY_PAGES } from '../../config/site'
-import { pagePath } from '../../lib/paths'
+import { pagePath, withBase } from '../../lib/paths'
 
 /** "Company" in the header: a small menu of the inner pages. Opens on hover for a mouse, on click otherwise. */
 const path = pagePath(Astro.url)
@@ -11,7 +11,7 @@ const path = pagePath(Astro.url)
   <div class="company-menu" id="company-menu">
     {
       COMPANY_PAGES.map((page) => (
-        <a href={page.path} aria-current={page.path === path ? 'page' : undefined} tabindex="-1">
+        <a href={withBase(page.path)} aria-current={page.path === path ? 'page' : undefined} tabindex="-1">
           {page.label}
         </a>
       ))

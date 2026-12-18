@@ -6,6 +6,7 @@ import SiteFooter from '../components/layout/SiteFooter.astro'
 import SiteHeader from '../components/layout/SiteHeader.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { stagger } from '../lib/motion'
+import { withBase } from '../lib/paths'
 ---
 
 <BaseLayout
@@ -25,8 +26,8 @@ import { stagger } from '../lib/motion'
         <h1 class="display display--80 on-dark" data-reveal style={stagger(2)}>This page went out for delivery.</h1>
         <p class="lead lead--mint nf-lead" data-reveal style={stagger(3)}>The address may have changed, or the page no longer exists.</p>
         <div class="actions nf-actions" data-reveal style={stagger(4)}>
-          <a class="btn btn--butter" href="/">Go to the homepage</a>
-          <a class="btn btn--outline" href="/contact-us">Contact us</a>
+          <a class="btn btn--butter" href={withBase('/')}>Go to the homepage</a>
+          <a class="btn btn--outline" href={withBase('/contact-us')}>Contact us</a>
         </div>
       </main>
     </div>

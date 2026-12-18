@@ -20,5 +20,11 @@ Work through these in order and report each one as done, not done, or needs a de
    real pages then get `index, follow` and that the previews and the 404 stay `noindex`.
 4. **Checks.** `npm run build` (types, tests, build), then the `seo-auditor` agent on `dist/`, then the
    pages on a phone (`npm run phone`).
-5. **After the switch at the host.** Submit `https://www.onosys.com/sitemap-index.xml` in Google Search
+5. **The domain.** The team decides where www.onosys.com is served from. On GitHub Pages: set www.onosys.com
+   as the custom domain (Settings, Pages), build `main` without a base path (in
+   `.github/workflows/pages.yml`, `build main / site false` and `build dev /dev site/dev true`, and the
+   same lines in `tests/data.test.ts`), and the dev copy moves to www.onosys.com/dev, still noindex. Pointing
+   www at the new host replaces Webflow, so agree the moment with the team, and check that onosys.com
+   (without www) still redirects to www.
+6. **After the switch at the host.** Submit `https://www.onosys.com/sitemap-index.xml` in Google Search
    Console, and check a few pages with its URL inspection.

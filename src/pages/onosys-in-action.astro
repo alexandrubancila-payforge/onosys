@@ -10,6 +10,7 @@ import InActionHero from '../components/in-action/InActionHero.astro'
 import SiteFooter from '../components/layout/SiteFooter.astro'
 import ClosingBand from '../components/sections/ClosingBand.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
+import { withBase } from '../lib/paths'
 
 /* Brands, counts and sites follow the Onosys in action page on onosys.com (read 2026-12-18). */
 const CASES = [
@@ -62,7 +63,7 @@ const CASES = [
       title="Ready to transform your online ordering experience?"
       text="Tell us about your brand and we will show you Onosys with your menu."
     >
-      <a class="btn btn--butter" href="/contact-us">Schedule a demo</a>
+      <a class="btn btn--butter" href={withBase('/contact-us')}>Schedule a demo</a>
     </ClosingBand>
   </main>
   <SiteFooter />

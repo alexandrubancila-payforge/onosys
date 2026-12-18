@@ -29,6 +29,7 @@ import { NEWS, PEOPLE_POINTS, SOLUTIONS } from '../../data/home'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { FINE_QUALITY, photoBackground } from '../../lib/images'
 import { stagger } from '../../lib/motion'
+import { withBase } from '../../lib/paths'
 import { joinStyles } from '../../lib/style'
 
 // Left to right; Boston Pizza is the tile cut by the left edge.
@@ -110,7 +111,7 @@ const DISCS: Record<number, { left: number; top: number; width: number; tone: st
           <p>Online ordering, marketplaces and a call center, run with you by people who know restaurants.</p>
           <div class="actions">
             <a class="btn btn--butter" href="#demo">Schedule a demo</a>
-            <a class="btn btn--outline" href="/about-us">Meet the team</a>
+            <a class="btn btn--outline" href={withBase('/about-us')}>Meet the team</a>
           </div>
         </div>
       </div>

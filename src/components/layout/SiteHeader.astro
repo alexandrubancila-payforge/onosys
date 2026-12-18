@@ -1,7 +1,7 @@
 ---
 import '../../styles/components/site-header.css'
 import { COMPANY_PAGES, HOME_PATHS } from '../../config/site'
-import { pagePath } from '../../lib/paths'
+import { pagePath, withBase } from '../../lib/paths'
 import Logo from '../brand/Logo.astro'
 import Icon from '../ui/Icon.astro'
 import CompanyMenu from './CompanyMenu.astro'
@@ -23,10 +23,10 @@ const demoHref = onHome ? `${home}#demo` : '/contact-us'
 <header class:list={['header', { 'header--light': light }]}>
   <Logo ground={ground} light={light} />
   <nav class="nav" aria-label="Main">
-    <a href={`${home}#solutions`}>Solutions</a>
-    <a href={`${home}#news`}>Resources</a>
+    <a href={withBase(`${home}#solutions`)}>Solutions</a>
+    <a href={withBase(`${home}#news`)}>Resources</a>
     <CompanyMenu />
-    <a class:list={['btn btn--small', light ? 'btn--moss' : 'btn--butter']} href={demoHref}>
+    <a class:list={['btn btn--small', light ? 'btn--moss' : 'btn--butter']} href={withBase(demoHref)}>
       Schedule a demo
     </a>
   </nav>
@@ -36,16 +36,16 @@ const demoHref = onHome ? `${home}#demo` : '/contact-us'
     <span class="nav-toggle-close"><Icon name="close" /></span>
   </button>
   <nav class="site-menu" id="site-menu" aria-label="Menu" hidden>
-    <a href={`${home}#solutions`}>Solutions</a>
-    <a href={`${home}#news`}>Resources</a>
+    <a href={withBase(`${home}#solutions`)}>Solutions</a>
+    <a href={withBase(`${home}#news`)}>Resources</a>
     {
       COMPANY_PAGES.map((page) => (
-        <a href={page.path} aria-current={page.path === path ? 'page' : undefined}>
+        <a href={withBase(page.path)} aria-current={page.path === path ? 'page' : undefined}>
           {page.label}
         </a>
       ))
     }
-    <a class="btn btn--moss" href={demoHref}>Schedule a demo</a>
+    <a class="btn btn--moss" href={withBase(demoHref)}>Schedule a demo</a>
   </nav>
 </header>
 

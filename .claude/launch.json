@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 4195
+    },
+    {
+      "name": "github-pages",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "BASE_PATH=/onosys npx astro build && BASE_PATH=/onosys npx astro preview --port 4196"],
+      "port": 4196
     }
   ]
 }

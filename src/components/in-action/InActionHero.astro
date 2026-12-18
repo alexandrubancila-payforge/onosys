@@ -1,5 +1,6 @@
 ---
 import { stagger } from '../../lib/motion'
+import { withBase } from '../../lib/paths'
 import Grain from '../brand/Grain.astro'
 import MenuCard from '../cards/MenuCard.astro'
 import ReadyCard from '../cards/ReadyCard.astro'
@@ -35,7 +36,7 @@ const INTRO = 'See how leading restaurant brands use Onosys for online ordering 
       </h1>
       <p class="ia-lead" data-reveal style={stagger(2)}>{INTRO}</p>
       <div data-reveal style={stagger(3)}>
-        <a class="btn btn--butter" href="/contact-us">Schedule a demo</a>
+        <a class="btn btn--butter" href={withBase('/contact-us')}>Schedule a demo</a>
       </div>
     </div>
   </div>

@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { COMPANY_PAGES, CONTACT, HOME_VARIANTS, SITE } from '../src/config/site'
@@ -50,5 +50,21 @@ describe('robots.txt', () => {
   test('leaves crawling open and points to the sitemap', async () => {
     const response = await robots({ site: new URL(SITE.url) } as Parameters<typeof robots>[0])
     expect(await response.text()).toBe('User-agent: *\nAllow: /\n\nSitemap: https://www.onosys.com/sitemap-index.xml\n')
+  })
+})
+
+describe('hosting', () => {
+  const workflow = readFileSync(join(import.meta.dirname, '../.github/workflows/pages.yml'), 'utf8')
+
+  test('GitHub Pages builds main at /onosys and dev at /onosys/dev, dev kept out of search', () => {
+    expect(workflow).toContain('branches: [main, dev]')
+    expect(workflow).toContain('build main /onosys site false')
+    expect(workflow).toContain('build dev /onosys/dev site/dev true')
+    expect(workflow).toContain('PUBLIC_NOINDEX="$noindex" npm run build')
+  })
+
+  test('pins the Node version the build needs', () => {
+    expect(readFileSync(join(import.meta.dirname, '../.nvmrc'), 'utf8').trim()).toBe('22')
+    expect(workflow).toContain('node-version-file: dev/.nvmrc')
   })
 })

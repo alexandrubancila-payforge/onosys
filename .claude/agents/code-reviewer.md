@@ -38,6 +38,8 @@ Styles
 Markup and scripts
 - No UI framework. Behaviour lives in a `<script>` in the component that needs it and finds its elements
   by a `data-` attribute, so several copies on a page all work.
+- Internal links and files from `public/` go through `withBase()` (`src/lib/paths.ts`), never
+  `href="/..."` written out, or they break under `/onosys` on GitHub Pages.
 - Buttons are `<button type="button">`, links are `<a href>`. Interactive elements are reachable by
   keyboard and have a visible focus style. Icons alone have an `aria-label`.
 - Content stays visible without JavaScript (reveals are gated by `.js` on `<html>`).
