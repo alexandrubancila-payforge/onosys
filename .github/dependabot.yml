@@ -14,6 +14,11 @@ updates:
       npm-minor-and-patch:
         patterns: ['*']
         update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 can't be installed yet: astro check (@astrojs/check) and typescript-eslint only accept
+      # TypeScript 5 and 6, so npm ci fails. Remove this once both accept 7 in their peerDependencies.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
