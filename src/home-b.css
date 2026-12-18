@@ -1,0 +1,649 @@
+/* Onosys homepage B, "bento". Values follow the Figma copy 202:541 (1440 wide).
+   Shared pieces (header, footer, product cards, form, buttons, motion) come from home.css and pages.css;
+   everything here is prefixed hb-. */
+
+.hb-h2 {
+  font: 800 64px/64px var(--font-head);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.hb-link {
+  display: inline-flex;
+  align-items: center;
+  font: 600 16px/24px var(--font-text);
+  color: var(--moss);
+  text-decoration: underline transparent;
+  text-underline-offset: 4px;
+  transition:
+    color 160ms ease,
+    text-decoration-color 160ms ease;
+}
+.hb-link--bottle {
+  color: var(--bottle);
+}
+.hb-head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 128px 96px 48px;
+}
+
+/* ---------- First screen ---------- */
+.hb-top > .wrap {
+  padding: 0;
+}
+.hb-hero {
+  padding: 40px 96px 0;
+  text-align: center;
+}
+.hb-hero-title {
+  font: 800 96px/96px var(--font-head);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.hb-hero-lead {
+  width: 640px;
+  margin: 28px auto 0;
+  font: 400 21px/32px var(--font-text);
+  color: var(--slate);
+}
+.hb-hero-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 32px;
+}
+.hb-btn-line {
+  justify-content: center;
+  width: 180px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+
+/* ---------- Bento ---------- */
+.hb-bento > .wrap {
+  display: grid;
+  grid-template-columns: 378px repeat(3, 302px);
+  gap: 20px;
+  padding: 64px 48px 0;
+}
+.hb-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 380px;
+  border-radius: 32px;
+  overflow: hidden;
+}
+.hb-tile--photo {
+  background: var(--oat) url('/home/p_q_bags.jpg') 50% 50% / cover no-repeat;
+}
+.hb-tile--count {
+  background: var(--bottle);
+}
+.hb-tile--ticket {
+  background: var(--butter);
+}
+.hb-tile--pins {
+  background: var(--moss);
+}
+.hb-ring {
+  position: relative;
+  width: 240px;
+  height: 240px;
+}
+.hb-arc {
+  stroke-dasharray: 1 2;
+}
+.hb-ring-copy {
+  position: absolute;
+  top: 78px;
+  right: 0;
+  left: 0;
+  text-align: center;
+}
+.hb-ring-count {
+  font: 800 64px/64px var(--font-head);
+  letter-spacing: -0.03em;
+  color: var(--paper);
+}
+.hb-ring-note {
+  font: 500 14px/20px var(--font-text);
+  color: var(--mint);
+}
+.hb-busy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+  font: 600 15px/22px var(--font-text);
+  color: var(--paper);
+}
+.hb-dot-honey {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--honey);
+}
+.hb-ticket {
+  rotate: -4deg;
+}
+/* Figma's ticket rule: 1 px, dashes of 2 with gaps of 1, at half strength. */
+.hb-ticket .ticket hr {
+  height: 1px;
+  border: 0;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 3px);
+}
+.hb-pins {
+  position: relative;
+  width: 240px;
+  height: 220px;
+}
+.hb-pins span {
+  position: absolute;
+}
+.hb-pins-label {
+  width: 198px;
+  margin-top: 12px;
+  font: 700 26px/30px var(--font-head);
+  color: var(--paper);
+  text-align: center;
+}
+
+/* ---------- Trusted by ---------- */
+.hb-trusted > .wrap {
+  padding: 20px 48px 0;
+}
+.hb-trusted-card {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 32px 48px;
+  border-radius: 32px;
+  background: var(--white);
+}
+.hb-trusted-row {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ---------- Section headings ---------- */
+.hb-head > .wrap {
+  padding: 128px 96px 48px;
+}
+
+/* ---------- Solutions ---------- */
+.hb-solutions > .wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: 0 48px;
+}
+.hb-sol {
+  position: relative;
+  height: 540px;
+  border-radius: 32px;
+  overflow: hidden;
+}
+.hb-sol h3 {
+  font: 800 44px/46.2px var(--font-head);
+  letter-spacing: -0.02em;
+}
+.hb-sol p {
+  margin-top: 16px;
+  font: 400 18px/27px var(--font-text);
+}
+.hb-sol-copy {
+  padding: 56px 56px 0;
+}
+.hb-sol--online {
+  grid-column: 1 / -1;
+  height: 500px;
+  background: var(--mint);
+  color: var(--ink);
+}
+.hb-sol--online .hb-sol-copy {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 72px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  width: 440px;
+  padding: 0;
+}
+.hb-sol--online h3 {
+  font-size: 56px;
+  line-height: 56px;
+  letter-spacing: -0.03em;
+}
+.hb-sol--online p {
+  margin: 18px 0 26px;
+  font-size: 19px;
+  line-height: 29px;
+}
+.hb-sol--market {
+  background: var(--bottle);
+  color: var(--paper);
+}
+.hb-sol--market p {
+  color: var(--mint);
+}
+.hb-sol--call {
+  background: var(--apricot);
+  color: var(--ink);
+}
+.hb-sol-stage > * {
+  position: absolute;
+}
+.hb-sol--online .menu-card {
+  top: 52px;
+  right: 140px;
+}
+.hb-sol .market-card,
+.hb-sol .call-card {
+  left: 56px;
+  width: 550px;
+}
+.hb-sol .market-card {
+  top: 244px;
+}
+.hb-sol .call-card {
+  top: 290px;
+}
+.hb-sol .market-row {
+  height: 44px;
+}
+.hb-sol .call-actions .is-line {
+  border-width: 1px;
+  line-height: 42px;
+}
+
+/* ---------- Features ---------- */
+.hb-features > .wrap {
+  padding: 0 48px;
+}
+.hb-features-card {
+  display: grid;
+  grid-template-columns: repeat(3, 352px);
+  gap: 64px 72px;
+  padding: 72px;
+  border-radius: 32px;
+  background: var(--white);
+}
+.hb-feature .icon-badge {
+  background: var(--mint);
+}
+.hb-feature h3 {
+  margin: 22px 0 8px;
+  font: 700 24px/30px var(--font-head);
+  color: var(--ink);
+}
+
+/* ---------- Pizza ---------- */
+.hb-pizza > .wrap {
+  display: flex;
+  gap: 20px;
+  padding: 20px 48px 0;
+}
+.hb-pizza-copy {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  width: 580px;
+  height: 540px;
+  padding: 56px;
+  border-radius: 32px;
+  background: var(--bottle);
+}
+.hb-pizza-copy h2 {
+  font: 800 68px/68px var(--font-head);
+  letter-spacing: -0.03em;
+  color: var(--paper);
+}
+.hb-pizza-copy p {
+  margin: 22px 0 32px;
+  font: 400 18px/27px var(--font-text);
+  color: var(--mint);
+}
+.hb-pizza-photo {
+  position: relative;
+  flex: 1;
+  height: 540px;
+  border-radius: 32px;
+  overflow: hidden;
+}
+.hb-pizza-picture {
+  position: absolute;
+  inset: 0;
+  background: url('/home-b/g_glossy.jpg') 50% 40% / cover no-repeat;
+}
+.hb-pizza .hb-ready {
+  top: 32px;
+  right: 32px;
+}
+.hb-pizza .hb-order {
+  bottom: 32px;
+  left: 32px;
+}
+
+/* ---------- People ---------- */
+.hb-people > .wrap {
+  padding: 20px 48px 0;
+}
+.hb-people-card {
+  display: flex;
+  align-items: center;
+  gap: 80px;
+  padding: 80px;
+  border-radius: 32px;
+  background: var(--moss);
+}
+.hb-people-photo {
+  flex: none;
+  width: 340px;
+  height: 340px;
+  border: 10px solid var(--white);
+  border-radius: 50%;
+  background: url('/home/p_q_bags.jpg') 48% 16% / 130% no-repeat border-box;
+}
+.hb-people-copy {
+  flex: 1;
+}
+.hb-people-copy h2 {
+  font: 800 60px/60px var(--font-head);
+  letter-spacing: -0.03em;
+  color: var(--paper);
+}
+.hb-people-copy ul {
+  display: grid;
+  grid-template-columns: 358px 358px;
+  gap: 32px 48px;
+  margin: 44px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hb-people-copy li {
+  padding-top: 16px;
+  border-top: 2px solid var(--butter);
+  font: 400 18px/27px var(--font-text);
+  color: var(--paper);
+}
+
+/* ---------- Reviews (slider) ---------- */
+.hb-reviews > .wrap {
+  padding: 0;
+}
+.hb-slider {
+  overflow: hidden;
+}
+.hb-track {
+  display: flex;
+  gap: 20px;
+  width: max-content;
+  padding-left: 48px;
+  transition: transform 350ms var(--ease-out);
+}
+.hb-review {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: 435px;
+  height: 340px;
+  margin: 0;
+  padding: 44px;
+  border-radius: 32px;
+  background: var(--white);
+}
+.hb-review-logo {
+  display: flex;
+  align-items: center;
+  height: 92px;
+}
+.hb-review-logo img {
+  width: auto;
+}
+.hb-review blockquote {
+  flex: 1;
+  margin: 24px 0 0;
+  font: 400 17px/26px var(--font-text);
+  color: var(--ink);
+}
+.hb-review figcaption {
+  margin-top: 16px;
+  font: 600 14px/20px var(--font-text);
+  color: var(--slate);
+}
+.hb-reviews .arrow:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.hb-reviews .arrow {
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    opacity 200ms ease,
+    transform 160ms var(--ease-out);
+}
+.hb-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding-top: 32px;
+}
+.hb-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--rule);
+  cursor: pointer;
+  transition:
+    width 350ms var(--ease-out),
+    background-color 200ms ease;
+}
+/* A bigger hit area than the 8 px dot. */
+.hb-dot::before {
+  content: '';
+  position: absolute;
+  inset: -12px -4px;
+}
+.hb-dot[aria-current='true'] {
+  width: 28px;
+  background: var(--ink);
+  cursor: default;
+}
+.hb-dot:focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 3px;
+}
+
+/* ---------- Articles ---------- */
+.hb-news > .wrap {
+  padding: 0;
+}
+.hb-news-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 518px;
+  gap: 20px;
+  padding: 0 48px;
+}
+.hb-article {
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
+  background: var(--white);
+  overflow: hidden;
+}
+.hb-article-media {
+  position: relative;
+  flex: none;
+  height: 250px;
+  overflow: hidden;
+}
+.hb-article-media--0 {
+  background: url('/pages/p_q_tablet.jpg') 50% 35% / cover no-repeat;
+}
+.hb-article-media--1 {
+  background: var(--moss);
+}
+.hb-article-media--2 {
+  background: var(--butter);
+}
+.hb-circle {
+  position: absolute;
+  border-radius: 50%;
+}
+.hb-article-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 28px 32px 32px;
+}
+.hb-article-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 28px;
+}
+.hb-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--mint);
+  font: 600 13px/18px var(--font-text);
+  color: var(--bottle);
+}
+.hb-article time {
+  font: 400 14px/20px var(--font-text);
+  color: var(--slate);
+}
+.hb-article h3 {
+  margin: 16px 0 10px;
+  font: 700 26px/31.2px var(--font-head);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.hb-article .body {
+  flex: 1;
+  margin-bottom: 20px;
+}
+
+/* ---------- Demo ---------- */
+.hb-demo > .wrap {
+  padding: 128px 48px 48px;
+}
+.hb-demo-card {
+  display: flex;
+  gap: 64px;
+  padding: 72px;
+  border-radius: 32px;
+  background: var(--bottle);
+}
+.hb-demo-copy {
+  flex: none;
+  width: 420px;
+}
+.hb-demo-copy h2 {
+  font: 800 56px/56px var(--font-head);
+  letter-spacing: -0.03em;
+  color: var(--paper);
+}
+/* The shared form, on dark ground: no panel, paper labels and edges, a butter button. */
+.demo-form.hb-form {
+  align-content: flex-start;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+.hb-form .field span {
+  color: var(--paper);
+}
+.hb-form .field input {
+  border-color: var(--paper);
+}
+.hb-form .btn--moss {
+  background: var(--butter);
+  color: var(--ink);
+}
+.hb-form .demo-done {
+  color: var(--butter);
+}
+.demo-form.hb-form :where(a, button, input):focus-visible {
+  outline-color: var(--butter);
+}
+
+/* ---------- Motion ----------
+   Entrances are the shared data-reveal ones (home.css). Here: the butter arc fills once its tile
+   comes in, and small answers to a mouse pointer. */
+.hb-tile.is-in .hb-arc {
+  animation: hb-sweep 1100ms var(--ease-out) 200ms backwards;
+}
+@keyframes hb-sweep {
+  from {
+    stroke-dashoffset: 1.01;
+  }
+}
+.hb-feature .icon-badge {
+  transition: transform 200ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hb-btn-line:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .hb-link:hover {
+    color: var(--bottle);
+    text-decoration-color: currentColor;
+  }
+  .hb-link--bottle:hover {
+    color: var(--moss);
+  }
+  .hb-feature:hover .icon-badge {
+    transform: scale(1.08) rotate(-6deg);
+  }
+  .hb-pizza-photo:hover .hb-ready {
+    translate: 0 -6px;
+  }
+  .hb-pizza-photo:hover .hb-order {
+    translate: 0 6px;
+  }
+  .hb-dot:not([aria-current='true']):hover {
+    background: var(--slate);
+  }
+  .hb-form .btn--moss:hover {
+    background: #ffe88f;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-tile.is-in .hb-arc {
+    animation: none;
+  }
+  .hb-track,
+  .hb-dot {
+    transition: none;
+  }
+  .hb-feature:hover .icon-badge {
+    transform: none;
+  }
+  .hb-pizza-photo:hover .float-card {
+    translate: none;
+  }
+}

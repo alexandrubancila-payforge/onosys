@@ -1,0 +1,113 @@
+/* The A/B/C homepage switcher (HomeSwitcher.tsx). A prototype control, not part of the design:
+   fixed to the bottom of the window, outside the scaled .page, so it keeps its size. */
+
+.switcher {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 18px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 14px/20px var(--font-text);
+  box-shadow:
+    0 1px 2px rgba(19, 32, 27, 0.18),
+    0 6px 16px rgba(19, 32, 27, 0.16),
+    0 18px 40px rgba(19, 32, 27, 0.14);
+  translate: -50% 0;
+  animation: switcher-in 500ms var(--ease-out) 400ms backwards;
+}
+.switcher-label {
+  opacity: 0.7;
+}
+.switcher-track {
+  position: relative;
+  display: flex;
+  gap: 2px;
+}
+/* The butter mark slides to the chosen option. Inner radius 10 = outer 16 minus the 6 px padding. */
+.switcher-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 10px;
+  background: var(--butter);
+}
+.switcher.is-ready .switcher-mark {
+  transition:
+    transform 320ms var(--ease-out),
+    width 320ms var(--ease-out);
+}
+.switcher-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color 200ms ease,
+    background-color 160ms ease,
+    transform 160ms var(--ease-out);
+}
+.switcher-option[aria-pressed='true'] {
+  color: var(--ink);
+}
+.switcher-option:active {
+  transform: scale(0.97);
+}
+.switcher-option:focus-visible {
+  outline: 2px solid var(--butter);
+  outline-offset: 2px;
+}
+.switcher-letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(246, 241, 228, 0.14);
+  font: 800 12px/1 var(--font-head);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.switcher-option[aria-pressed='true'] .switcher-letter {
+  background: var(--ink);
+  color: var(--butter);
+}
+@media (hover: hover) and (pointer: fine) {
+  .switcher-option[aria-pressed='false']:hover {
+    background: rgba(246, 241, 228, 0.08);
+  }
+}
+@keyframes switcher-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .switcher {
+    animation: fade 200ms ease 400ms backwards;
+  }
+  .switcher.is-ready .switcher-mark,
+  .switcher-option {
+    transition: none;
+  }
+  .switcher-option:active {
+    transform: none;
+  }
+}
