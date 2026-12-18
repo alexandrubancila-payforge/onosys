@@ -47,8 +47,8 @@ Markup and scripts
 
 Build
 - Run `npm test`, then `npm run build`. Report their errors exactly.
-- The change is on its own branch named `<kind>/<what-it-does>`, not on `main` (see Branches and pull
-  requests in CLAUDE.md).
+- The change is on its own branch named `<kind>/<what-it-does>`, started from `dev`, not on `dev` or
+  `main` (see Branches and pull requests in CLAUDE.md).
 - A new page is in `PAGES` in `tests/pages.test.ts`; a new helper or component with logic has a test.
 
 ## Report

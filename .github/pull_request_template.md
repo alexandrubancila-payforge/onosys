@@ -1,3 +1,5 @@
+<!-- The base branch is dev. Only a release pull request (dev into main) targets main. -->
+
 ## What changed
 
 <!-- One or two sentences, in plain words. -->

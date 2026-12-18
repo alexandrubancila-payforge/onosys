@@ -240,14 +240,23 @@ container API (`tests/render.ts`), the way the build does.
 
 ## Branches and pull requests
 
-Every change reaches `main` through a pull request that a person reviews. Claude may push a branch and
-open the pull request. Claude never merges, never pushes to `main` and never turns on auto-merge: only
-Alexandru merges, on GitHub, after looking at the change. The `no-merge` hook and the `deny` rules in
-`.claude/settings.json` enforce this, so don't look for a way around them. To open one, follow the
-`open-pr` skill.
+Two long-lived branches, both changed only by pull requests that Alexandru reviews and merges:
 
-**Branch.** Never work on `main`. Start from an up-to-date `main` and name the branch
-`<kind>/<what-it-does>` in kebab-case:
+- `dev`, the development branch. Every change goes here first.
+- `main`, what is released. It only takes `dev`, in a release pull request (`dev` into `main`), opened
+  when Alexandru asks for one.
+
+```
+design/careers-hero ──PR──▶ dev ──release PR──▶ main
+```
+
+Claude may push a work branch and open a pull request into `dev`. Claude never merges, never pushes to
+`dev` or `main`, never turns on auto-merge, and never opens a pull request into `main` from anything but
+`dev`. The `no-merge` hook and the `deny` rules in `.claude/settings.json` enforce this, so don't look for
+a way around them. To open one, follow the `open-pr` skill.
+
+**Branch.** Never work on `dev` or `main`. Start from an up-to-date `dev` (`git fetch`, then
+`git switch -c <branch> origin/dev`) and name the branch `<kind>/<what-it-does>` in kebab-case:
 
 | Kind | For | Example |
 |---|---|---|
@@ -272,10 +281,11 @@ One branch holds one change. Unrelated fixes get their own branch.
 **Commits.** One line in English, in the imperative, at most 72 characters, saying what changed:
 `Tighten the careers hero spacing on phones`. Never `fix`, `update` or `wip`.
 
-**The pull request.** Into `main`. The title is like a commit message. The description follows
-`.github/pull_request_template.md`, which GitHub fills in: what changed, why, which pages to look at,
-screenshots at 1440 and 390 for anything visible, the checks above ticked only when they were done, and
-what is not done. Review changes go on the same branch, and the pull request updates by itself.
+**The pull request.** Into `dev` (`gh pr create --base dev`). The title is like a commit message. The
+description follows `.github/pull_request_template.md`, which GitHub fills in: what changed, why, which
+pages to look at, screenshots at 1440 and 390 for anything visible, the checks above ticked only when they
+were done, and what is not done. Review changes go on the same branch, and the pull request updates by
+itself.
 
 **For people who don't write code** (the designer, for example). Talk to Claude in plain words, in any
 language. A good way to work:
@@ -287,7 +297,8 @@ language. A good way to work:
    click Allow. You get a link.
 4. Drag your screenshots into the pull request on GitHub if Claude asks you to.
 5. Wait for the review. If Alexandru asks for changes, open the same branch with Claude and say what
-   the review asked. Never click Merge yourself.
+   the review asked. Never click Merge yourself. Once merged, the change is in `dev`; it reaches the
+   real site when Alexandru releases `dev` into `main`.
 
 To open pull requests from Claude Code in a terminal, the GitHub CLI must be installed and signed in once
 by the person: `brew install gh`, then `gh auth login`. In the Claude desktop app, its Create PR button
@@ -313,8 +324,10 @@ agent".
   any failure back, so Claude fixes it before stopping.
 - `figma-use-first.mjs`: refuses a write to Figma (`use_figma`) until the `figma-use` skill is loaded in the
   session.
-- `no-merge.mjs`: refuses merging a pull request, turning on auto-merge and pushing to `main`, from the
-  shell or a GitHub tool (see Branches and pull requests).
+- `no-merge.mjs`: refuses merging a pull request, turning on auto-merge, pushing to `dev` or `main`, and
+  a pull request into `main` from anything but `dev`, from the shell or a GitHub tool (see Branches and
+  pull requests). It reads the whole command, so a command that only mentions such a push (in a heredoc,
+  say) is refused too: write that text with the file tools instead.
 
 **Project skills** (`.claude/skills/`):
 
