@@ -35,6 +35,12 @@
     color: var(--ink);
     transition: border-color 160ms ease;
   }
+  /* Lighter than what is typed, so an example never reads as an answer, and still 4.9:1 on white. Firefox
+     fades placeholders by default: opacity 1 keeps the colour the same everywhere. */
+  .field input::placeholder {
+    color: color-mix(in srgb, var(--slate) 85%, var(--white));
+    opacity: 1;
+  }
   .field input:hover {
     border-color: var(--slate);
   }

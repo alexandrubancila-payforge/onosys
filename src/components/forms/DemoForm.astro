@@ -10,15 +10,17 @@ interface Props {
 
 const { class: className, style, reveal = true } = Astro.props
 
-const FIELDS: { label: string; name: string; autocomplete: string; type?: 'email' | 'tel'; wide?: boolean }[] = [
-  { label: 'First name', name: 'firstName', autocomplete: 'given-name' },
-  { label: 'Last name', name: 'lastName', autocomplete: 'family-name' },
-  { label: 'Email', name: 'email', autocomplete: 'email', type: 'email' },
-  { label: 'Phone number', name: 'phone', autocomplete: 'tel', type: 'tel' },
-  { label: 'Company name', name: 'company', autocomplete: 'organization', wide: true },
-  { label: 'Current POS', name: 'currentPos', autocomplete: 'off' },
-  { label: 'Current online ordering', name: 'currentOrdering', autocomplete: 'off' },
-  { label: 'Headquarters state', name: 'headquartersState', autocomplete: 'address-level1' },
+/** `placeholder` is an example of an answer. The label above the field stays: a placeholder is gone once
+ * someone types, so it never carries the question. */
+const FIELDS: { label: string; name: string; autocomplete: string; placeholder: string; type?: 'email' | 'tel'; wide?: boolean }[] = [
+  { label: 'First name', name: 'firstName', autocomplete: 'given-name', placeholder: 'Jane' },
+  { label: 'Last name', name: 'lastName', autocomplete: 'family-name', placeholder: 'Smith' },
+  { label: 'Email', name: 'email', autocomplete: 'email', placeholder: 'jane@yourbrand.com', type: 'email' },
+  { label: 'Phone number', name: 'phone', autocomplete: 'tel', placeholder: '(555) 123-4567', type: 'tel' },
+  { label: 'Company name', name: 'company', autocomplete: 'organization', placeholder: 'Your restaurant brand', wide: true },
+  { label: 'Current POS', name: 'currentPos', autocomplete: 'off', placeholder: 'Toast, Square, Aloha…' },
+  { label: 'Current online ordering', name: 'currentOrdering', autocomplete: 'off', placeholder: 'Olo, ChowNow, or none yet' },
+  { label: 'Headquarters state', name: 'headquartersState', autocomplete: 'address-level1', placeholder: 'Ohio' },
 ]
 ---
 
@@ -27,7 +29,7 @@ const FIELDS: { label: string; name: string; autocomplete: string; type?: 'email
     FIELDS.map((field) => (
       <label class:list={['field', { 'field--wide': field.wide }]}>
         <span>{field.label}</span>
-        <input name={field.name} autocomplete={field.autocomplete} type={field.type ?? 'text'} />
+        <input name={field.name} autocomplete={field.autocomplete} type={field.type ?? 'text'} placeholder={field.placeholder} />
       </label>
     ))
   }

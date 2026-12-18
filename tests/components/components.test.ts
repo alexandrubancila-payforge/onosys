@@ -100,6 +100,11 @@ describe('DemoForm', () => {
     }
   })
 
+  test('every field shows an example answer as its placeholder', async () => {
+    const inputs = (await renderComponent(DemoForm)).querySelectorAll('input')
+    for (const input of inputs) expect(input.getAttribute('placeholder')?.trim()).toBeTruthy()
+  })
+
   test('names are unique and the email field is typed as email', async () => {
     const inputs = (await renderComponent(DemoForm)).querySelectorAll('input')
     const names = inputs.map((input) => input.getAttribute('name'))
