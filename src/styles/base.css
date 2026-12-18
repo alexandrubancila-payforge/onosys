@@ -89,9 +89,6 @@
     letter-spacing: -0.03em;
     color: var(--ink);
   }
-  .display--84 {
-    font-size: 84px;
-  }
   .display--80 {
     font-size: 80px;
   }
@@ -443,9 +440,6 @@
     }
     .display {
       font-size: 38px;
-    }
-    .display--84 {
-      font-size: 46px;
     }
     .display--76 {
       font-size: 40px;

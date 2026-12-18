@@ -1,7 +1,6 @@
 ---
 import slice from '../../assets/images/food/pizza-slice-lift.jpg'
 import { stagger } from '../../lib/motion'
-import { pagePath, withBase } from '../../lib/paths'
 import OrderCard from '../cards/OrderCard.astro'
 import ReadyCard from '../cards/ReadyCard.astro'
 import Band from '../ui/Band.astro'
@@ -11,9 +10,6 @@ import Photo from '../ui/Photo.astro'
  * Pizza, two tiles side by side (taken from homepage B and fitted to A's 1248 grid): the message on bottle green,
  * with soft rings rippling out of its corner, and the cheese-pull photo with an order card and a status card.
  */
-
-// Section links stay on the homepage being shown (A, or the D preview that reuses this section).
-const home = pagePath(Astro.url)
 ---
 
 <Band tone="paper" class="pizza">
@@ -24,7 +20,7 @@ const home = pagePath(Astro.url)
       <div class="soft-ring pizza-ring pizza-ring--2" aria-hidden="true"></div>
       <h2 class="display pizza-title on-dark">Onosys slices better.</h2>
       <p>Onosys is built for pizza and offers a comprehensive platform for managing pizza orders, delivery and menus, with a focus on customization, efficiency and flexibility.</p>
-      <a class="btn btn--butter" href={withBase(`${home}#demo`)}>See pizza ordering</a>
+      <a class="btn btn--butter" href="#demo">See pizza ordering</a>
     </div>
     <div class="pizza-photo" data-reveal="pop" style={stagger(1)}>
       <Photo class="pizza-picture" src={slice} alt="A pepperoni pizza with a slice being lifted" widths={[660, 1320]} sizes="(max-width: 1023px) 100vw, 660px" />

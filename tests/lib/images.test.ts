@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import pepperoniPizza from '../../src/assets/images/food/pepperoni-pizza.jpg'
-import { backgroundDeclarations, FINE_QUALITY, fileWidth, PHOTO_QUALITY, photoBackground, srcsetWidths } from '../../src/lib/images'
+import { backgroundDeclarations, coverWidth, FINE_QUALITY, fileWidth, PHOTO_QUALITY, photoBackground, srcsetWidths } from '../../src/lib/images'
 
 describe('fileWidth', () => {
   test('defaults to the source width', () => {
@@ -19,6 +19,18 @@ describe('fileWidth', () => {
 describe('srcsetWidths', () => {
   test('caps each width at the source, drops repeats and sorts', () => {
     expect(srcsetWidths({ width: 900 }, [1280, 640, 960, 260])).toEqual([260, 640, 900])
+  })
+})
+
+describe('coverWidth', () => {
+  test('is the box width for a photo narrower than the box', () => {
+    expect(coverWidth({ width: 1500, height: 2000 }, { width: 300, height: 440 })).toBe(330)
+    expect(coverWidth({ width: 800, height: 2000 }, { width: 300, height: 440 })).toBe(300)
+  })
+
+  test('is wider than the box for a landscape photo, rounded up', () => {
+    expect(coverWidth({ width: 1200, height: 800 }, { width: 330, height: 460 })).toBe(690)
+    expect(coverWidth({ width: 1000, height: 333 }, { width: 220, height: 360 })).toBe(1082)
   })
 })
 

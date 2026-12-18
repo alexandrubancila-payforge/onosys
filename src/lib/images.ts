@@ -50,6 +50,15 @@ export function srcsetWidths(src: Pick<ImageMetadata, 'width'>, widths: number[]
   return [...new Set(widths.map((width) => fileWidth(src, width)))].sort((a, b) => a - b)
 }
 
+/**
+ * The width a photo is drawn at when it covers a box (object-fit: cover). A photo wider than the box's shape
+ * shows wider than the box, cropped at the sides: make its file for that width, or the browser stretches a
+ * smaller one and the photo blurs.
+ */
+export function coverWidth(src: Pick<ImageMetadata, 'width' | 'height'>, box: { width: number; height: number }): number {
+  return Math.ceil(Math.max(box.width, (box.height * src.width) / src.height))
+}
+
 /** Browsers without image-set() drop the second declaration and keep the plain WebP one. */
 export function backgroundDeclarations(avif: string, webp: string): string {
   return `background-image: url("${webp}"); background-image: image-set(url("${avif}") type("image/avif"), url("${webp}") type("image/webp"))`

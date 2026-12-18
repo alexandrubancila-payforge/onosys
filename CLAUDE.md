@@ -234,7 +234,8 @@ SSIM 0.99 or more against the original, so the loss can't be seen. Don't lower t
 - **Links.** Internal links, and files from `public/`, go through `withBase()` from `src/lib/paths.ts`:
   `<a href={withBase('/about-us')}>`, `withBase('/#demo')`, `withBase('/favicon.svg')`. Never write
   `href="/about-us"` directly: the site is also served under `/onosys` on GitHub Pages, where that link
-  breaks, and the tests refuse it written in markup. Section links use anchors (`/#demo`), and the ids must exist.
+  breaks, and the tests refuse it written in markup. Section links use anchors (`/#demo`), and the ids must
+  exist. A link to a section of the page it is on can be a plain `#demo`.
 - **Fonts** are self-hosted from Fontsource, and the two text fonts are preloaded.
 
 ## Hosting

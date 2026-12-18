@@ -52,7 +52,7 @@ const { tone = 'paper', class: className } = Astro.props
   <dialog class="review-dialog" aria-labelledby="review-dialog-brand" data-review-dialog>
     <div class="review-dialog-body">
       <button class="review-dialog-close" type="button" aria-label="Close" data-review-close>
-        <Icon name="close" />
+        <Icon name="close" size={20} />
       </button>
       <div class="review-logo" data-review-dialog-logo></div>
       <blockquote class="review-dialog-quote" data-review-dialog-quote></blockquote>
@@ -85,16 +85,24 @@ const { tone = 'paper', class: className } = Astro.props
     const count = originals.length
 
     // Quotes are cut at seven lines (home.css). Only the cards whose quote was cut offer the whole review.
+    // The copies match their originals, so only the originals are measured, all before any button changes.
+    let measuring = 0
     const markLong = () => {
-      for (const card of cards) {
+      measuring = 0
+      const long = originals.map((card) => {
         const quote = card.querySelector<HTMLElement>('.review-quote')
+        return !!quote && quote.scrollHeight > quote.clientHeight + 1
+      })
+      cards.forEach((card, i) => {
         const more = card.querySelector<HTMLButtonElement>('.review-more')
-        if (quote && more) more.hidden = quote.scrollHeight <= quote.clientHeight + 1
-      }
+        if (more) more.hidden = !long[i % count]
+      })
     }
     markLong()
     document.fonts.ready.then(markLong)
-    addEventListener('resize', markLong)
+    addEventListener('resize', () => {
+      if (!measuring) measuring = requestAnimationFrame(markLong)
+    })
 
     const still = matchMedia('(prefers-reduced-motion: reduce)')
     const behavior = (): ScrollBehavior => (still.matches ? 'auto' : 'smooth')
@@ -135,14 +143,14 @@ const { tone = 'paper', class: className } = Astro.props
       go(at - 1)
     }
 
-    // Moving on by itself while it is on screen and nobody is using it.
+    // Moving on by itself while it is on screen and nobody is using it, nor reading a review in the dialog.
+    const dialog = band?.querySelector<HTMLDialogElement>('[data-review-dialog]')
     let visible = false
     let held = false
-    let reading = false
     let timer = 0
     const schedule = () => {
       clearTimeout(timer)
-      if (still.matches || !visible || held || reading || document.hidden) return
+      if (still.matches || !visible || held || dialog?.open || document.hidden) return
       timer = window.setTimeout(() => {
         forward()
         schedule()
@@ -166,8 +174,7 @@ const { tone = 'paper', class: className } = Astro.props
     track.addEventListener('focusout', () => ((held = false), schedule()))
     document.addEventListener('visibilitychange', schedule)
 
-    // The whole review, in a dialog filled from the card. The slider holds still while it is open.
-    const dialog = band?.querySelector<HTMLDialogElement>('[data-review-dialog]')
+    // The whole review, in a dialog filled from the card.
     if (dialog) {
       const logo = dialog.querySelector('[data-review-dialog-logo]')
       const quote = dialog.querySelector('[data-review-dialog-quote]')
@@ -180,7 +187,6 @@ const { tone = 'paper', class: className } = Astro.props
         quote.textContent = review.querySelector('.review-quote')?.textContent ?? ''
         brand.textContent = review.querySelector('figcaption')?.textContent ?? ''
         dialog.showModal()
-        reading = true
         schedule()
       })
       dialog.querySelector('[data-review-close]')?.addEventListener('click', () => dialog.close())
@@ -192,10 +198,7 @@ const { tone = 'paper', class: className } = Astro.props
         const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom
         if (!inside) dialog.close()
       })
-      dialog.addEventListener('close', () => {
-        reading = false
-        schedule()
-      })
+      dialog.addEventListener('close', schedule)
     }
     new IntersectionObserver(
       ([entry]) => {

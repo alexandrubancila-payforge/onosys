@@ -28,21 +28,21 @@
     margin: 28px 0 36px;
   }
 
-  /* Set 48 px past the column's right edge, so the guest's phone keeps clear of the headline */
+  /* Drawn 48 px past the column's right edge and 44 px up, so the guest's phone keeps clear of the headline */
   .hero-product {
     position: relative;
+    left: 48px;
+    top: -44px;
     flex: none;
     width: 588px;
     height: 600px;
-    top: -24px;
-    margin: 0 -48px 0 48px;
   }
   /* The Onosys app, drawn: the window leads, a widget for the open view sits on its top right corner, and the
      result card on its lower edge. No photos: the product is the picture. */
   .hero-app {
     position: absolute;
     left: 0;
-    top: 68px;
+    top: 88px;
     display: grid;
     grid-template-columns: 60px 1fr;
     width: 476px;
@@ -54,7 +54,7 @@
   }
   .hero-ready {
     left: 270px;
-    top: 442px;
+    top: 462px;
     width: max-content;
   }
 
@@ -63,7 +63,7 @@
   .hero-phone {
     position: absolute;
     left: -108px;
-    top: 348px;
+    top: 368px;
     width: 160px;
     height: 304px;
     padding: 7px;
@@ -97,34 +97,6 @@
     height: 8px;
     border-radius: 3px;
     background: var(--ink);
-  }
-  /* Whose screen is whose: the guest's phone and the team's window each carry a tag on their top edge */
-  .hero-tag {
-    position: absolute;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 12px 5px 10px;
-    border-radius: 10px;
-    box-shadow: 0 6px 16px rgb(10 42 32 / 0.24);
-    font: 600 13px/18px var(--font-text);
-    white-space: nowrap;
-    color: var(--ink);
-  }
-  .hero-tag--guest {
-    left: 16px;
-    top: -14px;
-    background: var(--butter);
-  }
-  /* Sits on the window's top edge and moves with it (the window clips its own content) */
-  .hero-tag--team {
-    left: 20px;
-    top: 54px;
-    background: var(--mint);
-    transform: translate(calc(var(--mx, 0) * -8px), calc(var(--my, 0) * -6px));
-    transition: transform 700ms var(--ease-out);
-    animation: rise 700ms var(--ease-out) 200ms backwards;
   }
   .hero-phone-brand {
     display: flex;
@@ -190,6 +162,21 @@
   .hero-phone-steps .is-done {
     background: var(--moss);
   }
+  .hero-phone-steps .is-now::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--moss);
+    transform: scaleX(0.6);
+    transform-origin: 0 50%;
+    animation: hero-phone-fill 6s var(--ease-out) 1.2s backwards;
+  }
+  @keyframes hero-phone-fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
   .hero-phone-total {
     display: flex;
     align-items: center;
@@ -204,22 +191,30 @@
   .hero-phone-total b {
     font-weight: 700;
   }
-  .hero-phone-steps .is-now::after {
-    content: '';
+  /* Whose screen is whose: the guest's phone and the team's window each carry a tag on their top edge */
+  .hero-tag {
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--moss);
-    transform-origin: 0 50%;
-    animation: hero-phone-fill 6s var(--ease-out) 1.2s both;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px 5px 10px;
+    border-radius: 10px;
+    box-shadow: 0 6px 16px rgb(10 42 32 / 0.24);
+    font: 600 13px/18px var(--font-text);
+    white-space: nowrap;
+    color: var(--ink);
   }
-  @keyframes hero-phone-fill {
-    from {
-      transform: scaleX(0);
-    }
-    to {
-      transform: scaleX(0.6);
-    }
+  .hero-tag--guest {
+    left: 16px;
+    top: -14px;
+    background: var(--butter);
+  }
+  /* Sits on the window's top edge and moves with it (the window clips its own content) */
+  .hero-tag--team {
+    left: 20px;
+    top: 74px;
+    background: var(--mint);
   }
 
   /* The app's sidebar is the switcher: one button per view, the open one lit in moss, its name on hover */
@@ -352,7 +347,8 @@
   }
 
   /* Depth under a mouse: --mx and --my run from -1 to 1 as the pointer crosses the first screen */
-  .hero-app {
+  .hero-app,
+  .hero-tag--team {
     transform: translate(calc(var(--mx, 0) * -8px), calc(var(--my, 0) * -6px));
     transition: transform 700ms var(--ease-out);
   }
@@ -1117,17 +1113,18 @@
     background: var(--white);
     overflow: hidden;
   }
+  .solution:nth-child(1) {
+    --tint: var(--mint);
+  }
+  .solution:nth-child(2) {
+    --tint: var(--butter);
+  }
+  .solution:nth-child(3) {
+    --tint: var(--apricot);
+  }
   .solution-stage {
     overflow: hidden;
-  }
-  .solution:nth-child(1) .solution-stage {
-    background: var(--mint);
-  }
-  .solution:nth-child(2) .solution-stage {
-    background: var(--butter);
-  }
-  .solution:nth-child(3) .solution-stage {
-    background: var(--apricot);
+    background: var(--tint);
   }
   /* The picture is drawn at 400 x 540: a photo in an arch, and the product on a device in front of it. */
   .solution-scene {
@@ -1213,34 +1210,22 @@
   .solutions--stack {
     overflow: clip; /* hidden would make the band a scroll box, and the cards would not stick */
   }
-  .solutions--stack .solution-row {
-    flex-direction: column;
-    gap: 40px;
-    margin-top: 48px;
-  }
   .solutions--stack .solution {
     flex: none;
-    background: var(--mint);
+    background: var(--tint);
     box-shadow: 0 -14px 32px -22px rgb(10 42 32 / 0.32);
   }
-  .solutions--stack .solution:nth-child(2) {
-    background: var(--butter);
-  }
-  .solutions--stack .solution:nth-child(3) {
-    background: var(--apricot);
-  }
-  .solutions--stack .solution > .solution-stage {
-    background: none;
-  }
+  /* Moss text is too faint on apricot (3.8:1), so the links are ink on every card (.text-link--ink). */
   .solutions--stack .solution-body p {
     color: rgb(19 32 27 / 0.82);
   }
-  /* Moss text is too faint on apricot (3.8:1), so the links are ink on every card. */
-  .solutions--stack .text-link {
-    color: var(--ink);
-  }
 
   @container page (min-width: 1024px) {
+    .solutions--stack .solution-row {
+      flex-direction: column;
+      gap: 40px;
+      margin-top: 48px;
+    }
     .solutions--stack .solution {
       display: grid;
       grid-template-columns: 448px 1fr;
@@ -1280,7 +1265,7 @@
       margin: 0;
     }
     .solutions--stack .solution-arch {
-      top: 56px;
+      top: 48px;
       width: 300px;
       height: 440px;
       border-radius: 150px 150px 28px 28px;
@@ -1288,15 +1273,14 @@
     /* The device stands in front of the arch's edge only, so the person in the photo stays in view. */
     .solutions--stack .solution:nth-child(1) .solution-arch {
       left: 130px;
+      top: 56px;
     }
     .solutions--stack .solution:nth-child(2) .solution-arch {
       left: 450px;
-      top: 48px;
       height: 420px;
     }
     .solutions--stack .solution:nth-child(3) .solution-arch {
       left: 440px;
-      top: 48px;
       object-position: 52% 50%;
     }
     .solutions--stack .solution:nth-child(1) .solution-device {
@@ -1332,7 +1316,13 @@
     @media (min-height: 700px) {
       .solutions--stack .solution {
         position: sticky;
-        top: calc(48px + var(--i) * 28px);
+        top: 48px;
+      }
+      .solutions--stack .solution:nth-child(2) {
+        top: 76px;
+      }
+      .solutions--stack .solution:nth-child(3) {
+        top: 104px;
       }
     }
   }
@@ -2535,10 +2525,6 @@
     cursor: pointer;
     transition: background-color 160ms ease;
   }
-  .review-dialog-close svg {
-    width: 20px;
-    height: 20px;
-  }
   .review-dialog-quote {
     margin: 20px 0 0;
     font: 400 20px/32px var(--font-text);
@@ -2640,7 +2626,8 @@
   }
 
   /* First-screen product: its own entrance. The window rises, then the widget and the card. */
-  .hero-app {
+  .hero-app,
+  .hero-tag--team {
     animation: rise 700ms var(--ease-out) 200ms backwards;
   }
   .hero-side {
@@ -2682,10 +2669,6 @@
     .hero-tag--team {
       animation: fade 200ms ease backwards;
     }
-    .hero-phone-steps .is-now::after {
-      animation: none;
-      transform: scaleX(0.6);
-    }
     .hero-view:not([data-on]),
     .hero-extras:not([data-on]) :is(.hero-side, .hero-ready) {
       translate: none;
@@ -2694,7 +2677,8 @@
     .hs-pin.is-busy::before,
     .hs-pin.is-busy::after,
     .hero-panel-meta--live::before,
-    .hp-call-icon::after {
+    .hp-call-icon::after,
+    .hero-phone-steps .is-now::after {
       animation: none;
     }
     .arrow:active,
@@ -2725,6 +2709,8 @@
     }
     /* The product shot is 588 wide: it shrinks a little less than a 720 picture. */
     .hero-product {
+      left: 0;
+      top: 0;
       width: 588px;
       height: 540px;
       margin: 0 auto;
@@ -2739,9 +2725,6 @@
     /* The guest's phone hangs outside the product shot to its left: no room for it on a phone */
     .hero-phone {
       display: none;
-    }
-    .hero-product {
-      top: 0;
     }
 
     .trusted .wrap {
@@ -2808,10 +2791,6 @@
     .solution-body h3 {
       font-size: 24px;
       line-height: 30px;
-    }
-    .solutions--stack .solution-row {
-      gap: 16px;
-      margin-top: 32px;
     }
 
     .pizza .wrap {

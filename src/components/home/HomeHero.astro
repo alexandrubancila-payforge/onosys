@@ -1,7 +1,6 @@
 ---
 import { HERO_SLIDES } from '../../data/home'
 import { stagger } from '../../lib/motion'
-import { pagePath, withBase } from '../../lib/paths'
 import Pin from '../brand/Pin.astro'
 import ShaderGround from '../brand/ShaderGround.astro'
 import ReadyCard from '../cards/ReadyCard.astro'
@@ -13,9 +12,6 @@ import HeroLocations from './HeroLocations.astro'
 import HeroMarketplaces from './HeroMarketplaces.astro'
 import HeroPhone from './HeroPhone.astro'
 import HeroSide from './HeroSide.astro'
-
-// The buttons jump to sections of the homepage being shown (A, or the D preview that reuses this hero).
-const home = pagePath(Astro.url)
 ---
 
 <section class="band band--moss hero" id="top" data-hero>
@@ -41,8 +37,8 @@ const home = pagePath(Astro.url)
           Online ordering on your own website and app, plus marketplaces, call center and catering, for brands with 10 to 1,500 locations.
         </p>
         <div class="actions" data-reveal style={stagger(2)}>
-          <a class="btn btn--butter" href={withBase(`${home}#demo`)}>Schedule a demo</a>
-          <a class="btn btn--outline" href={withBase(`${home}#solutions`)}>See the solutions</a>
+          <a class="btn btn--butter" href="#demo">Schedule a demo</a>
+          <a class="btn btn--outline" href="#solutions">See the solutions</a>
         </div>
       </div>
 

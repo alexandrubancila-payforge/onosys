@@ -3,9 +3,8 @@ import agentPhoto from '../../assets/images/people/agent-with-headset.jpg'
 import courierPhoto from '../../assets/images/people/courier-on-scooter.jpg'
 import guestPhoto from '../../assets/images/people/guest-ordering-on-phone.jpg'
 import { SOLUTIONS } from '../../data/home'
-import { FINE_QUALITY } from '../../lib/images'
+import { coverWidth, FINE_QUALITY } from '../../lib/images'
 import { stagger } from '../../lib/motion'
-import { pagePath, withBase } from '../../lib/paths'
 import CallCenterWindow from '../cards/CallCenterWindow.astro'
 import MarketplacesLaptop from '../cards/MarketplacesLaptop.astro'
 import OrderingPhone from '../cards/OrderingPhone.astro'
@@ -30,17 +29,12 @@ interface Props {
 const { layout = 'row' } = Astro.props
 const stack = layout === 'stack'
 
-
-// Each arch's box in px, as home.css draws it. A photo fills its arch with object-fit: cover, so a landscape
-// photo shows wider than the arch: the files are made for that width and its double, or the browser
-// stretches a small file and the photo blurs.
+// Each arch's box in px, as home.css draws it (.solution-arch, and .solutions--stack .solution-arch): keep
+// the two in step. The photos are made for the width they show at in the arch, and its double.
 const ARCHES = stack
-  ? [{ w: 300, h: 440 }, { w: 300, h: 420 }, { w: 300, h: 440 }]
-  : [{ w: 220, h: 360 }, { w: 220, h: 340 }, { w: 220, h: 360 }]
-const shownWidth = (i: number) => Math.ceil(Math.max(ARCHES[i].w, (ARCHES[i].h * PHOTOS[i].src.width) / PHOTOS[i].src.height))
-
-// Section links stay on the homepage being shown (A, or the D preview that reuses this section).
-const home = pagePath(Astro.url)
+  ? [{ width: 300, height: 440 }, { width: 300, height: 420 }, { width: 300, height: 440 }]
+  : [{ width: 220, height: 360 }, { width: 220, height: 340 }, { width: 220, height: 360 }]
+const shown = PHOTOS.map((photo, i) => coverWidth(photo.src, ARCHES[i]))
 ---
 
 <Band tone="paper" class:list={['solutions', { 'solutions--stack': stack }]} id="solutions">
@@ -52,7 +46,7 @@ const home = pagePath(Astro.url)
         <article class="solution" data-reveal style={stagger(i)}>
           <div class="solution-stage">
             <div class="solution-scene">
-              <Photo class="solution-arch" src={PHOTOS[i].src} alt={PHOTOS[i].alt} widths={[shownWidth(i), shownWidth(i) * 2]} sizes={`${shownWidth(i)}px`} quality={FINE_QUALITY} />
+              <Photo class="solution-arch" src={PHOTOS[i].src} alt={PHOTOS[i].alt} widths={[shown[i], shown[i] * 2]} sizes={`${shown[i]}px`} quality={FINE_QUALITY} />
               <div class="solution-device" aria-hidden="true">
                 {i === 0 && <OrderingPhone />}
                 {i === 1 && <MarketplacesLaptop />}
@@ -63,7 +57,7 @@ const home = pagePath(Astro.url)
           <div class="solution-body">
             <h3>{solution.title}</h3>
             <p class="body">{solution.text}</p>
-            <a class="text-link" href={withBase(`${home}#demo`)}>
+            <a class:list={['text-link', { 'text-link--ink': stack }]} href="#demo">
               {solution.link}
             </a>
           </div>
@@ -82,17 +76,22 @@ const home = pagePath(Astro.url)
     const cards = [...stack.querySelectorAll<HTMLElement>('.solution')]
     if (cards.length < 2) continue
     let frame = 0
+    let sticky = false
+    let height = 0
 
+    // Whether the deck is on, and the cards' height, change only with the window or the motion setting.
+    const measure = () => {
+      sticky = !still.matches && getComputedStyle(cards[0]).position === 'sticky'
+      if (!sticky) for (const card of cards) card.style.removeProperty('--cover')
+      // The last card is never covered, so its height is the cards' unscaled height.
+      height = cards[cards.length - 1].getBoundingClientRect().height
+      update()
+    }
     const update = () => {
       frame = 0
-      const sticky = getComputedStyle(cards[0]).position === 'sticky'
+      if (!sticky) return
       const box = stack.getBoundingClientRect()
-      if (!sticky || still.matches || box.bottom < 0 || box.top > innerHeight) {
-        if (!sticky || still.matches) for (const card of cards) card.style.removeProperty('--cover')
-        return
-      }
-      // The last card is never covered, so its height is the cards' unscaled height.
-      const height = cards[cards.length - 1].getBoundingClientRect().height
+      if (box.bottom < 0 || box.top > innerHeight) return
       cards.forEach((card, i) => {
         const next = cards[i + 1]
         if (!next) return
@@ -105,8 +104,10 @@ const home = pagePath(Astro.url)
     }
 
     addEventListener('scroll', queue, { passive: true })
-    addEventListener('resize', queue)
-    still.addEventListener('change', queue)
-    update()
+    addEventListener('resize', measure)
+    // Measure again once everything has loaded: the dev server can apply the styles after this script runs.
+    addEventListener('load', measure)
+    still.addEventListener('change', measure)
+    measure()
   }
 </script>
