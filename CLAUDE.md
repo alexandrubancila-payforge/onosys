@@ -440,8 +440,8 @@ typing them.
   `SITE.indexable` is `true`.
 - Sample content: the brand "Fennel & Fire" (with every number in the homepage's app screens, devices and
   feature stories), two of the three Careers roles, and the reworded reviews.
-- Homepage A's first screen (the app window) and its six feature stories are code only: Figma `241:1710`
-  still shows the earlier first screen and feature cards.
+- Homepage A's first screen (the app window and the guest's phone) and its six feature stories are code
+  only: Figma `241:1710` still shows the earlier first screen and feature cards. Preview D is code only too.
 - Previews B and C have no phone layout. They show the 1440 design scaled down.
 - Link previews (Slack, LinkedIn) show no picture yet: the social card's address is on www.onosys.com,
   which still serves the Webflow site.
