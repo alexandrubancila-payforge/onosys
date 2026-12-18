@@ -631,6 +631,8 @@
   }
   /* The shared demo form, drawn straight on the dark band. */
   .hc-demo .hc-form {
+    --field-error: var(--apricot);
+
     flex: none;
     width: 796px;
     padding: 0;
@@ -642,6 +644,9 @@
   }
   .hc-demo .hc-form .field input {
     border-color: var(--paper);
+  }
+  .hc-demo .hc-form .field input[aria-invalid='true'] {
+    border-color: var(--field-error);
   }
   .hc-demo .hc-form .btn--moss {
     background: var(--butter);
