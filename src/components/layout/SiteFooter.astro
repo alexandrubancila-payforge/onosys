@@ -1,20 +1,57 @@
 ---
 import '../../styles/components/site-footer.css'
-import { LEGAL_PAGES } from '../../config/site'
-import { withBase } from '../../lib/paths'
+import { COMPANY_PAGES, CONTACT, HOME_PATHS, LEGAL_PAGES, SITE } from '../../config/site'
+import { pagePath, withBase } from '../../lib/paths'
 import Logo from '../brand/Logo.astro'
 
 const year = new Date().getFullYear()
+const path = pagePath(Astro.url)
+// As in the header, "Schedule a demo" goes to the form on a homepage and to Contact us elsewhere. The
+// section links go to the real homepage, the only one with all three sections.
+const demoHref = HOME_PATHS.includes(path) ? `${path}#demo` : '/contact-us'
+const PRODUCT_LINKS = [
+  { href: '/#solutions', label: 'Solutions' },
+  { href: '/#features', label: 'Features' },
+  { href: '/#news', label: 'Resources' },
+  { href: demoHref, label: 'Schedule a demo' },
+]
+const COLUMNS = [
+  { id: 'footer-product', title: 'Product', links: PRODUCT_LINKS },
+  { id: 'footer-company', title: 'Company', links: COMPANY_PAGES.map(({ path, label }) => ({ href: path, label })) },
+]
 ---
 
 <footer class="band footer">
   <div class="wrap">
-    <Logo ground="var(--deep)" small />
-    <nav aria-label="Legal">
-      <span>Copyright {year}</span>
-      {LEGAL_PAGES.map((page) => <a href={withBase(page.path)}>{page.label}</a>)}
-      {/* Opens the cookie banner again. Shown by its script: without JavaScript there is nothing to choose. */}
-      <button class="footer-button" type="button" data-cookie-settings hidden>Cookie settings</button>
-    </nav>
+    <div class="footer-main">
+      <div class="footer-brand">
+        <Logo ground="var(--deep)" small />
+        <p class="footer-pitch">{SITE.description}</p>
+        <a class="footer-phone" href={CONTACT.phoneHref}>{CONTACT.phoneLabel}</a>
+        <a class="footer-email" href={`mailto:${CONTACT.supportEmail}`}>{CONTACT.supportEmail}</a>
+      </div>
+      {
+        COLUMNS.map(({ id, title, links }) => (
+          <nav class="footer-column" aria-labelledby={id}>
+            <p class="eyebrow eyebrow--butter" id={id}>{title}</p>
+            <ul>
+              {links.map(({ href, label }) => (
+                <li>
+                  <a href={withBase(href)}>{label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+    <div class="footer-bottom">
+      <p>© {year} {SITE.legalName}</p>
+      <nav aria-label="Legal">
+        {LEGAL_PAGES.map((page) => <a href={withBase(page.path)}>{page.label}</a>)}
+        {/* Opens the cookie banner again. Shown by its script: without JavaScript there is nothing to choose. */}
+        <button class="footer-button" type="button" data-cookie-settings hidden>Cookie settings</button>
+      </nav>
+    </div>
   </div>
 </footer>

@@ -141,6 +141,28 @@ describe('the launch switch', () => {
   })
 })
 
+describe('footer', () => {
+  const footerOf = (path: string) => rendered.get(path)!.querySelector('footer')!
+  const hrefs = (path: string) => footerOf(path).querySelectorAll('a').map((a) => a.getAttribute('href'))
+
+  test('lists the company pages, the homepage sections, the phone and the email', () => {
+    expect(hrefs('/')).toEqual(expect.arrayContaining(['/about-us', '/onosys-in-action', '/careers', '/contact-us', '/#solutions', '/#features', '/#news', '/#demo', 'tel:8886667976', 'mailto:support@onosys.com']))
+  })
+
+  test('sends "Schedule a demo" to the form on a homepage, and to Contact us elsewhere', () => {
+    const demo = (path: string) => footerOf(path).querySelectorAll('a').find((a) => a.text === 'Schedule a demo')?.getAttribute('href')
+    expect(demo('/')).toBe('/#demo')
+    expect(demo('/preview/home-b')).toBe('/preview/home-b#demo')
+    expect(demo('/about-us')).toBe('/contact-us')
+  })
+
+  test('names its link lists, and gives the copyright to the company', () => {
+    const footer = footerOf('/')
+    for (const nav of footer.querySelectorAll('nav[aria-labelledby]')) expect(footer.querySelector(`#${nav.getAttribute('aria-labelledby')}`)?.text, nav.toString().slice(0, 40)).toMatch(/^(Product|Company)$/)
+    expect(footer.querySelector('.footer-bottom p')?.text).toBe(`© ${new Date().getFullYear()} Onosys, Inc.`)
+  })
+})
+
 describe('legal pages', () => {
   test.each([
     ['/privacy-policy', '2024-09-03', 'September 3, 2024'],
