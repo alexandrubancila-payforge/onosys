@@ -51,11 +51,15 @@ export const TRACKING = {
   hubspot: '8666871',
 }
 
-/** Homepage takes. A is the real homepage; B and C are design previews kept out of search. */
+/**
+ * Homepage takes. A is the real homepage; B, C and D are design previews kept out of search. `inSwitcher` says
+ * whether the switcher offers it: C is hidden there (Daniel, 2026-12-18) but its page still opens by URL.
+ */
 export const HOME_VARIANTS = [
-  { id: 'a', name: 'Product first', path: '/' },
-  { id: 'b', name: 'Bento', path: '/preview/home-b' },
-  { id: 'c', name: 'Editorial', path: '/preview/home-c' },
+  { id: 'a', name: 'Product first', path: '/', inSwitcher: true },
+  { id: 'b', name: 'Bento', path: '/preview/home-b', inSwitcher: true },
+  { id: 'c', name: 'Editorial', path: '/preview/home-c', inSwitcher: false },
+  { id: 'd', name: 'Seamless', path: '/preview/home-d', inSwitcher: true },
 ] as const
 
 export type HomeVariant = (typeof HOME_VARIANTS)[number]['id']

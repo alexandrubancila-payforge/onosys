@@ -18,28 +18,31 @@
     display: flex;
     align-items: center;
     gap: 40px;
-    padding: 56px 96px 112px;
+    padding: 56px 96px 88px;
   }
   .hero-copy {
     width: 620px;
   }
   .hero-copy .lead {
-    max-width: 520px;
+    max-width: 480px;
     margin: 28px 0 36px;
   }
 
+  /* Set 48 px past the column's right edge, so the guest's phone keeps clear of the headline */
   .hero-product {
     position: relative;
     flex: none;
     width: 588px;
-    height: 540px;
+    height: 600px;
+    top: -24px;
+    margin: 0 -48px 0 48px;
   }
   /* The Onosys app, drawn: the window leads, a widget for the open view sits on its top right corner, and the
      result card on its lower edge. No photos: the product is the picture. */
   .hero-app {
     position: absolute;
     left: 0;
-    top: 88px;
+    top: 68px;
     display: grid;
     grid-template-columns: 60px 1fr;
     width: 476px;
@@ -51,8 +54,172 @@
   }
   .hero-ready {
     left: 270px;
-    top: 462px;
+    top: 442px;
     width: max-content;
+  }
+
+  /* The guest's phone: the brand's own app, with the order that lands in the window. It stands whole in front
+     of the window's lower left corner, below the sidebar's buttons, tagged so it reads as the guest's. */
+  .hero-phone {
+    position: absolute;
+    left: -108px;
+    top: 348px;
+    width: 160px;
+    height: 304px;
+    padding: 7px;
+    border-radius: 34px;
+    background: var(--ink);
+    box-shadow: var(--shadow-float);
+    transform: translate(calc(var(--mx, 0) * 14px), calc(var(--my, 0) * 10px));
+    transition: transform 700ms var(--ease-out);
+    animation: rise 700ms var(--ease-out) 380ms backwards;
+  }
+  .hero-phone-screen {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    height: 100%;
+    padding: 10px 12px 12px;
+    border-radius: 27px;
+    background: var(--white);
+    overflow: hidden;
+    color: var(--ink);
+  }
+  .hero-phone-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+    font: 600 11px/14px var(--font-text);
+  }
+  .hero-phone-status i {
+    width: 16px;
+    height: 8px;
+    border-radius: 3px;
+    background: var(--ink);
+  }
+  /* Whose screen is whose: the guest's phone and the team's window each carry a tag on their top edge */
+  .hero-tag {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px 5px 10px;
+    border-radius: 10px;
+    box-shadow: 0 6px 16px rgb(10 42 32 / 0.24);
+    font: 600 13px/18px var(--font-text);
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .hero-tag--guest {
+    left: 16px;
+    top: -14px;
+    background: var(--butter);
+  }
+  /* Sits on the window's top edge and moves with it (the window clips its own content) */
+  .hero-tag--team {
+    left: 20px;
+    top: 54px;
+    background: var(--mint);
+    transform: translate(calc(var(--mx, 0) * -8px), calc(var(--my, 0) * -6px));
+    transition: transform 700ms var(--ease-out);
+    animation: rise 700ms var(--ease-out) 200ms backwards;
+  }
+  .hero-phone-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 2px 0;
+    font: 700 14px/20px var(--font-head);
+  }
+  .hero-phone-logo {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--apricot);
+    font: 800 11px/1 var(--font-head);
+  }
+  .hero-phone-photo {
+    display: block;
+    height: 68px;
+    overflow: hidden;
+    border-radius: 16px;
+  }
+  .hero-phone-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero-phone-done {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    font: 700 17px/22px var(--font-head);
+  }
+  .hero-phone-check {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--mint);
+    color: var(--moss);
+  }
+  .hero-phone-note {
+    font: 400 12px/16px var(--font-text);
+    color: var(--slate);
+  }
+  /* Placed, being made, ready: the middle step fills while the first screen is open */
+  .hero-phone-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .hero-phone-steps i {
+    position: relative;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--oat);
+  }
+  .hero-phone-steps .is-done {
+    background: var(--moss);
+  }
+  .hero-phone-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--moss);
+    font: 500 13px/18px var(--font-text);
+    color: var(--paper);
+  }
+  .hero-phone-total b {
+    font-weight: 700;
+  }
+  .hero-phone-steps .is-now::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--moss);
+    transform-origin: 0 50%;
+    animation: hero-phone-fill 6s var(--ease-out) 1.2s both;
+  }
+  @keyframes hero-phone-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(0.6);
+    }
   }
 
   /* The app's sidebar is the switcher: one button per view, the open one lit in moss, its name on hover */
@@ -979,7 +1146,7 @@
   }
   .solution:nth-child(1) .solution-arch {
     left: 24px;
-    object-position: 81% 50%;
+    object-position: 50% 50%;
   }
   .solution:nth-child(2) .solution-arch {
     left: 90px;
@@ -1039,6 +1206,135 @@
   .solution-body p {
     flex: 1;
     margin: 8px 0 20px;
+  }
+
+  /* Solutions as a stack (homepage D): one wide colour card per product, one under another. On desktop the
+     cards stick as you scroll and pile up into one deck: every order lands in the same place. */
+  .solutions--stack {
+    overflow: clip; /* hidden would make the band a scroll box, and the cards would not stick */
+  }
+  .solutions--stack .solution-row {
+    flex-direction: column;
+    gap: 40px;
+    margin-top: 48px;
+  }
+  .solutions--stack .solution {
+    flex: none;
+    background: var(--mint);
+    box-shadow: 0 -14px 32px -22px rgb(10 42 32 / 0.32);
+  }
+  .solutions--stack .solution:nth-child(2) {
+    background: var(--butter);
+  }
+  .solutions--stack .solution:nth-child(3) {
+    background: var(--apricot);
+  }
+  .solutions--stack .solution > .solution-stage {
+    background: none;
+  }
+  .solutions--stack .solution-body p {
+    color: rgb(19 32 27 / 0.82);
+  }
+  /* Moss text is too faint on apricot (3.8:1), so the links are ink on every card. */
+  .solutions--stack .text-link {
+    color: var(--ink);
+  }
+
+  @container page (min-width: 1024px) {
+    .solutions--stack .solution {
+      display: grid;
+      grid-template-columns: 448px 1fr;
+      height: 560px;
+      border-radius: 36px;
+      transform-origin: 50% 0;
+      scale: calc(1 - var(--cover, 0) * 0.06);
+    }
+    .solutions--stack .solution-stage {
+      order: 2;
+      position: relative;
+    }
+    .solutions--stack .solution-body {
+      order: 1;
+      padding: 64px 0 60px 64px;
+    }
+    .solutions--stack .solution-body h3 {
+      font-size: 52px;
+      line-height: 56px;
+      letter-spacing: -0.025em;
+    }
+    .solutions--stack .solution-body p {
+      max-width: 352px;
+      margin: 20px 0 32px;
+      font-size: 20px;
+      line-height: 30px;
+    }
+    .solutions--stack .text-link {
+      font-size: 18px;
+    }
+    /* The picture gets the whole right side, 792 x 560: a bigger arch, and the device in front of it. */
+    .solutions--stack .solution-scene {
+      position: absolute;
+      inset: 0;
+      width: auto;
+      height: auto;
+      margin: 0;
+    }
+    .solutions--stack .solution-arch {
+      top: 56px;
+      width: 300px;
+      height: 440px;
+      border-radius: 150px 150px 28px 28px;
+    }
+    /* The device stands in front of the arch's edge only, so the person in the photo stays in view. */
+    .solutions--stack .solution:nth-child(1) .solution-arch {
+      left: 130px;
+    }
+    .solutions--stack .solution:nth-child(2) .solution-arch {
+      left: 450px;
+      top: 48px;
+      height: 420px;
+    }
+    .solutions--stack .solution:nth-child(3) .solution-arch {
+      left: 440px;
+      top: 48px;
+      object-position: 52% 50%;
+    }
+    .solutions--stack .solution:nth-child(1) .solution-device {
+      left: 410px;
+      bottom: 40px;
+      width: 238px;
+      height: 484px;
+    }
+    .solutions--stack .solution:nth-child(1) .solution-device > * {
+      scale: 0.62;
+    }
+    .solutions--stack .solution:nth-child(2) .solution-device {
+      left: 32px;
+      bottom: 40px;
+      width: 522px;
+      height: 308px;
+    }
+    .solutions--stack .solution:nth-child(2) .solution-device > * {
+      scale: 0.8;
+    }
+    .solutions--stack .solution:nth-child(3) .solution-device {
+      left: 32px;
+      bottom: 56px;
+      width: 464px;
+      height: 283px;
+    }
+    .solutions--stack .solution:nth-child(3) .solution-device > * {
+      scale: 0.86;
+    }
+
+    /* The deck: each card sticks 28 px lower than the one before, so the earlier cards show as edges above
+       it. Only in windows tall enough to see a whole card while it sticks. */
+    @media (min-height: 700px) {
+      .solutions--stack .solution {
+        position: sticky;
+        top: calc(48px + var(--i) * 28px);
+      }
+    }
   }
 
   /* Pizza: two tiles on paper (from homepage B, fitted to A's 96 px margins) */
@@ -2044,7 +2340,7 @@
     height: 460px;
     border-radius: 110px 110px 24px 24px;
     object-fit: cover;
-    object-position: 20% 50%;
+    object-position: 48% 50%;
   }
   .people-tablet {
     left: 240px;
@@ -2170,16 +2466,97 @@
     align-items: center;
     height: 80px;
   }
-  .review blockquote {
-    flex: 1;
+  /* A long quote stops at seven lines, so every card stays the same height and the row stays calm. The
+     script shows "Read the full review" only on the cards it cut. */
+  .review-quote {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 7;
+    line-clamp: 7;
+    overflow: hidden;
     margin: 16px 0 0;
     font: 400 18px/28px var(--font-text);
     color: var(--ink);
   }
+  .review-more {
+    align-self: flex-start;
+    margin-top: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 15px;
+    line-height: 22px;
+    cursor: pointer;
+  }
+  .review-more[hidden] {
+    display: none;
+  }
+  /* The brand sits on the cards' shared bottom line, however long each quote is. */
   .review figcaption {
-    margin-top: 16px;
+    margin-top: auto;
+    padding-top: 16px;
     font: 600 14px/20px var(--font-text);
     color: var(--slate);
+  }
+
+  /* The whole review, opened from a card */
+  .review-dialog {
+    width: min(640px, calc(100% - 40px));
+    max-height: calc(100% - 40px);
+    padding: 0;
+    border: 0;
+    border-radius: 24px;
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: var(--shadow-card);
+  }
+  .review-dialog[open] {
+    animation: pop 220ms var(--ease-out);
+  }
+  .review-dialog::backdrop {
+    background: rgb(10 42 32 / 0.48);
+  }
+  .review-dialog-body {
+    position: relative;
+    padding: 40px;
+  }
+  .review-dialog-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 160ms ease;
+  }
+  .review-dialog-close svg {
+    width: 20px;
+    height: 20px;
+  }
+  .review-dialog-quote {
+    margin: 20px 0 0;
+    font: 400 20px/32px var(--font-text);
+  }
+  .review-dialog-brand {
+    margin: 20px 0 0;
+    font: 600 14px/20px var(--font-text);
+    color: var(--slate);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .review-dialog-close:hover {
+      background: var(--oat);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .review-dialog[open] {
+      animation: none;
+    }
   }
 
   /* News */
@@ -2300,8 +2677,14 @@
   @media (prefers-reduced-motion: reduce) {
     .hero-app,
     .hero-side,
-    .hero-ready {
+    .hero-ready,
+    .hero-phone,
+    .hero-tag--team {
       animation: fade 200ms ease backwards;
+    }
+    .hero-phone-steps .is-now::after {
+      animation: none;
+      transform: scaleX(0.6);
     }
     .hero-view:not([data-on]),
     .hero-extras:not([data-on]) :is(.hero-side, .hero-ready) {
@@ -2352,6 +2735,13 @@
       top: auto;
       bottom: -360px;
       translate: -50% 0;
+    }
+    /* The guest's phone hangs outside the product shot to its left: no room for it on a phone */
+    .hero-phone {
+      display: none;
+    }
+    .hero-product {
+      top: 0;
     }
 
     .trusted .wrap {
@@ -2418,6 +2808,10 @@
     .solution-body h3 {
       font-size: 24px;
       line-height: 30px;
+    }
+    .solutions--stack .solution-row {
+      gap: 16px;
+      margin-top: 32px;
     }
 
     .pizza .wrap {
@@ -2530,6 +2924,17 @@
     .review {
       flex-basis: min(320px, 84%);
       padding: 24px 20px;
+    }
+    .review-quote {
+      font-size: 16px;
+      line-height: 26px;
+    }
+    .review-dialog-body {
+      padding: 64px 24px 28px;
+    }
+    .review-dialog-quote {
+      font-size: 18px;
+      line-height: 28px;
     }
     .reviews .arrow {
       width: 44px;

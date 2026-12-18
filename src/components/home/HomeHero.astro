@@ -1,7 +1,7 @@
 ---
 import { HERO_SLIDES } from '../../data/home'
 import { stagger } from '../../lib/motion'
-import { withBase } from '../../lib/paths'
+import { pagePath, withBase } from '../../lib/paths'
 import Pin from '../brand/Pin.astro'
 import ShaderGround from '../brand/ShaderGround.astro'
 import ReadyCard from '../cards/ReadyCard.astro'
@@ -11,7 +11,11 @@ import HeroCallCenter from './HeroCallCenter.astro'
 import HeroCatering from './HeroCatering.astro'
 import HeroLocations from './HeroLocations.astro'
 import HeroMarketplaces from './HeroMarketplaces.astro'
+import HeroPhone from './HeroPhone.astro'
 import HeroSide from './HeroSide.astro'
+
+// The buttons jump to sections of the homepage being shown (A, or the D preview that reuses this hero).
+const home = pagePath(Astro.url)
 ---
 
 <section class="band band--moss hero" id="top" data-hero>
@@ -26,22 +30,25 @@ import HeroSide from './HeroSide.astro'
     <SiteHeader ground="var(--moss)" />
     <div class="hero-row">
       <div class="hero-copy">
-        <h1 class="display display--84 on-dark" data-reveal>
-          Online ordering
+        <h1 class="display display--76 on-dark" data-reveal>
+          The enterprise
           <br />
-          at every location.
+          ordering platform
+          <br />
+          for restaurants.
         </h1>
         <p class="lead lead--mint" data-reveal style={stagger(1)}>
-          Your website and app, marketplaces, call center and catering on one platform, for restaurant brands with 10 to 1,500 locations.
+          Online ordering on your own website and app, plus marketplaces, call center and catering, for brands with 10 to 1,500 locations.
         </p>
         <div class="actions" data-reveal style={stagger(2)}>
-          <a class="btn btn--butter" href={withBase('/#demo')}>Schedule a demo</a>
-          <a class="btn btn--outline" href={withBase('/#solutions')}>See the solutions</a>
+          <a class="btn btn--butter" href={withBase(`${home}#demo`)}>Schedule a demo</a>
+          <a class="btn btn--outline" href={withBase(`${home}#solutions`)}>See the solutions</a>
         </div>
       </div>
 
       <!-- The Onosys app, drawn. Its sidebar switches between four views; each view comes with a widget beside the
-           window and a card with the result. The first shows without JavaScript. -->
+           window and a card with the result. The first shows without JavaScript. The guest's phone in front shows
+           where orders come from: the brand's own app. A tag on each says whose screen it is. -->
       <div class="hero-product" data-hero-product>
         <div class="hero-app">
           <div class="hero-rail" role="group" aria-label="What Onosys does">
@@ -68,6 +75,11 @@ import HeroSide from './HeroSide.astro'
             }
           </div>
         </div>
+        <span class="hero-tag hero-tag--team" aria-hidden="true">
+          <Pin size={16} color="var(--moss)" ground="var(--mint)" eye="var(--mint)" dot="var(--butter)" />
+          Your team, on Onosys
+        </span>
+        <HeroPhone />
         {
           HERO_SLIDES.map((slide, i) => (
             <div class="hero-slide hero-extras" data-hero-slide={i} data-on={i === 0 ? '' : undefined} aria-hidden="true">

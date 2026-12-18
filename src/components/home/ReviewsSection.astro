@@ -10,7 +10,8 @@ import LogoImage from '../ui/LogoImage.astro'
  * arrows, a swipe or a trackpad move it one card at a time, and after the last card the first comes round
  * again (the script adds a hidden copy of the set and jumps back by one set when it gets there). While it is on
  * screen it moves on by itself every 6 s, holding while hovered or focused. Cards grow to the longest quote,
- * all to the same height.
+ * all to the same height, up to seven lines: a longer quote is cut there, and "Read the full review" opens it
+ * whole in a dialog, so one long review never makes its card bigger than the others.
  */
 interface Props {
   tone?: 'paper' | 'oat'
@@ -39,12 +40,25 @@ const { tone = 'paper', class: className } = Astro.props
           <div class="review-logo">
             <LogoImage src={review.logo} alt="" maxHeight={review.logoHeight} />
           </div>
-          <blockquote>{review.text}</blockquote>
+          <blockquote class="review-quote">{review.text}</blockquote>
+          <button class="text-link review-more" type="button" data-review-open={i} hidden>
+            Read the full review
+          </button>
           <figcaption>{review.brand}</figcaption>
         </figure>
       ))
     }
   </div>
+  <dialog class="review-dialog" aria-labelledby="review-dialog-brand" data-review-dialog>
+    <div class="review-dialog-body">
+      <button class="review-dialog-close" type="button" aria-label="Close" data-review-close>
+        <Icon name="close" />
+      </button>
+      <div class="review-logo" data-review-dialog-logo></div>
+      <blockquote class="review-dialog-quote" data-review-dialog-quote></blockquote>
+      <p class="review-dialog-brand" id="review-dialog-brand" data-review-dialog-brand></p>
+    </div>
+  </dialog>
 </Band>
 
 <script>
@@ -57,17 +71,30 @@ const { tone = 'paper', class: className } = Astro.props
     const originals = [...track.querySelectorAll<HTMLElement>('.review')]
     if (!prev || !next || originals.length < 2) continue
 
-    // A second, hidden copy of the set follows the first, so the row can always move on.
+    // A second, hidden copy of the set follows the first, so the row can always move on. Its cards can still
+    // be clicked when they are in view ("Read the full review"), but screen readers and the Tab key skip them.
     for (const card of originals) {
       const copy = card.cloneNode(true) as HTMLElement
       copy.removeAttribute('data-reveal')
       copy.removeAttribute('style')
       copy.setAttribute('aria-hidden', 'true')
-      copy.inert = true
+      for (const button of copy.querySelectorAll('button')) button.tabIndex = -1
       track.append(copy)
     }
     const cards = [...track.querySelectorAll<HTMLElement>('.review')]
     const count = originals.length
+
+    // Quotes are cut at seven lines (home.css). Only the cards whose quote was cut offer the whole review.
+    const markLong = () => {
+      for (const card of cards) {
+        const quote = card.querySelector<HTMLElement>('.review-quote')
+        const more = card.querySelector<HTMLButtonElement>('.review-more')
+        if (quote && more) more.hidden = quote.scrollHeight <= quote.clientHeight + 1
+      }
+    }
+    markLong()
+    document.fonts.ready.then(markLong)
+    addEventListener('resize', markLong)
 
     const still = matchMedia('(prefers-reduced-motion: reduce)')
     const behavior = (): ScrollBehavior => (still.matches ? 'auto' : 'smooth')
@@ -111,10 +138,11 @@ const { tone = 'paper', class: className } = Astro.props
     // Moving on by itself while it is on screen and nobody is using it.
     let visible = false
     let held = false
+    let reading = false
     let timer = 0
     const schedule = () => {
       clearTimeout(timer)
-      if (still.matches || !visible || held || document.hidden) return
+      if (still.matches || !visible || held || reading || document.hidden) return
       timer = window.setTimeout(() => {
         forward()
         schedule()
@@ -137,6 +165,38 @@ const { tone = 'paper', class: className } = Astro.props
     track.addEventListener('focusin', () => ((held = true), schedule()))
     track.addEventListener('focusout', () => ((held = false), schedule()))
     document.addEventListener('visibilitychange', schedule)
+
+    // The whole review, in a dialog filled from the card. The slider holds still while it is open.
+    const dialog = band?.querySelector<HTMLDialogElement>('[data-review-dialog]')
+    if (dialog) {
+      const logo = dialog.querySelector('[data-review-dialog-logo]')
+      const quote = dialog.querySelector('[data-review-dialog-quote]')
+      const brand = dialog.querySelector('[data-review-dialog-brand]')
+      track.addEventListener('click', (event) => {
+        const button = (event.target as Element).closest<HTMLElement>('[data-review-open]')
+        const review = originals[Number(button?.dataset.reviewOpen)]
+        if (!review || !logo || !quote || !brand) return
+        logo.replaceChildren(...[...(review.querySelector('.review-logo')?.childNodes ?? [])].map((node) => node.cloneNode(true)))
+        quote.textContent = review.querySelector('.review-quote')?.textContent ?? ''
+        brand.textContent = review.querySelector('figcaption')?.textContent ?? ''
+        dialog.showModal()
+        reading = true
+        schedule()
+      })
+      dialog.querySelector('[data-review-close]')?.addEventListener('click', () => dialog.close())
+      // A click on the dimmed page around it closes it too, like Esc. A click on the dialog's own scrollbar also
+      // lands on the dialog, so only a click outside its box counts.
+      dialog.addEventListener('click', (event) => {
+        if (event.target !== dialog) return
+        const box = dialog.getBoundingClientRect()
+        const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom
+        if (!inside) dialog.close()
+      })
+      dialog.addEventListener('close', () => {
+        reading = false
+        schedule()
+      })
+    }
     new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting

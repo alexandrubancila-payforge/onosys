@@ -1,6 +1,6 @@
 ---
 import cheering from '../../assets/images/people/manager-cheering.jpg'
-import smile from '../../assets/images/people/counter-smile.jpg'
+import owner from '../../assets/images/people/restaurant-owner-with-dish.jpg'
 import { PEOPLE_POINTS } from '../../data/home'
 import { stagger } from '../../lib/motion'
 import Grain from '../brand/Grain.astro'
@@ -12,7 +12,7 @@ import Photo from '../ui/Photo.astro'
   <Grain />
   <div class="people-row">
     <div class="people-bento" data-reveal="pop">
-      <Photo class="people-arch" src={smile} alt="A smiling server behind the counter" widths={[507, 1014]} sizes="507px" />
+      <Photo class="people-arch" src={owner} alt="A smiling restaurant owner in an apron holds out a dish" widths={[690, 1200]} sizes="690px" />
       <Photo class="people-tablet" src={cheering} alt="A manager cheering at a tablet in the kitchen" widths={[316, 632]} sizes="316px" />
       <div class="people-note" aria-hidden="true">
         <span class="people-chip">Client success · 9:41 AM</span>

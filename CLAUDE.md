@@ -40,7 +40,8 @@ newer, or 26.3 or newer: Astro and the linters need those (`engines` in `package
 | `/careers` | `src/pages/careers.astro` | Figma `202:2520` |
 | `/contact-us` | `src/pages/contact-us.astro` | Figma `202:2853` |
 | `/privacy-policy`, `/terms-and-conditions-of-use`, `/cookie-policy` | `src/pages/` | Not in Figma. The text is Markdown in `src/data/legal/`: Privacy and Terms copied from the live onosys.com, the Cookie Policy written for this site |
-| `/preview/home-b`, `/preview/home-c` | `src/pages/preview/` | Homepages B "Bento" (`202:541`) and C "Editorial" (`202:1099`). Design previews: `noindex`, not in the sitemap, no phone layout |
+| `/preview/home-b`, `/preview/home-c` | `src/pages/preview/` | Homepages B "Bento" (`202:541`) and C "Editorial" (`202:1099`). Design previews: `noindex`, not in the sitemap, no phone layout. C is not offered in the switcher |
+| `/preview/home-d` | `src/pages/preview/home-d.astro` | Homepage D "Seamless": A's sections on one ground, dark sections as rounded islands, Solutions as a stack of wide cards (`SolutionsSection layout="stack"`). Code only. `noindex`, phone layout from A |
 | 404 | `src/pages/404.astro` | `noindex` |
 | `/robots.txt` | `src/pages/robots.txt.ts` | Generated |
 | `/sitemap-index.xml` | `@astrojs/sitemap` | Generated at build, leaves out `/preview/` and the 404 |
@@ -107,8 +108,8 @@ Where a new piece goes:
 Never name a file after its position or a guess (`img_1.jpg`, `g_burger.jpg`, `action_2.jpg`, `Section3`).
 
 Class prefixes: homepage A and shared components have none. About `.ab-`, In action `.ia-`, Careers `.cr-`,
-Contact `.ct-`, the legal pages `.lg-`, 404 `.nf-`, preview B `.hb-`, preview C `.hc-`. A new page gets a new
-two-letter prefix.
+Contact `.ct-`, the legal pages `.lg-`, 404 `.nf-`, preview B `.hb-`, preview C `.hc-`, preview D `.hd-`. A new
+page gets a new two-letter prefix.
 
 ## How a page is put together
 

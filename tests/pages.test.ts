@@ -11,6 +11,7 @@ import Home from '../src/pages/index.astro'
 import InAction from '../src/pages/onosys-in-action.astro'
 import HomeB from '../src/pages/preview/home-b.astro'
 import HomeC from '../src/pages/preview/home-c.astro'
+import HomeD from '../src/pages/preview/home-d.astro'
 import PrivacyPolicy from '../src/pages/privacy-policy.astro'
 import Terms from '../src/pages/terms-and-conditions-of-use.astro'
 import { renderPage } from './render'
@@ -28,6 +29,7 @@ const PAGES: { path: string; page: AstroComponentFactory; indexable: boolean }[]
   { path: '/cookie-policy', page: CookiePolicy, indexable: true },
   { path: '/preview/home-b', page: HomeB, indexable: false },
   { path: '/preview/home-c', page: HomeC, indexable: false },
+  { path: '/preview/home-d', page: HomeD, indexable: false },
   { path: '/404', page: NotFound, indexable: false },
 ]
 

@@ -66,7 +66,7 @@ describe('stylesheets', () => {
   })
 
   test('the class prefix of each page stylesheet is used in its file', () => {
-    const PREFIXES: Record<string, string> = { about: 'ab', 'in-action': 'ia', careers: 'cr', contact: 'ct', 'not-found': 'nf', 'home-b': 'hb', 'home-c': 'hc', legal: 'lg' }
+    const PREFIXES: Record<string, string> = { about: 'ab', 'in-action': 'ia', careers: 'cr', contact: 'ct', 'not-found': 'nf', 'home-b': 'hb', 'home-c': 'hc', 'home-d': 'hd', legal: 'lg' }
     for (const [page, prefix] of Object.entries(PREFIXES)) expect(read(`src/styles/pages/${page}.css`)).toContain(`.${prefix}-`)
   })
 })

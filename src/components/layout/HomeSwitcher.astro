@@ -3,19 +3,21 @@ import '../../styles/components/home-switcher.css'
 import { HOME_VARIANTS, type HomeVariant } from '../../config/site'
 import { withBase } from '../../lib/paths'
 
-/** Prototype control on the homepages: jump between takes A, B and C. Not part of the design. */
+/** Prototype control on the homepages: jump between the takes it offers. Not part of the design. */
 interface Props {
   current: HomeVariant
 }
 
 const { current } = Astro.props
+// A hidden take still shows on its own page, so the switcher always marks where you are.
+const variants = HOME_VARIANTS.filter((variant) => variant.inSwitcher || variant.id === current)
 ---
 
 <div class="switcher" role="group" aria-label="Homepage version" data-home-switcher>
   <div class="switcher-track">
     <span class="switcher-mark" aria-hidden="true"></span>
     {
-      HOME_VARIANTS.map((variant) => (
+      variants.map((variant) => (
         <a class="switcher-option" href={withBase(variant.path)} aria-current={variant.id === current ? 'page' : undefined} aria-label={`Homepage ${variant.id.toUpperCase()}, ${variant.name}`} title={variant.name}>
           {variant.id.toUpperCase()}
         </a>
