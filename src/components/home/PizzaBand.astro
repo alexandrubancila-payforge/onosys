@@ -1,0 +1,27 @@
+---
+import { stagger } from '../../lib/motion'
+import Grain from '../brand/Grain.astro'
+import OrderCard from '../cards/OrderCard.astro'
+import ReadyCard from '../cards/ReadyCard.astro'
+import Band from '../ui/Band.astro'
+---
+
+<Band tone="bottle" class="pizza">
+  <div class="soft-ring pizza-ring pizza-ring--0"></div>
+  <div class="soft-ring pizza-ring pizza-ring--1"></div>
+  <div class="soft-ring pizza-ring pizza-ring--2"></div>
+  <Grain />
+  <div class="pizza-copy" data-reveal>
+    <h2 class="display display--80 on-dark">Onosys slices better.</h2>
+    <p>Onosys is built for pizza and offers a comprehensive platform for managing pizza orders, delivery and menus, with a focus on customization, efficiency and flexibility.</p>
+    <a class="btn btn--butter" href="/#demo">See pizza ordering</a>
+  </div>
+  <div class="art pizza-art">
+    <div class="art-frame">
+      <div class="pizza-plate" data-reveal="pop" style={stagger(1)}></div>
+      <div class="pizza-photo" data-reveal="turn" style={stagger(2)} role="img" aria-label="A pepperoni pizza seen from above"></div>
+      <ReadyCard class="float-card--ready" time="6:35 PM" place="Pickup, Downtown" reveal="pop" style={stagger(8)} />
+      <OrderCard reveal="pop" style={stagger(5)} />
+    </div>
+  </div>
+</Band>

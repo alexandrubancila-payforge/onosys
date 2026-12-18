@@ -1,0 +1,19 @@
+---
+import { TRUSTED_BY } from '../../data/brands'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+import LogoImage from '../ui/LogoImage.astro'
+---
+
+<Band tone="paper" class="trusted">
+  <div class="trusted-label">Trusted by</div>
+  <div class="trusted-row">
+    {
+      TRUSTED_BY.map((brand, i) => (
+        <div class="trusted-tile" data-reveal="pop" style={stagger(i)}>
+          <LogoImage src={brand.logo} alt={brand.name} maxWidth={108} maxHeight={42} loading="eager" />
+        </div>
+      ))
+    }
+  </div>
+</Band>

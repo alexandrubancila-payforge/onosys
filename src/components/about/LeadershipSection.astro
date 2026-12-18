@@ -1,0 +1,42 @@
+---
+import { getImage } from 'astro:assets'
+import chrisAnderle from '../../assets/images/team/chris-anderle.jpg'
+import ryanYounker from '../../assets/images/team/ryan-younker.jpg'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+
+const LEADERS = [
+  { name: 'Chris Anderle', role: 'CEO and President', photo: chrisAnderle },
+  { name: 'Ryan Younker', role: 'Chief Technology Officer', photo: ryanYounker },
+]
+
+// Portraits show at 260 px: 520 px wide covers a 2x screen.
+const leaders = await Promise.all(
+  LEADERS.map(async (leader) => ({ ...leader, picture: await getImage({ src: leader.photo, width: 520, format: 'webp' }) })),
+)
+---
+
+<Band tone="white" class="pad-128" id="leadership">
+  <h2 class="display pg-h2" data-reveal>Leadership</h2>
+  <div class="leader-row">
+    {
+      leaders.map((leader, i) => (
+        <article class="leader" data-reveal style={stagger(i + 1)}>
+          <div
+            class="leader-photo"
+            style={{ backgroundImage: `url(${leader.picture.src})` }}
+            role="img"
+            aria-label={`Portrait of ${leader.name}`}
+          />
+          <div>
+            <h3>{leader.name}</h3>
+            <p>{leader.role}</p>
+            <a class="text-link" href="#leadership" data-placeholder-link>
+              LinkedIn
+            </a>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</Band>

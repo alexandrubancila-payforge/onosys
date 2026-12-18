@@ -1,0 +1,32 @@
+/* Logo.astro and Pin.astro */
+
+@layer components {
+  /* Logo */
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 3.64px;
+    font: 700 26px/1 var(--font-head);
+    letter-spacing: -0.02em;
+    color: var(--paper);
+  }
+  .logo--small {
+    gap: 3.08px;
+    font-size: 22px;
+  }
+
+  .logo--light {
+    color: var(--moss);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .logo:hover .pin-dot {
+      transform: scale(1.18);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .logo:hover .pin-dot {
+      transform: none;
+    }
+  }
+}

@@ -1,0 +1,374 @@
+---
+/*
+ * Homepage B, "bento": a design preview, kept out of search (noindex, not in the sitemap).
+ * Built from the Figma copy 202:541 (1440 wide). It has no phone layout, so it always shows the
+ * 1440 design scaled to the window. A preview is one file on purpose: do not copy this pattern
+ * for real pages, which compose sections from src/components/<page>/.
+ */
+import '../../styles/pages/home.css'
+import '../../styles/pages/home-b.css'
+import Pin from '../../components/brand/Pin.astro'
+import CallCard from '../../components/cards/CallCard.astro'
+import MarketCard from '../../components/cards/MarketCard.astro'
+import MenuCard from '../../components/cards/MenuCard.astro'
+import OrderCard from '../../components/cards/OrderCard.astro'
+import ReadyCard from '../../components/cards/ReadyCard.astro'
+import Ticket from '../../components/cards/Ticket.astro'
+import DemoForm from '../../components/forms/DemoForm.astro'
+import ContactLinks from '../../components/home/ContactLinks.astro'
+import HomeSwitcher from '../../components/layout/HomeSwitcher.astro'
+import SiteFooter from '../../components/layout/SiteFooter.astro'
+import SiteHeader from '../../components/layout/SiteHeader.astro'
+import Icon from '../../components/ui/Icon.astro'
+import LogoImage from '../../components/ui/LogoImage.astro'
+import { REVIEWS, TRUSTED_BY } from '../../data/brands'
+import { FEATURES, NEWS, PEOPLE_POINTS } from '../../data/home'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { stagger } from '../../lib/motion'
+
+/* "34 of 40 orders": the butter arc covers 34/40 of the ring, from 12 o'clock clockwise. */
+const ARC_END = (-90 + 360 * (34 / 40)) * (Math.PI / 180)
+const ARC_PATH = `M120 28A92 92 0 1 1 ${(120 + 92 * Math.cos(ARC_END)).toFixed(2)} ${(120 + 92 * Math.sin(ARC_END)).toFixed(2)}`
+
+const PINS = [
+  { left: 60, top: 40, size: 120, color: 'var(--butter)', dot: 'var(--butter)' },
+  { left: 10, top: 20, size: 52, color: 'var(--paper)' },
+  { left: 186, top: 30, size: 44, color: 'var(--mint)' },
+  { left: 176, top: 140, size: 58, color: 'var(--paper)' },
+  { left: 24, top: 150, size: 40, color: 'var(--mint)' },
+]
+
+const VISIBLE = 3 // review cards in view at 1440
+const LAST = REVIEWS.length - VISIBLE
+// B shows the review logos 15% larger than A and C.
+const bLogoHeight = (height: number) => Math.round(height * 11.5) / 10
+
+const CIRCLES: Record<number, { left: number; top: number; size: number; color: string }[]> = {
+  1: [
+    { left: -60, top: 60, size: 300, color: 'var(--bottle)' },
+    { left: 264, top: 120, size: 240, color: 'var(--butter)' },
+  ],
+  2: [
+    { left: 60, top: 110, size: 110, color: 'var(--moss)' },
+    { left: 188, top: 70, size: 150, color: 'var(--bottle)' },
+    { left: 356, top: 110, size: 110, color: 'var(--moss)' },
+  ],
+}
+---
+
+<BaseLayout
+  title="Homepage B, Bento (preview) | Onosys"
+  description="Design preview of the Onosys homepage, bento version."
+  noindex
+  layout="fixed"
+>
+  <section class="band hb-top" id="top">
+    <div class="wrap">
+      <SiteHeader ground="var(--paper)" light />
+      <div class="hb-hero">
+        <h1 class="hb-hero-title" data-reveal>
+          Your brand’s ordering.
+          <br />
+          On every channel.
+        </h1>
+        <p class="hb-hero-lead" data-reveal style={stagger(1)}>One platform for your website, your app, the marketplaces and the phone.</p>
+        <div class="hb-hero-actions" data-reveal style={stagger(2)}>
+          <a class="btn btn--moss" href="#demo">Schedule a demo</a>
+          <a class="btn hb-btn-line" href="#solutions">See the solutions</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section class="band hb-bento" aria-label="Onosys at a glance">
+      <div class="wrap">
+        <div class="hb-tile hb-tile--photo" role="img" aria-label="A restaurant team member carrying takeout orders" data-reveal="pop"></div>
+        <div class="hb-tile hb-tile--count" data-reveal="pop" style={stagger(1)}>
+          <div class="hb-ring">
+            <svg width="240" height="240" viewBox="0 0 240 240" aria-hidden="true">
+              <circle cx="120" cy="120" r="92" fill="none" stroke="var(--moss)" stroke-width="30"></circle>
+              <path class="hb-arc" d={ARC_PATH} pathLength="1" fill="none" stroke="var(--butter)" stroke-width="30" stroke-linecap="round"></path>
+            </svg>
+            <div class="hb-ring-copy">
+              <div class="hb-ring-count">34</div>
+              <div class="hb-ring-note">of 40 orders</div>
+            </div>
+          </div>
+          <div class="hb-busy">
+            <span class="hb-dot-honey" aria-hidden="true"></span>
+            Elm Street is busy
+          </div>
+        </div>
+        <div class="hb-tile hb-tile--ticket" data-reveal="pop" style={stagger(2)} aria-hidden="true">
+          <div class="hb-ticket">
+            <Ticket width={220} />
+          </div>
+        </div>
+        <div class="hb-tile hb-tile--pins" data-reveal="pop" style={stagger(3)}>
+          <div class="hb-pins" aria-hidden="true">
+            {
+              PINS.map((pin) => (
+                <span style={`left: ${pin.left}px; top: ${pin.top}px`}>
+                  <Pin size={pin.size} color={pin.color} ground="var(--moss)" dot={pin.dot} />
+                </span>
+              ))
+            }
+          </div>
+          <p class="hb-pins-label">86 locations, one menu</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band hb-trusted">
+      <div class="wrap">
+        <div class="hb-trusted-card" data-reveal>
+          <div class="trusted-label">Trusted by</div>
+          <div class="hb-trusted-row">
+            {
+              TRUSTED_BY.map((brand, i) => (
+                <div class="trusted-tile" data-reveal="pop" style={stagger(i + 1)}>
+                  <LogoImage src={brand.logo} alt={brand.name} maxWidth={108} maxHeight={42} />
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band hb-head" id="solutions">
+      <div class="wrap">
+        <h2 class="hb-h2" data-reveal>
+          Three ways to order.
+          <br />
+          One place to run them.
+        </h2>
+      </div>
+    </section>
+
+    <section class="band hb-solutions">
+      <div class="wrap">
+        <article class="hb-sol hb-sol--online" data-reveal>
+          <div class="hb-sol-copy">
+            <h3>Online ordering</h3>
+            <p>Your own branded ordering on web and mobile. Not a generic template with your logo on top.</p>
+            <a class="hb-link hb-link--bottle" href="#demo">See online ordering</a>
+          </div>
+          <div class="hb-sol-stage" aria-hidden="true">
+            <MenuCard width={400} />
+          </div>
+        </article>
+        <article class="hb-sol hb-sol--market" data-reveal style={stagger(1)}>
+          <div class="hb-sol-copy">
+            <h3>Marketplace management</h3>
+            <p>Menus, orders and reports for DoorDash, Uber Eats, Grubhub and Skip the Dishes, in one place.</p>
+          </div>
+          <div class="hb-sol-stage" aria-hidden="true">
+            <MarketCard />
+          </div>
+        </article>
+        <article class="hb-sol hb-sol--call" data-reveal style={stagger(2)}>
+          <div class="hb-sol-copy">
+            <h3>Call center</h3>
+            <p>A web app for agents. Order history, favorites and saved cards, so a phone order takes a minute.</p>
+          </div>
+          <div class="hb-sol-stage" aria-hidden="true">
+            <CallCard />
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="band hb-head">
+      <div class="wrap">
+        <h2 class="hb-h2" data-reveal>What every location gets.</h2>
+      </div>
+    </section>
+
+    <section class="band hb-features">
+      <div class="wrap">
+        <div class="hb-features-card">
+          {
+            FEATURES.map((feature, i) => (
+              <article class="hb-feature" data-reveal style={stagger(i)}>
+                <div class="icon-badge">
+                  <Icon name={feature.icon} color="var(--bottle)" />
+                </div>
+                <h3>{feature.title}</h3>
+                <p class="body">{feature.text}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="band hb-pizza">
+      <div class="wrap">
+        <div class="hb-pizza-copy" data-reveal>
+          <h2>Onosys slices better.</h2>
+          <p>Onosys is built for pizza and offers a comprehensive platform for managing pizza orders, delivery and menus, with a focus on customization, efficiency and flexibility.</p>
+          <a class="btn btn--butter" href="#demo">See pizza ordering</a>
+        </div>
+        <div class="hb-pizza-photo" data-reveal="pop" style={stagger(1)}>
+          <div class="hb-pizza-picture" role="img" aria-label="A pepperoni pizza with a slice being lifted"></div>
+          <ReadyCard class="hb-ready" time="6:35 PM" place="Pickup, Downtown" reveal="pop" style={stagger(5)} />
+          <OrderCard class="hb-order" reveal="pop" style={stagger(3)} />
+        </div>
+      </div>
+    </section>
+
+    <section class="band hb-people">
+      <div class="wrap">
+        <div class="hb-people-card" data-reveal>
+          <div class="hb-people-photo" role="img" aria-label="A team member carrying takeout orders" data-reveal="pop" style={stagger(1)}></div>
+          <div class="hb-people-copy">
+            <h2 data-reveal style={stagger(2)}>
+              Great product.
+              <br />
+              Better people.
+            </h2>
+            <ul>
+              {
+                PEOPLE_POINTS.map((point, i) => (
+                  <li data-reveal style={stagger(i + 3)}>
+                    {point}
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band hb-reviews" aria-roledescription="carousel" aria-label="What brands say" data-review-slider>
+      <div class="wrap">
+        <div class="hb-head-row" data-reveal>
+          <h2 class="hb-h2">What brands say.</h2>
+          <div class="arrows">
+            <button class="arrow" type="button" aria-label="Previous review" disabled data-slide="previous">
+              <Icon name="previous" />
+            </button>
+            <button class="arrow arrow--fill" type="button" aria-label="Next review" data-slide="next">
+              <Icon name="next" />
+            </button>
+          </div>
+        </div>
+        <div class="hb-slider" data-reveal style={stagger(1)}>
+          <div class="hb-track" style="transform: translateX(0px)">
+            {
+              REVIEWS.map((review, i) => (
+                <figure class="hb-review" aria-hidden={i >= VISIBLE ? 'true' : undefined}>
+                  <div class="hb-review-logo">
+                    <LogoImage src={review.logo} alt="" maxHeight={bLogoHeight(review.logoHeight)} style={`height: ${bLogoHeight(review.logoHeight)}px`} />
+                  </div>
+                  <blockquote>{review.text}</blockquote>
+                  <figcaption>{review.brand}</figcaption>
+                </figure>
+              ))
+            }
+          </div>
+        </div>
+        <div class="hb-dots">
+          {
+            Array.from({ length: LAST + 1 }, (_, position) => (
+              <button
+                class="hb-dot"
+                type="button"
+                aria-label={`Show reviews ${position + 1} to ${position + VISIBLE}`}
+                aria-current={position === 0 ? 'true' : undefined}
+                data-slide={position}
+              />
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="band hb-news" id="news">
+      <div class="wrap">
+        <div class="hb-head-row" data-reveal>
+          <h2 class="hb-h2">Latest articles.</h2>
+          <a class="hb-link" href="#news">All articles</a>
+        </div>
+        <div class="hb-news-row">
+          {
+            NEWS.map((item, i) => (
+              <article class="hb-article" data-reveal style={stagger(i)}>
+                <div class={`hb-article-media hb-article-media--${i}`} aria-hidden="true">
+                  {(CIRCLES[i] ?? []).map((circle) => (
+                    <span
+                      class="hb-circle"
+                      style={`left: ${circle.left}px; top: ${circle.top}px; width: ${circle.size}px; height: ${circle.size}px; background: ${circle.color}`}
+                    />
+                  ))}
+                </div>
+                <div class="hb-article-body">
+                  <div class="hb-article-meta">
+                    <span class="hb-tag">{item.tag}</span>
+                    <time datetime={item.iso}>{item.date}</time>
+                  </div>
+                  <h3>{item.title}</h3>
+                  <p class="body">{item.text}</p>
+                  <a class="hb-link" href="#news">
+                    Read article
+                  </a>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="band hb-demo" id="demo">
+      <div class="wrap">
+        <div class="hb-demo-card" data-reveal>
+          <div class="hb-demo-copy">
+            <h2>See it with your own menu.</h2>
+            <ContactLinks />
+          </div>
+          <DemoForm class="hb-form" reveal={false} />
+        </div>
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+  <HomeSwitcher slot="overlay" current="b" />
+</BaseLayout>
+
+<script>
+  // Review slider: three cards in view, one step per click.
+  const STEP = 455 // card 435 + gap 20
+  const VISIBLE = 3
+  const slider = document.querySelector<HTMLElement>('[data-review-slider]')
+  if (slider) {
+    const track = slider.querySelector<HTMLElement>('.hb-track')
+    const cards = slider.querySelectorAll<HTMLElement>('.hb-review')
+    const previous = slider.querySelector<HTMLButtonElement>('[data-slide="previous"]')
+    const next = slider.querySelector<HTMLButtonElement>('[data-slide="next"]')
+    const dots = slider.querySelectorAll<HTMLButtonElement>('.hb-dot')
+    const last = cards.length - VISIBLE
+    let at = 0
+
+    const go = (to: number) => {
+      const target = Math.max(0, Math.min(last, to))
+      // An arrow that becomes disabled loses focus: hand it to the other arrow.
+      const handOff =
+        target === 0 && document.activeElement === previous ? next : target === last && document.activeElement === next ? previous : null
+      at = target
+      if (track) track.style.transform = `translateX(${-at * STEP}px)`
+      cards.forEach((card, i) => (i < at || i >= at + VISIBLE ? card.setAttribute('aria-hidden', 'true') : card.removeAttribute('aria-hidden')))
+      dots.forEach((dot, i) => (i === at ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current')))
+      if (previous) previous.disabled = at === 0
+      if (next) next.disabled = at === last
+      handOff?.focus()
+    }
+
+    previous?.addEventListener('click', () => go(at - 1))
+    next?.addEventListener('click', () => go(at + 1))
+    dots.forEach((dot, i) => dot.addEventListener('click', () => go(i)))
+  }
+</script>

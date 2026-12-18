@@ -1,0 +1,60 @@
+---
+import '../../styles/components/closing-band.css'
+import { stagger } from '../../lib/motion'
+import Grain from '../brand/Grain.astro'
+import Pin from '../brand/Pin.astro'
+
+/**
+ * Dark closing band with the butter pin on the right (About, In action, Careers).
+ * Three soft rings sit around the pin's plate, under the grain. Put the call to action in the slot.
+ */
+interface Props {
+  tone: 'moss' | 'bottle'
+  title: string
+  text: string
+  /** Top of the 250 px pin, in the 1440 frame. */
+  pinTop?: number
+}
+
+const { tone, title, text, pinTop = 86 } = Astro.props
+
+const PLATE_X = 1165 // centre of the pin's plate, in the 1440 frame
+const plateY = pinTop + 97.4 // the plate sits 97.4 px below the top of the pin
+const SOFT_RINGS = [
+  { radius: 300, border: 50 },
+  { radius: 410, border: 50 },
+  { radius: 530, border: 64 },
+]
+---
+
+<section class={`band band--${tone} closing closing--${tone}`} style={`--pin-top: ${pinTop}px`}>
+  <div class="closing-art" aria-hidden="true">
+    {
+      SOFT_RINGS.map(({ radius, border }, i) => (
+        <div
+          class={`soft-ring closing-ring closing-ring--${i}`}
+          style={{
+            left: `${PLATE_X - radius}px`,
+            top: `${plateY - radius}px`,
+            width: `${radius * 2}px`,
+            height: `${radius * 2}px`,
+            borderWidth: `${border}px`,
+            ...stagger(i),
+          }}
+          data-reveal="pop"
+        />
+      ))
+    }
+  </div>
+  <Grain />
+  <div class="wrap">
+    <div class="closing-pin" data-reveal="pop" aria-hidden="true">
+      <Pin size={250} color="var(--butter)" ground={`var(--${tone})`} dot="var(--butter)" />
+    </div>
+    <div class="closing-copy">
+      <h2 class="display display--64 on-dark" data-reveal>{title}</h2>
+      <p data-reveal style={stagger(1)}>{text}</p>
+      <div data-reveal style={stagger(2)}><slot /></div>
+    </div>
+  </div>
+</section>

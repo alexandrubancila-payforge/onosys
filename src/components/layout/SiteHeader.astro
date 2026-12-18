@@ -1,0 +1,67 @@
+---
+import '../../styles/components/site-header.css'
+import { COMPANY_PAGES, HOME_PATHS } from '../../config/site'
+import { pagePath } from '../../lib/paths'
+import Logo from '../brand/Logo.astro'
+import Icon from '../ui/Icon.astro'
+import CompanyMenu from './CompanyMenu.astro'
+
+/** Site header. `ground` is the band colour behind it; `light` is the paper version (Contact us, Home B). */
+interface Props {
+  ground: string
+  light?: boolean
+}
+
+const { ground, light = false } = Astro.props
+const path = pagePath(Astro.url)
+const onHome = HOME_PATHS.includes(path)
+// Section links land on the homepage being shown, so the previews keep their own sections.
+const home = onHome ? path : '/'
+const demoHref = onHome ? `${home}#demo` : '/contact-us'
+---
+
+<header class:list={['header', { 'header--light': light }]}>
+  <Logo ground={ground} light={light} />
+  <nav class="nav" aria-label="Main">
+    <a href={`${home}#solutions`}>Solutions</a>
+    <a href={`${home}#news`}>Resources</a>
+    <CompanyMenu />
+    <a class:list={['btn btn--small', light ? 'btn--moss' : 'btn--butter']} href={demoHref}>
+      Schedule a demo
+    </a>
+  </nav>
+  <!-- Phones: the links above fold into this menu. -->
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menu" data-nav-toggle>
+    <span class="nav-toggle-open"><Icon name="burger" /></span>
+    <span class="nav-toggle-close"><Icon name="close" /></span>
+  </button>
+  <nav class="site-menu" id="site-menu" aria-label="Menu" hidden>
+    <a href={`${home}#solutions`}>Solutions</a>
+    <a href={`${home}#news`}>Resources</a>
+    {
+      COMPANY_PAGES.map((page) => (
+        <a href={page.path} aria-current={page.path === path ? 'page' : undefined}>
+          {page.label}
+        </a>
+      ))
+    }
+    <a class="btn btn--moss" href={demoHref}>Schedule a demo</a>
+  </nav>
+</header>
+
+<script>
+  for (const toggle of document.querySelectorAll<HTMLButtonElement>('[data-nav-toggle]')) {
+    const menu = toggle.parentElement?.querySelector<HTMLElement>('.site-menu')
+    if (!menu) continue
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open))
+      menu.hidden = !open
+    }
+    toggle.addEventListener('click', () => setOpen(Boolean(menu.hidden)))
+    menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)))
+    document.addEventListener('keydown', (event) => event.key === 'Escape' && !menu.hidden && setOpen(false))
+    document.addEventListener('pointerdown', (event) => {
+      if (!menu.hidden && !toggle.parentElement?.contains(event.target as Node)) setOpen(false)
+    })
+  }
+</script>

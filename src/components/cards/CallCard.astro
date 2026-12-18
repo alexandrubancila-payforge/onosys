@@ -1,0 +1,26 @@
+---
+import '../../styles/components/cards.css'
+import Icon from '../ui/Icon.astro'
+
+/** Call center screen for a returning guest (sample data). */
+---
+
+<div class="call-card">
+  <div class="caller">
+    <div class="caller-icon">
+      <Icon name="phone" color="var(--bottle)" size={22} />
+    </div>
+    <div>
+      <div class="caller-name">Returning guest</div>
+      <div class="card-note">(555) 010-0142 · Harbor Road</div>
+    </div>
+  </div>
+  <div class="last-order">
+    <div class="card-note">Last order, May 25, 2026</div>
+    <div class="strong-15">2 Pepperoni, 14 in · 1 Garlic knots</div>
+  </div>
+  <div class="call-actions">
+    <span class="is-fill">Order again</span>
+    <span class="is-line">New order</span>
+  </div>
+</div>

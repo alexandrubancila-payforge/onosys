@@ -1,0 +1,17 @@
+---
+import '../../styles/components/site-footer.css'
+import Logo from '../brand/Logo.astro'
+
+const year = new Date().getFullYear()
+---
+
+<footer class="band footer">
+  <div class="wrap">
+    <Logo ground="var(--deep)" small />
+    <nav aria-label="Legal">
+      <span>Copyright {year}</span>
+      <a href="#top">Privacy Policy</a>
+      <a href="#top">Terms and Conditions</a>
+    </nav>
+  </div>
+</footer>

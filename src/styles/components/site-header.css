@@ -1,0 +1,183 @@
+/* SiteHeader.astro and CompanyMenu.astro */
+
+@layer components {
+  .header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 88px;
+    padding: 0 96px;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    font: 500 16px/24px var(--font-text);
+    color: var(--paper);
+  }
+  .nav a:not(.btn) {
+    transition: color 160ms ease;
+  }
+
+  /* ---------- Header: light version and the Company menu ---------- */
+
+  .header--light .nav {
+    color: var(--ink);
+  }
+
+  .company {
+    position: relative;
+  }
+  .company-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: color 160ms ease;
+  }
+  .company-menu {
+    position: absolute;
+    top: calc(100% + 14px);
+    left: -22px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    width: 230px;
+    padding: 8px;
+    border-radius: 16px;
+    background: var(--white);
+    box-shadow: var(--shadow-float);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scale(0.97);
+    transform-origin: 40px 0;
+    transition:
+      opacity 150ms ease,
+      transform 150ms var(--ease-out),
+      visibility 0s linear 150ms;
+  }
+  .company-menu.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 180ms ease,
+      transform 220ms var(--ease-out),
+      visibility 0s;
+  }
+  /* Keeps the menu open while the pointer crosses the gap under "Company". */
+  .company-menu::before {
+    content: '';
+    position: absolute;
+    top: -14px;
+    right: 0;
+    left: 0;
+    height: 14px;
+  }
+  .nav .company-menu a {
+    padding: 10px 14px;
+    border-radius: 10px;
+    font: 600 15px/22px var(--font-text);
+    color: var(--ink);
+    transition: background-color 140ms ease;
+  }
+  .nav .company-menu a[aria-current='page'] {
+    color: var(--moss);
+  }
+  .company-menu a:focus-visible {
+    outline-color: var(--moss);
+    outline-offset: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .company-button:hover {
+      color: var(--butter);
+    }
+    .header--light .company-button:hover,
+    .header--light .nav a:not(.btn):hover {
+      color: var(--moss);
+    }
+    .nav .company-menu a:hover {
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .nav .company-menu a[aria-current='page']:hover {
+      color: var(--moss);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav a:not(.btn):hover {
+      color: var(--butter);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .company-menu,
+    .company-menu.is-open {
+      transform: none;
+    }
+  }
+
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). */
+  @container page (max-width: 1023px) {
+    .header {
+      height: 72px;
+      padding: 0 20px;
+    }
+    .nav {
+      display: none;
+    }
+    .nav-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      margin-right: -10px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--paper);
+      cursor: pointer;
+    }
+    .header--light .nav-toggle {
+      color: var(--ink);
+    }
+    .nav-toggle[aria-expanded='true'] .nav-toggle-open,
+    .nav-toggle[aria-expanded='false'] .nav-toggle-close {
+      display: none;
+    }
+    .site-menu:not([hidden]) {
+      position: absolute;
+      top: 64px;
+      right: 12px;
+      left: 12px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      padding: 8px;
+      border-radius: 16px;
+      background: var(--white);
+      box-shadow: var(--shadow-float);
+      animation: rise 220ms var(--ease-out) backwards;
+    }
+    .site-menu a:not(.btn) {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font: 600 16px/24px var(--font-text);
+      color: var(--ink);
+    }
+    .site-menu a[aria-current='page'] {
+      color: var(--moss);
+    }
+    .site-menu .btn {
+      justify-content: center;
+      margin-top: 8px;
+    }
+    .site-menu :where(a, button):focus-visible {
+      outline-color: var(--moss);
+    }
+  }
+}

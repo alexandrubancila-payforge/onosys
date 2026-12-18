@@ -1,0 +1,19 @@
+---
+import '../../styles/components/cards.css'
+
+/** "Ready at …" card that floats over pictures. Decorative, so hidden from screen readers. */
+interface Props {
+  time: string
+  place: string
+  class?: string
+  style?: Record<string, string> | string
+  reveal?: string
+}
+
+const { time, place, class: className, style, reveal } = Astro.props
+---
+
+<div class:list={['float-card', className]} aria-hidden="true" style={style} data-reveal={reveal}>
+  <div class="float-title">Ready at {time}</div>
+  <div class="body">{place}</div>
+</div>

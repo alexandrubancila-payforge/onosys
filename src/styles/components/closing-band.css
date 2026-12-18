@@ -1,0 +1,97 @@
+/* ClosingBand.astro: the dark band with the butter pin at the end of the inner pages. */
+
+@layer components {
+  .closing .wrap {
+    padding: 112px 96px;
+  }
+  /* Soft rings around the pin (site.tsx, ClosingArt), under the grain, like the Home pizza banner. */
+  .closing-art {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1440px;
+    margin-left: -720px;
+    pointer-events: none;
+  }
+  .closing--bottle .closing-ring--0 {
+    opacity: 0.45;
+  }
+  .closing--bottle .closing-ring--1 {
+    opacity: 0.315;
+  }
+  .closing--bottle .closing-ring--2 {
+    opacity: 0.225;
+  }
+  .closing--moss .closing-ring {
+    border-color: var(--moss-soft);
+  }
+  .closing--moss .closing-ring--1 {
+    opacity: 0.75;
+  }
+  .closing--moss .closing-ring--2 {
+    opacity: 0.55;
+  }
+  .closing-pin {
+    position: absolute;
+    left: 1040px;
+    top: var(--pin-top);
+  }
+  .closing-copy {
+    position: relative;
+    max-width: 760px;
+  }
+  .closing-copy h2 {
+    line-height: 1.05;
+  }
+  .closing-copy p {
+    margin-top: 20px;
+    font: 400 20px/30px var(--font-text);
+    color: var(--paper);
+    opacity: 0.9;
+  }
+  .closing-copy > div {
+    margin-top: 36px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .closing:hover .closing-pin .pin-dot {
+      transform: scale(1.18);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .closing:hover .closing-pin .pin-dot {
+      transform: none;
+    }
+  }
+
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). */
+  @container page (max-width: 1023px) {
+    .closing .wrap {
+      padding: 64px 20px;
+    }
+    /* The pin sits above the copy, half size; the rings follow its plate. */
+    .closing-pin {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: 125px;
+      height: 125px;
+      margin-bottom: 24px;
+    }
+    .closing-pin svg {
+      width: 125px;
+      height: 125px;
+    }
+    .closing-art {
+      left: 0;
+      margin-left: -1062px;
+      top: calc(26px - var(--pin-top));
+      zoom: 1;
+    }
+    .closing-copy p {
+      font-size: 18px;
+      line-height: 27px;
+    }
+  }
+}

@@ -1,0 +1,48 @@
+---
+import { COMPANY_PAGES } from '../../config/site'
+import { pagePath } from '../../lib/paths'
+
+/** "Company" in the header: a small menu of the inner pages. Opens on hover for a mouse, on click otherwise. */
+const path = pagePath(Astro.url)
+---
+
+<div class="company" data-company-menu>
+  <button class="company-button" type="button" aria-expanded="false" aria-controls="company-menu">Company</button>
+  <div class="company-menu" id="company-menu">
+    {
+      COMPANY_PAGES.map((page) => (
+        <a href={page.path} aria-current={page.path === path ? 'page' : undefined} tabindex="-1">
+          {page.label}
+        </a>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-company-menu]')) {
+    const button = box.querySelector('button')
+    const menu = box.querySelector('.company-menu')
+    if (!button || !menu) continue
+    const links = menu.querySelectorAll('a')
+
+    const setOpen = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open))
+      menu.classList.toggle('is-open', open)
+      links.forEach((link) => (link.tabIndex = open ? 0 : -1))
+    }
+    const isOpen = () => button.getAttribute('aria-expanded') === 'true'
+
+    button.addEventListener('click', () => setOpen(!isOpen()))
+    // Mouse users get it on hover too; touch and keyboard use the click.
+    box.addEventListener('pointerenter', (event) => event.pointerType === 'mouse' && setOpen(true))
+    box.addEventListener('pointerleave', (event) => event.pointerType === 'mouse' && setOpen(false))
+    links.forEach((link) => link.addEventListener('click', () => setOpen(false)))
+    document.addEventListener('pointerdown', (event) => {
+      if (isOpen() && !box.contains(event.target as Node)) setOpen(false)
+    })
+    document.addEventListener('keydown', (event) => {
+      if (isOpen() && event.key === 'Escape') setOpen(false)
+    })
+  }
+</script>

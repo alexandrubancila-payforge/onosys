@@ -1,0 +1,32 @@
+---
+import '../../styles/components/cards.css'
+
+/** Kitchen ticket of the sample order. */
+interface Props {
+  width?: number
+}
+
+const { width } = Astro.props
+
+const ITEMS = [
+  ['1 Pepperoni 14 in', '$16.00'],
+  ['1 Smash burger', '$11.50'],
+  ['1 Tonkotsu ramen', '$13.00'],
+]
+---
+
+<div class="ticket" style={width ? `width: ${width}px` : undefined}>
+  <div class="ticket-line is-strong"><span>Fennel &amp; Fire</span><span>#486</span></div>
+  <div>Elm St · Pickup 7:10 PM</div>
+  <hr />
+  {
+    ITEMS.map(([item, price]) => (
+      <div class="ticket-line">
+        <span>{item}</span>
+        <span>{price}</span>
+      </div>
+    ))
+  }
+  <hr />
+  <div class="ticket-line is-strong"><span>Subtotal</span><span>$40.50</span></div>
+</div>

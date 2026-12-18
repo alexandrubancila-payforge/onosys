@@ -1,0 +1,29 @@
+---
+import '../../styles/components/cards.css'
+
+/** Marketplace status card (sample data). */
+const ROWS = [
+  { name: 'DoorDash', orders: 18, status: 'Menu in sync' },
+  { name: 'Uber Eats', orders: 12, status: 'Menu in sync' },
+  { name: 'Grubhub', orders: 7, status: '2 items paused', paused: true },
+  { name: 'Skip the Dishes', orders: 3, status: 'Menu in sync' },
+]
+---
+
+<div class="market-card">
+  <div class="card-head">
+    <div class="card-title">Marketplaces</div>
+    <div class="card-note">Today, 40 orders</div>
+  </div>
+  <div class="market-rows">
+    {
+      ROWS.map((row) => (
+        <div class="market-row">
+          <b>{row.name}</b>
+          <span class={row.paused ? 'status is-honey' : 'status'}>{row.status}</span>
+          <b>{row.orders}</b>
+        </div>
+      ))
+    }
+  </div>
+</div>

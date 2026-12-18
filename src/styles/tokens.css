@@ -1,0 +1,32 @@
+/* Brand tokens. Values follow the Figma file "onosys" (section 202:2). Use these, never raw values. */
+
+@layer tokens {
+  :root {
+    --moss: #1f6b4f;
+    --moss-soft: #267a5b;
+    --bottle: #0f3d2e;
+    --deep: #0a2a20;
+    --butter: #ffdf6a;
+    --butter-soft: #ffefb3;
+    --apricot: #ffb98c;
+    --paper: #f6f1e4;
+    --oat: #e9e2d0;
+    --rule: #d8d1be;
+    --ink: #13201b;
+    --slate: #4e5a53;
+    --mint: #cfe8da;
+    --tomato: #d43d22;
+    --success: #1b7a43;
+    --honey: #d9960b;
+    --white: #fff;
+
+    --font-head: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', sans-serif;
+    --font-text: 'Instrument Sans Variable', 'Instrument Sans', sans-serif;
+    --font-ticket: 'IBM Plex Mono', ui-monospace, monospace;
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --stagger: 60ms;
+    --shadow-card: 0 24px 60px rgb(10 42 32 / 0.22);
+    --shadow-float: 0 18px 40px rgb(10 42 32 / 0.28);
+  }
+}

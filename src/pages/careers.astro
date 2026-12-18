@@ -1,0 +1,32 @@
+---
+import '../styles/components/first-screen.css'
+import '../styles/pages/careers.css'
+import CareersHero from '../components/careers/CareersHero.astro'
+import PerksSection from '../components/careers/PerksSection.astro'
+import RolesSection from '../components/careers/RolesSection.astro'
+import SiteFooter from '../components/layout/SiteFooter.astro'
+import ClosingBand from '../components/sections/ClosingBand.astro'
+import { CONTACT } from '../config/site'
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Careers at Onosys: remote jobs in restaurant tech | Onosys"
+  description="Join the pioneers in digital ordering. Fully remote roles with a flexible schedule, health benefits and 401k. See our open roles and apply by email."
+  breadcrumb="Careers"
+>
+  <CareersHero />
+  <main>
+    <PerksSection />
+    <RolesSection />
+    <ClosingBand
+      tone="bottle"
+      pinTop={70}
+      title="No role that fits? Write to us anyway."
+      text={`Email your resume to ${CONTACT.jobsEmail} and tell us what you do best.`}
+    >
+      <a class="btn btn--butter" href={`mailto:${CONTACT.jobsEmail}`}>Email your resume</a>
+    </ClosingBand>
+  </main>
+  <SiteFooter />
+</BaseLayout>

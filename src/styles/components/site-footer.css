@@ -1,0 +1,43 @@
+/* SiteFooter.astro */
+
+@layer components {
+  /* Footer */
+  .footer {
+    background: var(--deep);
+  }
+  .footer .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 56px 96px;
+  }
+  .footer nav {
+    display: flex;
+    gap: 28px;
+    font: 400 14px/20px var(--font-text);
+    color: var(--mint);
+  }
+  .footer nav a {
+    transition: color 160ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer nav a:hover {
+      color: var(--paper);
+    }
+  }
+
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). */
+  @container page (max-width: 1023px) {
+    .footer .wrap {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 24px;
+      padding: 40px 20px;
+    }
+    .footer nav {
+      flex-wrap: wrap;
+      gap: 12px 20px;
+    }
+  }
+}

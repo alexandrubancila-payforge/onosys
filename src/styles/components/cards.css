@@ -1,0 +1,230 @@
+/* Product cards (sample brand Fennel & Fire): MenuCard, Ticket, MarketCard, CallCard, ReadyCard, OrderCard, Food. */
+
+@layer components {
+  /* Product cards */
+  .menu-card,
+  .market-card,
+  .call-card {
+    width: 380px;
+    padding: 20px 22px;
+    border-radius: 24px;
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .market-card .card-head {
+    align-items: baseline;
+  }
+  .card-title {
+    font: 700 20px/26px var(--font-head);
+    color: var(--ink);
+  }
+  .card-note {
+    font: 400 13px/18px var(--font-text);
+    color: var(--slate);
+  }
+  .segment {
+    display: flex;
+    gap: 6px;
+    margin: 12px 0 6px;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--paper);
+  }
+  .segment span {
+    flex: 1;
+    border-radius: 8px;
+    font: 600 13px/28px var(--font-text);
+    text-align: center;
+  }
+  .segment .is-on {
+    background: var(--moss);
+    color: var(--paper);
+  }
+  .menu-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--oat);
+  }
+  .food {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-repeat: no-repeat;
+  }
+  .menu-row .grow {
+    flex: 1;
+  }
+  .strong-15 {
+    font: 600 15px/20px var(--font-text);
+    color: var(--ink);
+  }
+  .checkout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 48px;
+    margin-top: 6px;
+    padding: 0 16px;
+    border-radius: 10px;
+    background: var(--moss);
+    font: 600 15px/20px var(--font-text);
+    color: var(--paper);
+  }
+  .ticket {
+    width: 240px;
+    padding: 18px;
+    border-radius: 12px;
+    background: var(--paper);
+    box-shadow: 0 18px 40px rgb(10 42 32 / 0.2);
+    font: 500 12.5px/20px var(--font-ticket);
+    color: var(--ink);
+  }
+  .ticket-line {
+    display: flex;
+    justify-content: space-between;
+  }
+  .ticket-line.is-strong {
+    font-weight: 600;
+  }
+  .ticket hr {
+    margin: 10px 0;
+    border: 0;
+    border-top: 1.5px dashed var(--ink);
+    opacity: 0.5;
+  }
+  .market-rows {
+    margin-top: 10px;
+  }
+  .market-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 43.8px;
+    border-top: 1px solid var(--oat);
+    font: 400 14px/20px var(--font-text);
+    color: var(--ink);
+  }
+  .market-row b {
+    font-weight: 600;
+  }
+  .market-row b:first-child {
+    width: 130px;
+  }
+  .status {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .status::before {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+  }
+  .status.is-honey::before {
+    background: var(--honey);
+  }
+  .caller {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .caller-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--mint);
+  }
+  .caller-name {
+    font: 700 18px/24px var(--font-head);
+    color: var(--ink);
+  }
+  .last-order {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--paper);
+  }
+  .last-order .strong-15 {
+    line-height: 22px;
+  }
+  .call-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .call-actions span {
+    flex: 1;
+    height: 44px;
+    border-radius: 10px;
+    font: 600 14px/44px var(--font-text);
+    text-align: center;
+  }
+  .call-actions .is-fill {
+    background: var(--moss);
+    color: var(--paper);
+  }
+  .call-actions .is-line {
+    border: 1.5px solid var(--ink);
+    line-height: 41px;
+    color: var(--ink);
+  }
+
+  .float-card {
+    position: absolute;
+    padding: 18px 22px;
+    border-radius: 18px;
+    background: var(--white);
+    box-shadow: var(--shadow-float);
+  }
+
+  .float-card--order {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .float-title {
+    font: 700 22px/28px var(--font-text);
+    color: var(--ink);
+  }
+  .float-card .food {
+    width: 64px;
+    height: 64px;
+  }
+  .order-brand {
+    font: 800 20px/26px var(--font-head);
+    color: var(--tomato);
+  }
+  .order-price {
+    font-weight: 600;
+  }
+
+  .float-card {
+    transition:
+      transform 200ms var(--ease-out),
+      translate 300ms var(--ease-out);
+  }
+
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). */
+  @container page (max-width: 1023px) {
+    .menu-card,
+    .market-card,
+    .call-card {
+      max-width: 100%;
+    }
+  }
+}

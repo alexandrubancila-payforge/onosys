@@ -1,0 +1,30 @@
+---
+import type { IconName } from '../../lib/icons'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+import Icon from '../ui/Icon.astro'
+
+const PERKS: { icon: IconName; title: string; text: string; color: string }[] = [
+  { icon: 'map', title: 'Fully remote', text: 'The whole team works remotely.', color: 'butter' },
+  { icon: 'gauge', title: 'Flexible schedule', text: 'Plan your day around your work and your life.', color: 'apricot' },
+  { icon: 'bag', title: 'Health benefits and 401k', text: 'For every full-time role.', color: 'mint' },
+  { icon: 'swap', title: 'Casual dress code', text: 'Come as you are.', color: 'butter' },
+]
+---
+
+<Band tone="paper" class="perks">
+  <h2 class="display pg-h2" data-reveal>How we work</h2>
+  <div class="perk-row">
+    {
+      PERKS.map((perk, i) => (
+        <article class="perk" data-reveal style={stagger(i)}>
+          <div class="icon-badge icon-badge--56" style={{ background: `var(--${perk.color})` }}>
+            <Icon name={perk.icon} color="var(--ink)" />
+          </div>
+          <h3>{perk.title}</h3>
+          <p class="body">{perk.text}</p>
+        </article>
+      ))
+    }
+  </div>
+</Band>

@@ -1,0 +1,15 @@
+---
+import { ICONS, type IconName } from '../../lib/icons'
+
+interface Props {
+  name: IconName
+  color?: string
+  size?: number
+}
+
+const { name, color = 'currentColor', size = 24 } = Astro.props
+---
+
+<svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style="flex: none">
+  <path d={ICONS[name]} fill="none" stroke={color} stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

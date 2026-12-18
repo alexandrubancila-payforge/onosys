@@ -1,0 +1,23 @@
+---
+import { FEATURES } from '../../data/home'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+import Icon from '../ui/Icon.astro'
+---
+
+<Band tone="paper">
+  <h2 class="display" data-reveal>What every location gets.</h2>
+  <div class="feature-grid">
+    {
+      FEATURES.map((feature, i) => (
+        <article class="feature" data-reveal style={stagger(i)}>
+          <div class="icon-badge">
+            <Icon name={feature.icon} color="var(--butter)" />
+          </div>
+          <h3>{feature.title}</h3>
+          <p class="body">{feature.text}</p>
+        </article>
+      ))
+    }
+  </div>
+</Band>

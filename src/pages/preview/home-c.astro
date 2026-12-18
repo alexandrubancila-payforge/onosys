@@ -1,0 +1,331 @@
+---
+/*
+ * Homepage C, "editorial": a design preview, kept out of search (noindex, not in the sitemap).
+ * Values follow the Figma copy 202:1099 (1440 wide). It has no phone layout, so it always shows the
+ * 1440 design scaled to the window. A preview is one file on purpose: do not copy this pattern
+ * for real pages, which compose sections from src/components/<page>/.
+ */
+import '../../styles/pages/home.css'
+import '../../styles/pages/home-c.css'
+import Pin from '../../components/brand/Pin.astro'
+import ReadyCard from '../../components/cards/ReadyCard.astro'
+import DemoForm from '../../components/forms/DemoForm.astro'
+import ContactLinks from '../../components/home/ContactLinks.astro'
+import ReviewsSection from '../../components/home/ReviewsSection.astro'
+import HomeSwitcher from '../../components/layout/HomeSwitcher.astro'
+import SiteFooter from '../../components/layout/SiteFooter.astro'
+import SiteHeader from '../../components/layout/SiteHeader.astro'
+import LogoImage from '../../components/ui/LogoImage.astro'
+import { BRANDS } from '../../data/brands'
+import { NEWS, PEOPLE_POINTS, SOLUTIONS } from '../../data/home'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { stagger } from '../../lib/motion'
+
+// Left to right; Boston Pizza is the tile cut by the left edge.
+const LOGOS = [BRANDS.bostonPizza, BRANDS.jeffersons, BRANDS.mrHero, BRANDS.rudys, BRANDS.dions, BRANDS.giordanos, BRANDS.chopStop]
+
+const DOOR_PHOTOS = [
+  { photo: 'hands', label: 'A guest ordering on a phone' },
+  { photo: 'courier', label: 'A courier on a scooter' },
+  { photo: 'agent', label: 'A call center agent with a headset' },
+]
+const DOORS = SOLUTIONS.map((solution, i) => ({ ...solution, ...DOOR_PHOTOS[i] }))
+
+const FEATURES = [
+  { tone: 'paper', art: 'chips', title: 'Flexible integration', text: 'Works with the major POS, loyalty, payment, gift card, CRM, delivery and marketplace providers.' },
+  { tone: 'butter', art: 'devices', title: 'Adaptive ordering', text: 'Web, mobile, app and call center. Guests and teams order the way that suits them.' },
+  { tone: 'mint', art: 'fulfillment', title: 'Fulfillment', text: 'Pickup, delivery, curbside and drive-through, each with your own rules. Catering too.' },
+  { tone: 'paper', art: 'gauge', title: 'Demand and capacity', text: 'Lead times and limits that follow the rush, so no kitchen gets buried.' },
+  { tone: 'apricot', art: 'options', title: 'Custom menus', text: 'Unlimited nested modifiers, sizes and layouts for your most complex items.' },
+  { tone: 'bottle', art: 'locations', title: 'Menus and locations', text: 'Update prices and menus for many locations at once. Schedule LTOs by time and day.' },
+]
+const CHIPS = ['POS', 'Loyalty', 'Payments', 'Gift cards', 'CRM', 'Delivery', 'Marketplaces']
+const OPTIONS = [
+  ['Size', '14 in'],
+  ['Crust', 'Thin'],
+  ['Left half', 'Pepperoni'],
+]
+const LOCATION_PINS = ['butter', 'butter', 'butter', 'butter', 'apricot']
+
+const DISCS: Record<number, { left: number; top: number; width: number; tone: string }[]> = {
+  1: [
+    { left: -60, top: 60, width: 300, tone: 'bottle' },
+    { left: 264, top: 120, width: 240, tone: 'butter' },
+  ],
+  2: [
+    { left: 60, top: 110, width: 110, tone: 'moss' },
+    { left: 188, top: 70, width: 150, tone: 'bottle' },
+    { left: 356, top: 110, width: 110, tone: 'moss' },
+  ],
+}
+---
+
+<BaseLayout
+  title="Homepage C, Editorial (preview) | Onosys"
+  description="Design preview of the Onosys homepage, editorial version."
+  noindex
+  layout="fixed"
+>
+  <section class="band band--bottle hc-hero" id="top">
+    <div class="wrap">
+      <SiteHeader ground="var(--bottle)" />
+      <div class="hc-hero-body">
+        <h1 class="hc-hero-title" aria-label="More than a vendor. Your ally in ordering.">
+          <span class="hc-line" data-reveal>
+            <span class="hc-word">More than</span>
+            <span class="hc-pill hc-pill--server" aria-hidden="true"></span>
+          </span>
+          <span class="hc-line" data-reveal style={stagger(1)}>
+            <span class="hc-word">a vendor.</span>
+            <span class="hc-pill hc-pill--pizza" aria-hidden="true"></span>
+            <span class="hc-word hc-butter">Your</span>
+          </span>
+          <span class="hc-line hc-line--last" data-reveal style={stagger(2)}>
+            <span class="hc-word hc-butter">ally in ordering.</span>
+            <span class="hc-pin" data-reveal="pop" style={stagger(6)} aria-hidden="true">
+              <Pin size={132} color="var(--butter)" ground="var(--bottle)" dot="var(--butter)" />
+            </span>
+          </span>
+        </h1>
+        <div class="hc-hero-foot" data-reveal style={stagger(3)}>
+          <p>Online ordering, marketplaces and a call center, run with you by people who know restaurants.</p>
+          <div class="actions">
+            <a class="btn btn--butter" href="#demo">Schedule a demo</a>
+            <a class="btn btn--outline" href="/about-us">Meet the team</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section class="band band--paper hc-trusted" aria-label="Customers">
+      <div class="wrap">
+        <p class="hc-trusted-label" data-reveal>Brands that run their ordering on Onosys.</p>
+        <ul class="hc-logos">
+          {
+            LOGOS.map((brand, i) => (
+              <li class="hc-logo" data-reveal style={stagger(i)}>
+                <LogoImage src={brand.logo} alt={brand.name} maxWidth={168} maxHeight={56} />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="band band--paper hc-doors" id="solutions">
+      <div class="wrap">
+        <h2 class="display hc-doors-title" data-reveal>
+          Three doors.
+          <br />
+          One kitchen.
+        </h2>
+        <div class="hc-doors-list">
+          {
+            DOORS.map((door) => (
+              <article class="hc-door">
+                <div class={`hc-door-photo hc-door-photo--${door.photo}`} role="img" aria-label={door.label} data-reveal="pop" />
+                <div class="hc-door-copy" data-reveal style={stagger(1)}>
+                  <h3 class="display">{door.title}</h3>
+                  <p>{door.text}</p>
+                  <a class="hc-link" href="#solutions">
+                    {door.link}
+                  </a>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="band hc-pizza">
+      <div class="wrap">
+        <div class="hc-pizza-copy">
+          <h2 class="display" data-reveal>
+            Onosys
+            <br />
+            slices
+            <br />
+            better.
+          </h2>
+          <p data-reveal style={stagger(1)}>Onosys is built for pizza and offers a comprehensive platform for managing pizza orders, delivery and menus, with a focus on customization, efficiency and flexibility.</p>
+          <div class="hc-pizza-link" data-reveal style={stagger(2)}>
+            <a class="hc-link hc-link--ink" href="#solutions">See pizza ordering</a>
+          </div>
+        </div>
+        <div class="hc-pizza-sun" data-reveal="pop" style={stagger(1)} aria-hidden="true"></div>
+        <div class="hc-pizza-arch" role="img" aria-label="A pizza coming out of a wood oven" data-reveal style={stagger(2)}></div>
+        <ReadyCard time="6:35 PM" place="Pickup, Downtown" class="hc-pizza-ready" reveal="pop" style={stagger(5)} />
+      </div>
+    </section>
+
+    <section class="band band--moss hc-features">
+      <div class="wrap">
+        <div class="hc-features-head">
+          <h2 class="display on-dark" data-reveal>
+            What every
+            <br />
+            location gets.
+          </h2>
+          <p data-reveal style={stagger(1)}>Six things that come with the platform, at one location or at 1,500.</p>
+        </div>
+        <div class="hc-feature-grid">
+          {
+            FEATURES.map((feature, i) => (
+              <article class={`hc-feature hc-feature--${feature.tone}`} data-reveal style={stagger(i)}>
+                <div class="hc-feature-art" aria-hidden="true">
+                  {feature.art === 'chips' && (
+                    <div class="hc-chips">
+                      {CHIPS.map((chip) => (
+                        <span class="hc-chip">{chip}</span>
+                      ))}
+                    </div>
+                  )}
+                  {feature.art === 'devices' && (
+                    <div class="hc-devices">
+                      <span class="hc-device hc-device--web">
+                        <i />
+                      </span>
+                      <span class="hc-device hc-device--tablet">
+                        <i />
+                      </span>
+                      <span class="hc-device hc-device--phone">
+                        <i />
+                      </span>
+                    </div>
+                  )}
+                  {feature.art === 'fulfillment' && (
+                    <div class="hc-fulfil">
+                      <div class="hc-segment">
+                        <span class="is-on">Pickup</span>
+                        <span>Delivery</span>
+                        <span>Curbside</span>
+                        <span>Drive-through</span>
+                      </div>
+                      <p class="status hc-status">Ready for pickup at 7:10 PM</p>
+                    </div>
+                  )}
+                  {feature.art === 'gauge' && (
+                    <div class="hc-capacity">
+                      <div class="hc-gauge">
+                        <svg width="160" height="160" viewBox="0 0 160 160" aria-hidden="true">
+                          <path d="M34.75 125.26A64 64 0 1 1 125.25 125.26" fill="none" stroke="var(--white)" stroke-width="16" stroke-linecap="round" />
+                          <path d="M34.75 125.26A64 64 0 1 1 143.84 84.47" fill="none" stroke="var(--moss)" stroke-width="16" stroke-linecap="round" />
+                        </svg>
+                        <span class="hc-gauge-count">34</span>
+                        <span class="hc-gauge-label">of 40 orders</span>
+                      </div>
+                      <div>
+                        <div class="hc-lead-label">Lead time now</div>
+                        <div class="hc-lead-value">25 min</div>
+                      </div>
+                    </div>
+                  )}
+                  {feature.art === 'options' && (
+                    <div class="hc-options">
+                      {OPTIONS.map(([label, value]) => (
+                        <div class="hc-option">
+                          <span class="hc-radio" />
+                          <span class="hc-option-label">{label}</span>
+                          <span class="hc-option-value">{value}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {feature.art === 'locations' && (
+                    <div class="hc-locations">
+                      <div class="hc-pins">
+                        {LOCATION_PINS.map((tone) => (
+                          <Pin size={58} color={`var(--${tone})`} ground="var(--bottle)" dot={`var(--${tone})`} />
+                        ))}
+                      </div>
+                      <p>New prices live at 86 locations</p>
+                    </div>
+                  )}
+                </div>
+                <div class="hc-feature-text">
+                  <h3>{feature.title}</h3>
+                  <p>{feature.text}</p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="band band--paper hc-people" id="people">
+      <div class="wrap">
+        <div class="hc-people-copy">
+          <h2 class="display" data-reveal>
+            Great product.
+            <br />
+            Better people.
+          </h2>
+          <ul class="hc-people-list">
+            {
+              PEOPLE_POINTS.map((point, i) => (
+                <li data-reveal style={stagger(i + 1)}>
+                  {point}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="hc-people-photo" role="img" aria-label="A team member carrying takeout bags" data-reveal="pop" style={stagger(1)}></div>
+      </div>
+    </section>
+
+    <ReviewsSection tone="oat" class="hc-reviews" />
+
+    <section class="band band--paper hc-news" id="news">
+      <div class="wrap">
+        <div class="hc-news-head" data-reveal>
+          <h2 class="display display--64">Latest articles.</h2>
+          <a class="hc-link" href="#news">All articles</a>
+        </div>
+        <div class="hc-news-grid">
+          {
+            NEWS.map((article, i) => (
+              <article class="hc-article" data-reveal style={stagger(i)}>
+                <div class={`hc-cover hc-cover--${i}`} aria-hidden="true">
+                  {(DISCS[i] ?? []).map((disc) => (
+                    <i class={`hc-disc hc-disc--${disc.tone}`} style={`left: ${disc.left}px; top: ${disc.top}px; width: ${disc.width}px`} />
+                  ))}
+                </div>
+                <div class="hc-article-body">
+                  <div class="hc-article-meta">
+                    <span class="hc-tag">{article.tag}</span>
+                    <time datetime={article.iso}>{article.date}</time>
+                  </div>
+                  <h3>{article.title}</h3>
+                  <p>{article.text}</p>
+                  <a class="hc-link" href="#news">
+                    Read article
+                  </a>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="band band--bottle hc-demo" id="demo">
+      <div class="wrap">
+        <h2 class="display" data-reveal>Let’s talk.</h2>
+        <div class="hc-demo-row">
+          <div class="hc-demo-copy" data-reveal style={stagger(1)}>
+            <p>Tell us about your brand. We will show you Onosys set up for it.</p>
+            <ContactLinks />
+          </div>
+          <DemoForm class="hc-form" style={stagger(2)} />
+        </div>
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
+  <HomeSwitcher slot="overlay" current="c" />
+</BaseLayout>

@@ -1,0 +1,31 @@
+---
+import { PEOPLE_POINTS } from '../../data/home'
+import { stagger } from '../../lib/motion'
+import Pin from '../brand/Pin.astro'
+import Band from '../ui/Band.astro'
+---
+
+<Band tone="bottle" id="people">
+  <div class="people-row">
+    <div class="pin-photo" data-reveal="pop">
+      <Pin size={460} color="var(--moss)" ground="var(--bottle)" eye="var(--white)" />
+      <div role="img" aria-label="A team member carrying takeout bags"></div>
+    </div>
+    <div>
+      <h2 class="display on-dark" data-reveal style={stagger(1)}>
+        Great product.
+        <br />
+        Better people.
+      </h2>
+      <ul class="people-list">
+        {
+          PEOPLE_POINTS.map((point, i) => (
+            <li data-reveal style={stagger(i + 2)}>
+              {point}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</Band>

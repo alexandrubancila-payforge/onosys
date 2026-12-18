@@ -1,0 +1,41 @@
+---
+import { BRANDS } from '../../data/brands'
+import { stagger } from '../../lib/motion'
+import OrderCard from '../cards/OrderCard.astro'
+import ReadyCard from '../cards/ReadyCard.astro'
+import Band from '../ui/Band.astro'
+import LogoImage from '../ui/LogoImage.astro'
+
+const STORY =
+  'Onosys is a pioneer in digital ordering. Brands like Pizza Ranch, Giordano’s, Mr. Hero, Boston Pizza and Jack’s Family Restaurants run on custom web ordering that we build with a high-touch approach, and we bring new clients on board faster than ever.'
+
+const SHOWN = [BRANDS.pizzaRanch, BRANDS.giordanos, BRANDS.mrHero, BRANDS.bostonPizza]
+---
+
+<Band tone="paper" class="story">
+  <div class="story-row">
+    <div class="story-ring" data-reveal="pop">
+      <div class="story-photo" role="img" aria-label="Hands holding a phone with an order on the screen"></div>
+      <ReadyCard class="story-ready" time="6:35 PM" place="Pickup, Downtown" reveal="pop" style={stagger(4)} />
+      <OrderCard class="story-order" reveal="pop" style={stagger(6)} />
+      <div class="story-dot" aria-hidden="true"></div>
+    </div>
+    <div class="story-copy">
+      <div class="eyebrow eyebrow--moss" data-reveal>About Onosys</div>
+      <h2 class="display pg-h2 pg-h2--60" data-reveal style={stagger(1)}>Custom ordering, built with a high-touch approach.</h2>
+      <p class="story-text" data-reveal style={stagger(2)}>{STORY}</p>
+      <div class="story-brands" data-reveal style={stagger(3)}>
+        <div class="eyebrow">Brands that run on Onosys</div>
+        <div class="brand-row">
+          {
+            SHOWN.map((brand) => (
+              <div class="brand-tile">
+                <LogoImage src={brand.logo} alt={brand.name} maxHeight={38} />
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</Band>

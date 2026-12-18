@@ -1,0 +1,43 @@
+---
+import { stagger } from '../../lib/motion'
+import Grain from '../brand/Grain.astro'
+import SiteHeader from '../layout/SiteHeader.astro'
+
+const LEAD =
+  'Restaurant brands with many locations come to Onosys for a seamless guest journey and menus built for the people who order from them.'
+---
+
+<section class="band band--bottle first ab-first" id="top">
+  <Grain />
+  <div class="wrap">
+    <SiteHeader ground="var(--bottle)" />
+    <div class="art ab-art">
+      <div class="art-frame">
+        <div class="ab-ring" data-reveal="pop" style={stagger(1)} aria-hidden="true"></div>
+        <div class="ab-photo" data-reveal="pop" style={stagger(2)} role="img" aria-label="A team member carrying takeout boxes and bags"></div>
+        <div class="ab-dot" data-reveal="pop" style={stagger(4)} aria-hidden="true"></div>
+        <div class="float-card loc-card loc-card--a" data-reveal="pop" style={stagger(6)} aria-hidden="true">
+          <div class="loc-brand">Pizza Ranch</div>
+          <div class="float-title">200+ locations</div>
+        </div>
+        <div class="float-card loc-card loc-card--b" data-reveal="pop" style={stagger(8)} aria-hidden="true">
+          <div class="loc-brand">Jefferson’s</div>
+          <div class="float-title">37 locations</div>
+        </div>
+      </div>
+    </div>
+    <div class="first-copy ab-copy">
+      <div class="eyebrow eyebrow--butter" data-reveal>About us</div>
+      <h1 class="ab-title" data-reveal style={stagger(1)}>
+        Pioneers in
+        <br />
+        <span class="is-butter">digital ordering.</span>
+      </h1>
+      <p class="lead lead--mint ab-lead" data-reveal style={stagger(2)}>{LEAD}</p>
+      <div class="actions" data-reveal style={stagger(3)}>
+        <a class="btn btn--butter" href="/contact-us">Schedule a demo</a>
+        <a class="btn btn--outline" href="/about-us#leadership">Meet the team</a>
+      </div>
+    </div>
+  </div>
+</section>

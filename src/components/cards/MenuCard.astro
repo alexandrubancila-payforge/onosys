@@ -1,0 +1,47 @@
+---
+import '../../styles/components/cards.css'
+import pepperoni from '../../assets/images/food/pepperoni-pizza.jpg'
+import burger from '../../assets/images/food/smash-burger.jpg'
+import ramen from '../../assets/images/food/tonkotsu-ramen.jpg'
+import Food from '../ui/Food.astro'
+
+/** Ordering menu of the sample brand Fennel & Fire. */
+interface Props {
+  width?: number
+}
+
+const { width } = Astro.props
+
+const ITEMS = [
+  { image: pepperoni, name: 'Pepperoni, 14 in', detail: 'Left half extra cheese', price: '$16.00', position: '47% 50%', zoom: '122%' },
+  { image: burger, name: 'Double smash burger', detail: 'With crinkle fries', price: '$11.50', position: '42% 62%', zoom: '210%' },
+  { image: ramen, name: 'Tonkotsu ramen', detail: 'Soft egg, nori', price: '$13.00', position: '46% 52%', zoom: '118%' },
+]
+---
+
+<div class="menu-card" style={width ? `width: ${width}px` : undefined}>
+  <div class="card-head">
+    <div class="card-title">Fennel &amp; Fire</div>
+    <div class="card-note">Elm Street</div>
+  </div>
+  <div class="segment">
+    <span class="is-on">Pickup</span>
+    <span>Delivery</span>
+  </div>
+  {
+    ITEMS.map((item) => (
+      <div class="menu-row">
+        <Food image={item.image} position={item.position} zoom={item.zoom} />
+        <div class="grow">
+          <div class="strong-15">{item.name}</div>
+          <div class="card-note">{item.detail}</div>
+        </div>
+        <div class="strong-15">{item.price}</div>
+      </div>
+    ))
+  }
+  <div class="checkout">
+    <span>Checkout, 3 items</span>
+    <span>$40.50</span>
+  </div>
+</div>

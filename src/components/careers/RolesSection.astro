@@ -1,0 +1,69 @@
+---
+import Band from '../ui/Band.astro'
+import RoleCard, { type Role } from './RoleCard.astro'
+
+/* The frontend role follows the Careers page on onosys.com (read 2026-12-18), reworded. "Client success
+   manager" and "Customer support specialist" are sample roles; neither is on today's site. */
+const ROLES: Role[] = [
+  {
+    title: 'Senior or mid-level frontend developer',
+    team: 'Development',
+    summary:
+      'Join the development team to improve the platform, build new features and designs, and help the company reach its goals. We value self-motivation, teamwork, fast learning and creative problem solving.',
+    lists: [
+      {
+        heading: 'What you will do',
+        items: [
+          'Work on our web apps with JavaScript, TypeScript, CSS and SASS.',
+          'Help design and build new platform features.',
+          'Take part in the full product life cycle, from stories to QA and release.',
+          'Support the team with code reviews, mentoring and shared knowledge.',
+          'Solve problems together with the wider company and clients.',
+        ],
+      },
+      {
+        heading: 'What you need',
+        items: [
+          '7+ years building web applications as a frontend developer.',
+          'Experience on a complex enterprise platform.',
+          'Expert JavaScript and TypeScript, design patterns and modern frameworks.',
+          'Deep knowledge of CSS and SASS.',
+          'A user-centric approach and clear communication with non-technical people.',
+        ],
+      },
+      {
+        heading: 'Nice to have',
+        items: [
+          'C#, APIs, Azure, Node.js, SQL or Mongo.',
+          'Ecommerce or restaurant industry experience.',
+          'Hybrid native apps with Cordova.',
+          'Design frameworks such as Bootstrap or Vuetify.',
+          'A wish to lead and mentor.',
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Client success manager',
+    team: 'Client success',
+    summary:
+      'Help restaurant brands launch and run their ordering with Onosys: onboarding, menu setup, training and day-to-day support for their locations.',
+  },
+  {
+    title: 'Customer support specialist',
+    team: 'Support',
+    summary:
+      'Be the first answer for restaurant brands and their locations, by phone and email: solve ordering and menu questions, follow each issue to the end, and bring what you hear back to the product team.',
+  },
+]
+---
+
+<Band tone="paper" class="roles" id="roles">
+  <div class="head-row" data-reveal>
+    <h2 class="display pg-h2">Open roles</h2>
+    <p class="roles-count">{ROLES.length} open roles</p>
+  </div>
+  <div class="role-list">
+    {ROLES.map((role, i) => <RoleCard role={role} index={i} open={i === 0} />)}
+  </div>
+</Band>
