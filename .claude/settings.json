@@ -7,7 +7,62 @@
       "Bash(npm run phone)",
       "Bash(npm run check)",
       "Bash(npm run build)",
-      "Bash(npm run preview)"
+      "Bash(npm run preview)",
+      "Bash(npm test)",
+      "Bash(npm run test)",
+      "Bash(npm run test:watch)",
+      "Bash(npx vitest run *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr status)",
+      "Bash(gh pr checks *)"
+    ],
+    "deny": [
+      "Bash(gh pr merge)",
+      "Bash(gh pr merge *)",
+      "Bash(git push origin main)",
+      "Bash(git push origin main *)",
+      "Bash(git push origin HEAD:main)",
+      "Bash(git push origin HEAD:main *)",
+      "mcp__ccd_pr__set_auto_merge"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/test-on-stop.mjs\"",
+            "timeout": 120,
+            "statusMessage": "Running the unit tests"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|mcp__.*merge.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/no-merge.mjs\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*__use_figma",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/figma-use-first.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

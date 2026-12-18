@@ -18,13 +18,15 @@ It started as Daniel's Vite and React prototype and was rebuilt in Astro with th
 npm install
 npm run dev      # http://localhost:4195 (fails if the port is taken, it does not move)
 npm run phone    # same, also on the local network to open on a phone
-npm run check    # astro check: type errors in .astro and .ts files
-npm run build    # check, then build into dist/
+npm run check    # astro check: type errors in .astro, .ts and test files
+npm test         # the unit tests (Vitest), about a second
+npm run test:watch
+npm run build    # check, tests, then build into dist/
 npm run preview  # serve dist/ as it will be deployed
 ```
 
-There are no tests, linter or formatter. `npm run build` is the check: run it after every change. Node
-22.12 or newer.
+Run `npm test` after every change and `npm run build` before a commit. There is no linter or formatter.
+Node 22.12 or newer.
 
 ## Pages
 
@@ -56,10 +58,11 @@ src/
     cards/            Product cards drawn in the design: MenuCard, Ticket, OrderCard, ReadyCard...
     forms/            DemoForm.
     brand/            Logo, Pin, Grain.
-    ui/               Small building blocks: Band, Icon, Badge, Food, LogoImage.
+    ui/               Small building blocks: Band, Icon, Badge, Food, LogoImage, Photo.
   data/               Content lists, typed: brands.ts (logos, reviews), home.ts (features, news...).
   config/site.ts      Site-wide facts: URL, the launch switch, phone, emails, nav pages, homepage paths.
-  lib/                Helpers: seo.ts (structured data), paths.ts, motion.ts (stagger), icons.ts.
+  lib/                Helpers: seo.ts (structured data), images.ts (photo formats and quality), style.ts,
+                      paths.ts, motion.ts (stagger), icons.ts.
   styles/
     tokens.css        Brand tokens: colours, fonts, easing, shadows.
     base.css          Reset, layout, type, buttons, entrance motion, phone scaling helpers.
@@ -67,7 +70,12 @@ src/
     pages/            One stylesheet per page.
   assets/images/      Pictures, optimised at build: food/, people/, team/, cases/, logos/, textures/.
 public/               Files served as they are, at fixed URLs: favicon, touch icon, logo.png, social card.
-.claude/agents/       The project's Claude Code agents (see Agents).
+tests/                Vitest: lib/, components/, pages, conventions, data, hooks (see Tests).
+.github/              The pull request template.
+.claude/
+  agents/             The project's Claude Code agents (see Agents).
+  skills/             Project skills: open-pr, add-photo, launch-checklist (see Skills and hooks).
+  hooks/              Scripts run by the hooks in settings.json.
 ```
 
 Where a new piece goes:
@@ -129,7 +137,8 @@ To add a page:
 2. Create its stylesheet with a new prefix.
 3. Add it to `COMPANY_PAGES` in `src/config/site.ts` if it belongs in the menu.
 4. Write the phone rules.
-5. Run `npm run build`, then the `seo-auditor` agent.
+5. Add it to `PAGES` in `tests/pages.test.ts`, so its SEO and links are tested.
+6. Run `npm run build`, then the `seo-auditor` agent.
 
 ## Styling
 
@@ -157,12 +166,22 @@ To add a page:
 
 ## Images
 
-- Pictures go in `src/assets/images/<group>/` and are imported, so the build optimises them (WebP, 1x and 2x)
-  and sets their size.
-- `<Image>` from `astro:assets` with `alt`.
+Every photo is made at build as AVIF, with WebP for browsers that can't read AVIF, at the sizes the page
+needs. The qualities in `src/lib/images.ts` were measured on every photo in the site: each file stays at
+SSIM 0.99 or more against the original, so the loss can't be seen. Don't lower them to save bytes. The
+`add-photo` skill walks through adding one.
+
+- Pictures go in `src/assets/images/<group>/` and are imported. Never link a photo from CSS: the build can
+  drop the file, and the tests fail.
+- A photo that carries content (a portrait, a case study): `Photo` (`ui/Photo.astro`) with `alt`,
+  `widths` (the desktop size, its double, the widest phone size) and `sizes`. The `<picture>` is the box in
+  the layout: style it through `pictureClass`.
+- A photo used as cropped or zoomed art: `photoBackground()` in the `style` attribute, joined with other
+  styles by `joinStyles()`. The stylesheet keeps `background-position`, `-size` and `-repeat`.
+- Portraits, and photos made 480 px wide or less: pass `FINE_QUALITY`.
 - Client logos: `LogoImage`, which fits a logo into a box.
-- A per-item background (`Food`, `CaseStudy`): `getImage()`, then an inline `background-image`.
-- A fixed background in CSS: a relative `url('../../assets/images/...')`.
+- Tiling textures (`textures/grain.webp`) are the one exception: stored in their final format, linked
+  from CSS.
 - `public/` is only for files that need a fixed URL.
 - `alt` describes the picture. Decorative pictures get `alt=""`, or `aria-hidden="true"` on a div.
 
@@ -179,8 +198,8 @@ To add a page:
 ## SEO
 
 - Every page goes through `BaseLayout` with:
-  - `title`: 50 to 60 characters, ending in ` | Onosys`, unique;
-  - `description`: 140 to 160 characters, unique;
+  - `title`: at most 60 characters, ending in ` | Onosys`, unique;
+  - `description`: 120 to 160 characters, unique;
   - `breadcrumb`: the page's name, on inner pages;
   - `pageType`: the schema.org type (`AboutPage`, `ContactPage`...).
 - One `<h1>` per page. Headings go down one level at a time.
@@ -201,6 +220,79 @@ To add a page:
   ids must exist.
 - **Fonts** are self-hosted from Fontsource, and the two text fonts are preloaded.
 
+## Tests
+
+Vitest runs through Astro's Vite setup, so tests render real components and whole pages with the Astro
+container API (`tests/render.ts`), the way the build does.
+
+| File | Checks |
+|---|---|
+| `tests/lib/` | The helpers in `src/lib/` |
+| `tests/components/` | LogoImage, Photo, SiteHeader, DemoForm on their own |
+| `tests/pages.test.ts` | Every page: one h1 and heading order, title and description length, unique titles, alt on every image, unique ids, internal links and `#anchors` that exist, canonical and structured data, noindex on previews and the 404, the launch switch |
+| `tests/conventions.test.ts` | The rules of this file that can be read from the files: names, cascade layers, class prefixes, no photos in CSS, no `<style>` blocks, no unused images |
+| `tests/data.test.ts` | Site config, content lists, robots.txt |
+| `tests/hooks.test.ts` | The Claude Code hooks in `.claude/hooks/` |
+
+- A new page goes in `PAGES` in `tests/pages.test.ts`.
+- A new helper, or a component with logic, gets a test beside the others.
+- One file: `npx vitest run tests/pages.test.ts`.
+
+## Branches and pull requests
+
+Every change reaches `main` through a pull request that a person reviews. Claude may push a branch and
+open the pull request. Claude never merges, never pushes to `main` and never turns on auto-merge: only
+Alexandru merges, on GitHub, after looking at the change. The `no-merge` hook and the `deny` rules in
+`.claude/settings.json` enforce this, so don't look for a way around them. To open one, follow the
+`open-pr` skill.
+
+**Branch.** Never work on `main`. Start from an up-to-date `main` and name the branch
+`<kind>/<what-it-does>` in kebab-case:
+
+| Kind | For | Example |
+|---|---|---|
+| `design/` | How something looks: spacing, sizes, colours, motion | `design/careers-hero-spacing` |
+| `content/` | Text, photos, logos | `content/new-leadership-photos` |
+| `feat/` | A new page or section | `feat/pricing-page` |
+| `fix/` | Something broken | `fix/phone-menu-focus` |
+| `chore/` | Tooling, setup, dependencies | `chore/update-astro` |
+
+One branch holds one change. Unrelated fixes get their own branch.
+
+**Before a pull request**, all of these:
+
+1. `npm run build` passes (types, tests, build).
+2. Every page the change touches looks right at 1440 wide and at 390 wide, with no sideways scroll.
+3. The `code-reviewer` agent finds nothing left to fix.
+4. If text, headings, images, links or SEO changed: the `seo-auditor` agent finds nothing left to fix.
+5. If the change follows a Figma frame: the `design-check` agent, when the Figma tools are connected.
+6. Anything still fake (sample text, a link that goes nowhere) is listed under "Not real yet".
+7. Nothing generated or private is committed: no `dist/`, `.env` or `.claude/settings.local.json`.
+
+**Commits.** One line in English, in the imperative, at most 72 characters, saying what changed:
+`Tighten the careers hero spacing on phones`. Never `fix`, `update` or `wip`.
+
+**The pull request.** Into `main`. The title is like a commit message. The description follows
+`.github/pull_request_template.md`, which GitHub fills in: what changed, why, which pages to look at,
+screenshots at 1440 and 390 for anything visible, the checks above ticked only when they were done, and
+what is not done. Review changes go on the same branch, and the pull request updates by itself.
+
+**For people who don't write code** (the designer, for example). Talk to Claude in plain words, in any
+language. A good way to work:
+
+1. Say what you want and where: "On the Careers page, make the hero title smaller on phones, like Figma
+   frame 202:2520". A Figma link, a screenshot or a page address helps.
+2. Claude makes a branch, changes the code and shows you the page. Ask for changes until it looks right.
+3. Say "open a PR". Claude runs the checks above, then asks you to allow the push and the pull request:
+   click Allow. You get a link.
+4. Drag your screenshots into the pull request on GitHub if Claude asks you to.
+5. Wait for the review. If Alexandru asks for changes, open the same branch with Claude and say what
+   the review asked. Never click Merge yourself.
+
+To open pull requests from Claude Code in a terminal, the GitHub CLI must be installed and signed in once
+by the person: `brew install gh`, then `gh auth login`. In the Claude desktop app, its Create PR button
+works without it.
+
 ## Agents
 
 The agents are in `.claude/agents/`. Ask Claude to use one by name, for example "use the code-reviewer
@@ -212,6 +304,43 @@ agent".
 | `seo-auditor` | Audit the built pages: titles, descriptions, headings, canonicals, structured data, sitemap |
 | `page-builder` | Build a new page or section the project's way, from a brief or a Figma frame |
 | `design-check` | Compare a page with its Figma frame at 1440, and check it on phones (needs the Figma tools) |
+
+## Skills and hooks
+
+**Hooks** (`.claude/settings.json`, scripts in `.claude/hooks/`):
+
+- `test-on-stop.mjs`: when Claude finishes with uncommitted changes to the site, it runs the tests and sends
+  any failure back, so Claude fixes it before stopping.
+- `figma-use-first.mjs`: refuses a write to Figma (`use_figma`) until the `figma-use` skill is loaded in the
+  session.
+- `no-merge.mjs`: refuses merging a pull request, turning on auto-merge and pushing to `main`, from the
+  shell or a GitHub tool (see Branches and pull requests).
+
+**Project skills** (`.claude/skills/`):
+
+- `open-pr`: check a finished change and open a pull request for review. Start it by saying "open a PR",
+  or by typing `/open-pr`.
+- `add-photo`: add a picture the project's way.
+- `launch-checklist`: what is left before this site replaces onosys.com. Start it by typing
+  `/launch-checklist`.
+
+**Skills for design work**, by step. They come from plugins, so install the missing ones before relying on
+them. Not installed: say so and work without it, don't imitate it.
+
+| Step | Skills |
+|---|---|
+| Direction, palettes, type pairings | `frontend-design` (plugin directory), `ui-ux-pro-max` |
+| Review a screen | `design:design-critique` and `design:accessibility-review` (installed), `critique`, `audit`, `break-ui` |
+| Refine a screen | `arrange`, `typeset`, `distill`, `polish`, `clarify` |
+| Decide what should move | `find-animation-opportunities`, `remove-animations` |
+| Build motion | `emil-design-eng`, `animate`, `choreograph`, `gestures`, `animation-performance` |
+| Phone | `adapt`, `mobile-native` |
+| Figma | `figma:figma-use` (Figma plugin), before every Figma change; the hook above enforces it |
+| Competitor work, in this order | `competitive-platform-analysis`, `benchmark-methodology`, `competitive-report-structure` |
+| Search checks on onosys.com and the redesign | `seo`, the `seo-specialist` agent (reads and searches, changes nothing); here, the `seo-auditor` agent |
+
+Only a person can start `/learn-taste`, `/review-animations`, `/prototype` and `/pick-ui-library`, by
+typing them.
 
 ## Not real yet
 

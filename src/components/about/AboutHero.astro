@@ -1,7 +1,12 @@
 ---
+import takeoutBags from '../../assets/images/people/takeout-bags.jpg'
+import { photoBackground } from '../../lib/images'
 import { stagger } from '../../lib/motion'
+import { joinStyles } from '../../lib/style'
 import Grain from '../brand/Grain.astro'
 import SiteHeader from '../layout/SiteHeader.astro'
+
+const photo = await photoBackground(takeoutBags)
 
 const LEAD =
   'Restaurant brands with many locations come to Onosys for a seamless guest journey and menus built for the people who order from them.'
@@ -14,7 +19,7 @@ const LEAD =
     <div class="art ab-art">
       <div class="art-frame">
         <div class="ab-ring" data-reveal="pop" style={stagger(1)} aria-hidden="true"></div>
-        <div class="ab-photo" data-reveal="pop" style={stagger(2)} role="img" aria-label="A team member carrying takeout boxes and bags"></div>
+        <div class="ab-photo" data-reveal="pop" style={joinStyles(photo, stagger(2))} role="img" aria-label="A team member carrying takeout boxes and bags"></div>
         <div class="ab-dot" data-reveal="pop" style={stagger(4)} aria-hidden="true"></div>
         <div class="float-card loc-card loc-card--a" data-reveal="pop" style={stagger(6)} aria-hidden="true">
           <div class="loc-brand">Pizza Ranch</div>

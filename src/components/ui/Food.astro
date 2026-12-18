@@ -1,6 +1,7 @@
 ---
 import type { ImageMetadata } from 'astro'
-import { getImage } from 'astro:assets'
+import { FINE_QUALITY, photoBackground } from '../../lib/images'
+import { joinStyles } from '../../lib/style'
 
 /** A round food picture in a card. The photo is cropped by `position` and `zoom` (CSS background values). */
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
 
 const { image, position, zoom } = Astro.props
 // Shown at 48 to 64 px with up to 210% zoom: 288 px wide covers a 2x screen.
-const picture = await getImage({ src: image, width: 288, format: 'webp' })
+const photo = await photoBackground(image, { width: 288, quality: FINE_QUALITY })
 ---
 
-<div class="food" style={{ backgroundImage: `url(${picture.src})`, backgroundPosition: position, backgroundSize: zoom }}></div>
+<div class="food" style={joinStyles(photo, { 'background-position': position, 'background-size': zoom })}></div>

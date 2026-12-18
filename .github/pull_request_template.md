@@ -1,0 +1,29 @@
+## What changed
+
+<!-- One or two sentences, in plain words. -->
+
+## Why
+
+<!-- The request, the Figma frame, or the problem it fixes. -->
+
+## Where to look
+
+<!-- Each page this changes, and what to look at. Check at 1440 wide and at 390 wide (phone). -->
+
+- `/`
+
+## Screenshots
+
+<!-- For a visible change: before and after, at 1440 and at 390. Otherwise write "No visible change". -->
+
+## Checks
+
+- [ ] `npm run build` passes (types, tests, build)
+- [ ] Looked at every changed page at 1440 and at 390, with no sideways scroll
+- [ ] The `code-reviewer` agent found nothing left to fix
+- [ ] Page, text, heading, image or link changes: the `seo-auditor` agent found nothing left to fix
+- [ ] Anything not real yet (placeholder text, a link that goes nowhere) is listed in CLAUDE.md under "Not real yet"
+
+## Not done, or questions for the reviewer
+
+<!-- Write "None" if there is nothing. -->

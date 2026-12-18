@@ -1,15 +1,19 @@
 ---
+import takeoutBags from '../../assets/images/people/takeout-bags.jpg'
 import { PEOPLE_POINTS } from '../../data/home'
+import { photoBackground } from '../../lib/images'
 import { stagger } from '../../lib/motion'
 import Pin from '../brand/Pin.astro'
 import Band from '../ui/Band.astro'
+
+const photo = await photoBackground(takeoutBags)
 ---
 
 <Band tone="bottle" id="people">
   <div class="people-row">
     <div class="pin-photo" data-reveal="pop">
       <Pin size={460} color="var(--moss)" ground="var(--bottle)" eye="var(--white)" />
-      <div role="img" aria-label="A team member carrying takeout bags"></div>
+      <div style={photo} role="img" aria-label="A team member carrying takeout bags"></div>
     </div>
     <div>
       <h2 class="display on-dark" data-reveal style={stagger(1)}>

@@ -41,10 +41,15 @@ Markup and scripts
 - Buttons are `<button type="button">`, links are `<a href>`. Interactive elements are reachable by
   keyboard and have a visible focus style. Icons alone have an `aria-label`.
 - Content stays visible without JavaScript (reveals are gated by `.js` on `<html>`).
-- Images go through `astro:assets` (`<Image>`, `LogoImage`, or `getImage()` for backgrounds) with `alt`.
+- Images go through the pipeline in `src/lib/images.ts`: `Photo` for content photos, `photoBackground()` for
+  cropped art, `LogoImage` for logos, all with `alt`. No photo is linked from CSS, and no quality is lowered
+  below the values in `images.ts`.
 
 Build
-- Run `npm run build`. Report its errors exactly.
+- Run `npm test`, then `npm run build`. Report their errors exactly.
+- The change is on its own branch named `<kind>/<what-it-does>`, not on `main` (see Branches and pull
+  requests in CLAUDE.md).
+- A new page is in `PAGES` in `tests/pages.test.ts`; a new helper or component with logic has a test.
 
 ## Report
 

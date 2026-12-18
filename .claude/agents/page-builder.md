@@ -35,7 +35,7 @@ token, say so rather than inventing one.
 
 ## Check before you finish
 
-- `npm run build` passes.
+- The page is in `PAGES` in `tests/pages.test.ts`, and `npm test` and `npm run build` pass.
 - The page looks right at 1440 and at 390 wide, with no sideways scroll (`document.documentElement
   .scrollWidth` equals the window width). Use the project's dev server (`npm run dev`, port 4195).
 - One `h1`, headings in order, alt text on images.

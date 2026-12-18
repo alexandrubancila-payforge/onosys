@@ -270,7 +270,7 @@
   .grain {
     position: absolute;
     inset: 0;
-    background: url('../assets/images/textures/grain.png') 0 0 / 512px 512px;
+    background: url('../assets/images/textures/grain.webp') 0 0 / 512px 512px;
     mix-blend-mode: soft-light;
     opacity: 0.9;
     pointer-events: none;

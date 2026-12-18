@@ -1,5 +1,7 @@
 ---
+import phoneOrder from '../../assets/images/people/phone-order.jpg'
 import { BRANDS } from '../../data/brands'
+import { photoBackground } from '../../lib/images'
 import { stagger } from '../../lib/motion'
 import OrderCard from '../cards/OrderCard.astro'
 import ReadyCard from '../cards/ReadyCard.astro'
@@ -9,13 +11,15 @@ import LogoImage from '../ui/LogoImage.astro'
 const STORY =
   'Onosys is a pioneer in digital ordering. Brands like Pizza Ranch, Giordano’s, Mr. Hero, Boston Pizza and Jack’s Family Restaurants run on custom web ordering that we build with a high-touch approach, and we bring new clients on board faster than ever.'
 
+const photo = await photoBackground(phoneOrder)
+
 const SHOWN = [BRANDS.pizzaRanch, BRANDS.giordanos, BRANDS.mrHero, BRANDS.bostonPizza]
 ---
 
 <Band tone="paper" class="story">
   <div class="story-row">
     <div class="story-ring" data-reveal="pop">
-      <div class="story-photo" role="img" aria-label="Hands holding a phone with an order on the screen"></div>
+      <div class="story-photo" style={photo} role="img" aria-label="Hands holding a phone with an order on the screen"></div>
       <ReadyCard class="story-ready" time="6:35 PM" place="Pickup, Downtown" reveal="pop" style={stagger(4)} />
       <OrderCard class="story-order" reveal="pop" style={stagger(6)} />
       <div class="story-dot" aria-hidden="true"></div>

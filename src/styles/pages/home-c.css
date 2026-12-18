@@ -59,11 +59,9 @@
     background-size: 236px 236px;
   }
   .hc-pill--server {
-    background-image: url('../../assets/images/people/restaurant-server.jpg');
     background-position: 2.76px -12.04px;
   }
   .hc-pill--pizza {
-    background-image: url('../../assets/images/food/pepperoni-pizza.jpg');
     background-position: 0 -59.99px;
   }
   .hc-pin {
@@ -148,16 +146,13 @@
     transition: scale 400ms var(--ease-out);
   }
   .hc-door-photo--hands {
-    background-image: url('../../assets/images/people/phone-order.jpg');
     background-position: 0 -90px;
   }
   .hc-door-photo--courier {
     border-radius: 170px 32px 32px 170px;
-    background-image: url('../../assets/images/people/scooter-courier.jpg');
     background-position: 0 -11.96px;
   }
   .hc-door-photo--agent {
-    background-image: url('../../assets/images/people/call-center-agent.jpg');
     background-position: 0 -44.98px;
   }
   .hc-door-copy {
@@ -213,7 +208,7 @@
     width: 500px;
     height: 650px;
     border-radius: 250px 250px 0 0;
-    background: url('../../assets/images/food/wood-oven-pizza.jpg') -63px 0 / 650px 650px no-repeat;
+    background: -63px 0 / 650px 650px no-repeat;
   }
   .hc-pizza .hc-pizza-ready {
     left: 1190px;
@@ -515,7 +510,7 @@
     width: 480px;
     height: 640px;
     border-radius: 240px 240px 32px 32px;
-    background: url('../../assets/images/people/takeout-bags.jpg') -76.8px 0 / 640px 640px no-repeat;
+    background: -76.8px 0 / 640px 640px no-repeat;
   }
 
   /* ---------- 08 Articles ---------- */
@@ -550,7 +545,7 @@
     transition: scale 400ms var(--ease-out);
   }
   .hc-cover--0 {
-    background: url('../../assets/images/people/manager-with-tablet.jpg') 0 35% / 100% auto no-repeat;
+    background: 0 35% / 100% auto no-repeat;
   }
   .hc-cover--1 {
     background: var(--moss);

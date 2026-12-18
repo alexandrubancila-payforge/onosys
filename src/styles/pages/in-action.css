@@ -79,12 +79,14 @@
     border-radius: 32px;
     overflow: hidden;
   }
-  .case-photo div {
+  .case-photo picture {
+    display: block;
+    height: 100%;
+  }
+  .case-photo img {
     width: 100%;
     height: 100%;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
+    object-fit: cover;
     transition: transform 700ms var(--ease-out);
   }
   .case-copy {
@@ -104,7 +106,7 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .case-row:hover .case-photo div {
+    .case-row:hover .case-photo img {
       transform: scale(1.03);
     }
     .ia-first:hover .ia-ready {
@@ -112,7 +114,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .case-row:hover .case-photo div {
+    .case-row:hover .case-photo img {
       transform: none;
     }
     .ia-first:hover .float-card {

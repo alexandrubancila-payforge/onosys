@@ -1,32 +1,32 @@
 ---
-import { getImage } from 'astro:assets'
 import chrisAnderle from '../../assets/images/team/chris-anderle.jpg'
 import ryanYounker from '../../assets/images/team/ryan-younker.jpg'
+import { FINE_QUALITY } from '../../lib/images'
 import { stagger } from '../../lib/motion'
 import Band from '../ui/Band.astro'
+import Photo from '../ui/Photo.astro'
 
 const LEADERS = [
   { name: 'Chris Anderle', role: 'CEO and President', photo: chrisAnderle },
   { name: 'Ryan Younker', role: 'Chief Technology Officer', photo: ryanYounker },
 ]
-
-// Portraits show at 260 px: 520 px wide covers a 2x screen.
-const leaders = await Promise.all(
-  LEADERS.map(async (leader) => ({ ...leader, picture: await getImage({ src: leader.photo, width: 520, format: 'webp' }) })),
-)
 ---
 
 <Band tone="white" class="pad-128" id="leadership">
   <h2 class="display pg-h2" data-reveal>Leadership</h2>
   <div class="leader-row">
     {
-      leaders.map((leader, i) => (
+      LEADERS.map((leader, i) => (
         <article class="leader" data-reveal style={stagger(i + 1)}>
-          <div
+          {/* 260 px on desktop, the full card on phones. */}
+          <Photo
+            src={leader.photo}
+            widths={[260, 520, 800, 1100]}
+            sizes="(min-width: 1024px) 260px, calc(100vw - 72px)"
+            quality={FINE_QUALITY}
+            alt={`Portrait of ${leader.name}`}
             class="leader-photo"
-            style={{ backgroundImage: `url(${leader.picture.src})` }}
-            role="img"
-            aria-label={`Portrait of ${leader.name}`}
+            pictureClass="leader-picture"
           />
           <div>
             <h3>{leader.name}</h3>
