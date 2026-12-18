@@ -19,6 +19,7 @@ const decision = (output: { hookSpecificOutput?: { permissionDecision?: string }
 
 describe('no-merge hook', () => {
   let onMain: string
+  let onDev: string
   let onBranch: string
 
   beforeAll(() => {
@@ -28,32 +29,44 @@ describe('no-merge hook', () => {
       return dir
     }
     onMain = repo('main')
+    onDev = repo('dev')
     onBranch = repo('design/careers-hero')
   })
 
   afterAll(() => {
-    rmSync(onMain, { recursive: true, force: true })
-    rmSync(onBranch, { recursive: true, force: true })
+    for (const dir of [onMain, onDev, onBranch]) rmSync(dir, { recursive: true, force: true })
   })
 
   const bash = (command: string, cwd = onBranch) => decision(runHook('no-merge.mjs', { tool_name: 'Bash', tool_input: { command }, cwd }))
 
-  it('lets Claude push a branch and open a pull request', () => {
+  it('lets Claude push a work branch and open a pull request into dev', () => {
     expect(bash('git push -u origin design/careers-hero')).toBe('allow')
     expect(bash('git push')).toBe('allow')
-    expect(bash('gh pr create --base main --title "Tighten the careers hero" --body-file pr.md')).toBe('allow')
+    expect(bash('gh pr create --base dev --title "Tighten the careers hero" --body-file pr.md')).toBe('allow')
+    expect(bash('gh pr create -B dev --fill')).toBe('allow')
     expect(bash('gh pr view --web')).toBe('allow')
-    expect(bash('git merge main')).toBe('allow')
+    expect(bash('git merge dev')).toBe('allow')
+  })
+
+  it('opens a pull request into main only from dev', () => {
+    expect(bash('gh pr create --title "Tighten the careers hero"')).toBe('deny')
+    expect(bash('gh pr create --base main --fill')).toBe('deny')
+    expect(bash('gh pr create --base=main --fill')).toBe('deny')
+    expect(bash('gh pr create --base main --fill', onDev)).toBe('allow')
+    expect(bash('gh pr create --base main --head dev --fill')).toBe('allow')
   })
 
   it('refuses merging a pull request', () => {
     expect(bash('gh pr merge 12 --squash')).toBe('deny')
-    expect(bash('gh pr create --fill && gh pr merge --auto')).toBe('deny')
+    expect(bash('gh pr create --base dev --fill && gh pr merge --auto')).toBe('deny')
     expect(bash('gh api -X PUT repos/acme/onosys/pulls/12/merge')).toBe('deny')
-    expect(bash('gh pr create --fill --auto')).toBe('deny')
+    expect(bash('gh pr create --base dev --fill --auto')).toBe('deny')
   })
 
-  it('refuses pushing to main', () => {
+  it('refuses pushing to dev or main', () => {
+    expect(bash('git push origin dev')).toBe('deny')
+    expect(bash('git push -u origin HEAD:refs/heads/dev')).toBe('deny')
+    expect(bash('git push', onDev)).toBe('deny')
     expect(bash('git push origin main')).toBe('deny')
     expect(bash('git push origin +main')).toBe('deny')
     expect(bash('git push origin HEAD:main')).toBe('deny')

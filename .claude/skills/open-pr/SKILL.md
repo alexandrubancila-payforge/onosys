@@ -8,12 +8,16 @@ description: Check a finished change to the Onosys site and open a pull request 
 The person you work with may not write code. Explain each step in a short plain sentence as you go, and
 ask them only for decisions, never for commands.
 
-Claude opens the pull request and stops there. Only the reviewer merges, on GitHub. Never merge, never
-push to `main`, never turn on auto-merge: the `no-merge` hook refuses those anyway.
+Claude opens the pull request into `dev` and stops there. Only the reviewer merges, on GitHub. Never
+merge, never push to `dev` or `main`, never turn on auto-merge: the `no-merge` hook refuses those anyway.
+A release (`dev` into `main`) is opened only when the reviewer asks for one, with
+`gh pr create --base main --head dev`.
 
 ## 1. Branch
 
-- If the work is on `main`, make a branch before committing: `git switch -c <kind>/<what-it-does>`.
+- If the work is on `dev` or `main`, move it to its own branch before committing, started from `dev`:
+  `git fetch`, then `git switch -c <kind>/<what-it-does>` (uncommitted changes come along). If the branch
+  was started from `main`, tell the person and rebase it onto `origin/dev`.
   Kinds: `design/` (how something looks), `content/` (text, photos, logos), `feat/` (a new page or
   section), `fix/` (something broken), `chore/` (tooling, setup). Kebab-case, a few words:
   `design/careers-hero-spacing`.
@@ -41,12 +45,12 @@ characters, saying what changed: `Tighten the careers hero spacing on phones`. N
 ## 4. Push and open the pull request
 
 1. Push the branch: `git push -u origin <branch>`. Claude Code asks the person to allow it: say so.
-2. Open the pull request into `main`, with the same title as the commit (or a summary of several), and
+2. Open the pull request into `dev`, with the same title as the commit (or a summary of several), and
    the description filled in from `.github/pull_request_template.md`: every section, the checks ticked
    only if they were really done, and the screenshots described (GitHub can't take local files from the
    command line, so tell the person to drag the screenshots into the PR on GitHub).
-   - With the GitHub CLI: `gh pr create --base main --title "..." --body-file <file>`.
-   - In the Claude desktop app, its Create PR button does the same.
+   - With the GitHub CLI: `gh pr create --base dev --title "..." --body-file <file>`.
+   - In the Claude desktop app, its Create PR button does the same; check that the base is `dev`.
    - If neither is there, tell the person to install the GitHub CLI and sign in once themselves
      (`brew install gh`, then `gh auth login`). Don't sign in for them.
 3. Give the person the PR link and say it is waiting for review. Stop there.

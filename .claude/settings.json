@@ -26,6 +26,10 @@
       "Bash(git push origin main *)",
       "Bash(git push origin HEAD:main)",
       "Bash(git push origin HEAD:main *)",
+      "Bash(git push origin dev)",
+      "Bash(git push origin dev *)",
+      "Bash(git push origin HEAD:dev)",
+      "Bash(git push origin HEAD:dev *)",
       "mcp__ccd_pr__set_auto_merge"
     ]
   },

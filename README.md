@@ -17,9 +17,10 @@ site into `dist/`. `npm run preview` serves that build.
 
 ## Changes
 
-Every change goes to `main` through a pull request that Alexandru reviews and merges. Claude can open the
-pull request for you ("open a PR"), but it never merges. The steps are in CLAUDE.md under "Branches and
-pull requests".
+Work happens on its own branch, started from `dev`. Every change goes into `dev` through a pull request
+that Alexandru reviews and merges, and `dev` goes into `main` (the released site) in a release pull
+request, also merged by Alexandru. Claude can open the pull request for you ("open a PR"), but it never
+merges. The steps are in CLAUDE.md under "Branches and pull requests".
 
 ## Pages
 
