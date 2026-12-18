@@ -1,0 +1,34 @@
+---
+import '../styles/components/first-screen.css'
+import '../styles/pages/about.css'
+import AboutHero from '../components/about/AboutHero.astro'
+import BoardSection from '../components/about/BoardSection.astro'
+import LeadershipSection from '../components/about/LeadershipSection.astro'
+import StorySection from '../components/about/StorySection.astro'
+import SiteFooter from '../components/layout/SiteFooter.astro'
+import ClosingBand from '../components/sections/ClosingBand.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="About us: pioneers in digital ordering | Onosys"
+  description="Onosys builds custom online ordering for restaurant brands like Pizza Ranch, Giordano’s and Boston Pizza. Meet our leadership team and board."
+  breadcrumb="About us"
+  pageType="AboutPage"
+>
+  <AboutHero />
+  <main>
+    <StorySection />
+    <LeadershipSection />
+    <BoardSection />
+    <ClosingBand tone="bottle" title="Work with people who know restaurants." text="See how Onosys would work for your brand and your locations.">
+      <a class="btn btn--butter" href="/contact-us">Schedule a demo</a>
+    </ClosingBand>
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<script>
+  // LinkedIn profiles are not known yet: the links stay on the page but go nowhere.
+  document.querySelectorAll('[data-placeholder-link]').forEach((link) => link.addEventListener('click', (event) => event.preventDefault()))
+</script>

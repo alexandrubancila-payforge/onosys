@@ -1,0 +1,69 @@
+---
+import '../styles/components/first-screen.css'
+import '../styles/pages/in-action.css'
+import chopStop from '../assets/images/cases/chop-stop.jpg'
+import gabrielPizza from '../assets/images/cases/gabriel-pizza.jpg'
+import jeffersons from '../assets/images/cases/jeffersons.jpg'
+import pizzaRanch from '../assets/images/cases/pizza-ranch.jpg'
+import CaseStudy from '../components/in-action/CaseStudy.astro'
+import InActionHero from '../components/in-action/InActionHero.astro'
+import SiteFooter from '../components/layout/SiteFooter.astro'
+import ClosingBand from '../components/sections/ClosingBand.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+
+/* Brands, counts and sites follow the Onosys in action page on onosys.com (read 2026-12-18). */
+const CASES = [
+  {
+    name: 'Gabriel Pizza',
+    photo: gabrielPizza,
+    text: 'A Canadian pizza franchise serving Ontario and Quebec, with quick delivery and casual dining.',
+    count: '40+ locations',
+    region: 'Ontario and Quebec',
+    site: 'order.gabrielpizza.com',
+  },
+  {
+    name: 'Chop Stop',
+    photo: chopStop,
+    text: 'A fast-casual chain of freshly chopped salads: signature salads, build-your-own, wraps and bowls.',
+    count: '15 locations',
+    region: 'United States',
+    site: 'order.chopstop.com',
+  },
+  {
+    name: 'Jefferson’s',
+    photo: jeffersons,
+    text: 'A family-friendly bar and grill known for hand-pattied burgers, fresh Gulf oysters and wings.',
+    count: '37 locations',
+    region: 'United States',
+    site: 'order.jeffersons.com',
+  },
+  {
+    name: 'Pizza Ranch',
+    photo: pizzaRanch,
+    text: 'A Midwestern fast-casual buffet chain that specializes in pizza and chicken.',
+    count: '200+ locations',
+    region: '14 states',
+    site: 'order.pizzaranch.com',
+  },
+]
+---
+
+<BaseLayout
+  title="Onosys in action: restaurant brands on Onosys | Onosys"
+  description="See how Gabriel Pizza, Chop Stop, Jefferson’s and Pizza Ranch run branded online ordering on Onosys, from 15 to 200+ locations."
+  breadcrumb="Onosys in action"
+  pageType="CollectionPage"
+>
+  <InActionHero />
+  <main>
+    {CASES.map((item, i) => <CaseStudy {...item} flipped={i % 2 === 1} />)}
+    <ClosingBand
+      tone="moss"
+      title="Ready to transform your online ordering experience?"
+      text="Tell us about your brand and we will show you Onosys with your menu."
+    >
+      <a class="btn btn--butter" href="/contact-us">Schedule a demo</a>
+    </ClosingBand>
+  </main>
+  <SiteFooter />
+</BaseLayout>

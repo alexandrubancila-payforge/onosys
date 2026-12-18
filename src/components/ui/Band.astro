@@ -1,0 +1,14 @@
+---
+/** A full-width section on one of the brand grounds, with the 1440 `.wrap` inside. */
+interface Props {
+  tone: 'moss' | 'bottle' | 'paper' | 'oat' | 'white'
+  class?: string
+  id?: string
+}
+
+const { tone, class: className, id } = Astro.props
+---
+
+<section class:list={['band', `band--${tone}`, className]} id={id}>
+  <div class="wrap"><slot /></div>
+</section>

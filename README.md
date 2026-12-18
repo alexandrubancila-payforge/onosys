@@ -1,8 +1,7 @@
-# Onosys website prototype
+# Onosys website
 
-A clickable prototype of the redesigned onosys.com marketing site, built from the Figma file
-"onosys" (section `202:2`, pages with tokens and components). Drawn at 1440 wide and scaled down
-in narrower windows; there is no phone layout yet.
+The redesigned onosys.com marketing site, built with Astro from the Figma file "onosys" (section `202:2`).
+It shows the 1440 desktop design from 1024 px up, and a phone and tablet layout below that.
 
 ## Run it
 
@@ -11,30 +10,28 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:4195.
+Then open http://localhost:4195. To open it on a phone on the same network, use `npm run phone` instead.
+
+`npm run build` checks the types and builds the static site into `dist/`. `npm run preview` serves that
+build.
 
 ## Pages
 
 | Address | Page |
 |---|---|
-| `/` | Homepage. Three versions: `/?home=a` Product first, `/?home=b` Bento, `/?home=c` Editorial. Switch with the bar at the bottom of the page. |
+| `/` | Homepage (version A, "Product first") |
 | `/about-us` | About us |
 | `/onosys-in-action` | Onosys in action |
 | `/careers` | Careers |
 | `/contact-us` | Contact us |
+| `/preview/home-b`, `/preview/home-c` | Homepage versions B and C, design previews kept out of search |
 
-## Code
+Switch between the three homepage versions with the bar at the bottom of the page.
 
-- Vite, React and TypeScript, with plain CSS. Brand tokens are CSS custom properties in `src/home.css`.
-- `src/site.tsx` holds the shared parts: header, footer, cards, demo form and the small router.
-- Each homepage version has its own file and stylesheet: `Home.tsx` / `home.css`, `HomeB.tsx` /
-  `home-b.css`, `HomeC.tsx` / `home-c.css`. Inner pages are in `src/pages/`.
-- Pictures are in `public/`.
+## Before launch
 
-## Not real yet
+- Set `SITE.indexable` to `true` in `src/config/site.ts`. Until then every page is `noindex`.
+- Connect the demo form to a real endpoint.
+- Point the LinkedIn, Privacy Policy and Terms links at real pages.
 
-- The demo form sends nothing.
-- LinkedIn links on the About page go nowhere.
-- Review arrows on homepage A and C do nothing (B's slider works).
-- Sample content: the brand "Fennel & Fire", two of the three Careers roles, and the reworded reviews.
-- `App.tsx`, `Header.tsx`, `DemoForm.tsx`, `content.ts` and `styles.css` are an older draft and are not used.
+How the code is organised, the naming rules and the SEO rules are in [CLAUDE.md](CLAUDE.md).

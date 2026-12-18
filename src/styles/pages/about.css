@@ -1,0 +1,347 @@
+/* About us (/about-us). Figma 202:2027, 1440 wide. */
+
+@layer pages {
+  /* About us */
+  .ab-ring,
+  .ab-photo,
+  .ab-dot {
+    position: absolute;
+    border-radius: 50%;
+  }
+  .ab-ring {
+    left: 817px;
+    top: 162px;
+    width: 552px;
+    height: 552px;
+    background: var(--butter);
+  }
+  .ab-photo {
+    left: 862px;
+    top: 207px;
+    width: 462px;
+    height: 462px;
+    background: url('../../assets/images/people/takeout-bags.jpg') center / cover no-repeat;
+  }
+  .ab-dot {
+    left: 844px;
+    top: 603px;
+    width: 100px;
+    height: 100px;
+    background: var(--apricot);
+  }
+  /* The location cards are the floating card at 84% (Daniel resized them in Figma). */
+  .loc-card {
+    scale: 0.8365;
+    transform-origin: 0 0;
+  }
+  .loc-card--a {
+    left: 755px;
+    top: 448px;
+  }
+  .loc-card--b {
+    left: 1152px;
+    top: 162px;
+  }
+  .loc-brand {
+    font: 400 14px/20px var(--font-text);
+    color: var(--slate);
+  }
+  .loc-card .float-title {
+    white-space: nowrap;
+  }
+  .ab-copy {
+    left: 96px;
+    top: 190px;
+    width: 680px;
+  }
+  .ab-title {
+    margin-top: 20px;
+    font: 800 92px/104px var(--font-head);
+    letter-spacing: -4.16px;
+    color: var(--paper);
+  }
+  .ab-lead {
+    max-width: 540px;
+    margin-top: 28px;
+  }
+
+  /* ---------- About us ---------- */
+
+  .story .wrap {
+    padding: 128px 96px;
+  }
+  .story-row {
+    display: flex;
+    align-items: center;
+    gap: 88px;
+  }
+  .story-ring {
+    position: relative;
+    flex: none;
+    width: 540px;
+    height: 540px;
+    border-radius: 50%;
+    background: var(--butter);
+  }
+  .story-photo {
+    position: absolute;
+    left: 44px;
+    top: 44px;
+    width: 452px;
+    height: 452px;
+    border-radius: 50%;
+    background: url('../../assets/images/people/phone-order.jpg') center / cover no-repeat;
+  }
+  .story-ready {
+    top: 64px;
+    right: -48px;
+  }
+  .story-order {
+    bottom: 56px;
+    left: -40px;
+  }
+  .story-dot {
+    position: absolute;
+    right: 20px;
+    bottom: -10px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--apricot);
+  }
+  .story-copy {
+    flex: 1;
+  }
+  .story-copy h2 {
+    margin-top: 16px;
+  }
+  .story-text {
+    margin-top: 24px;
+    font: 400 20px/30px var(--font-text);
+    color: var(--ink);
+  }
+  .story-brands {
+    margin-top: 40px;
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+  }
+  .brand-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .brand-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 150px;
+    height: 76px;
+    border-radius: 14px;
+    background: var(--white);
+  }
+  .brand-tile img {
+    width: auto;
+    height: 38px;
+  }
+
+  .leader-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 56px;
+  }
+  .leader {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    padding: 24px;
+    border-radius: 32px;
+    background: var(--paper);
+  }
+  .leader-photo {
+    flex: none;
+    width: 260px;
+    height: 260px;
+    border-radius: 24px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+  .leader h3 {
+    font: 800 36px/1.1 var(--font-head);
+    letter-spacing: -0.03em;
+  }
+  .leader p {
+    margin-top: 8px;
+    font: 400 18px/27px var(--font-text);
+    color: var(--slate);
+  }
+  .leader .text-link {
+    display: flex;
+    width: fit-content;
+    margin-top: 24px;
+  }
+
+  .board-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 56px;
+  }
+  .person {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px;
+    border-radius: 28px;
+    background: var(--white);
+  }
+  .person-initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    font: 800 23.04px/1 var(--font-head);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .person--0 .person-initials {
+    background: var(--butter);
+  }
+  .person--1 .person-initials {
+    background: var(--apricot);
+  }
+  .person--2 .person-initials {
+    background: var(--mint);
+    color: var(--bottle);
+  }
+  .person h3 {
+    margin-top: 20px;
+    font: 700 24px/30px var(--font-head);
+    letter-spacing: -0.01em;
+  }
+  .person-role {
+    margin-top: 4px;
+    font: 600 14px/20px var(--font-text);
+    color: var(--moss);
+  }
+  .person .body {
+    flex: 1;
+    margin-top: 12px;
+  }
+  .person .text-link {
+    margin-top: 16px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ab-first:hover .loc-card--a,
+    .story:hover .story-ready {
+      translate: 0 -6px;
+    }
+    .ab-first:hover .loc-card--b,
+    .story:hover .story-order {
+      translate: 0 6px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ab-first:hover .float-card,
+    .story:hover .float-card {
+      translate: none;
+    }
+  }
+
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). */
+  @container page (max-width: 1023px) {
+    .ab-art {
+      --art-x: 745px;
+      --art-y: 152px;
+      --art-w: 634px;
+      --art-h: 572px;
+    }
+    .ab-copy {
+      left: auto;
+      top: auto;
+      width: auto;
+    }
+    .ab-title {
+      font-size: 48px;
+      line-height: 52px;
+      letter-spacing: -2px;
+    }
+    .ab-lead {
+      margin-top: 20px;
+    }
+
+    .story .wrap {
+      padding: 64px 20px;
+    }
+    .story-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 40px;
+    }
+    /* The ring and its cards are 540 wide plus the cards hanging off both sides. */
+    .story-ring {
+      margin: 0 auto;
+      zoom: min(1, calc(var(--art-scale) * 1.15));
+    }
+    .story-text {
+      font-size: 18px;
+      line-height: 27px;
+    }
+    .brand-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .brand-tile {
+      width: auto;
+      height: 64px;
+    }
+    .brand-tile img {
+      max-width: 80%;
+      height: auto;
+      max-height: 30px;
+    }
+
+    .leader-row {
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 32px;
+    }
+    .leader {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 20px;
+      padding: 16px 16px 24px;
+      border-radius: 28px;
+    }
+    .leader-photo {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+    }
+    .leader > div:last-child {
+      padding: 0 8px;
+    }
+    .leader h3 {
+      font-size: 30px;
+    }
+
+    .board-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 32px;
+    }
+    .person {
+      padding: 24px 20px;
+    }
+  }
+  @container page (min-width: 640px) and (max-width: 1023px) {
+    .board-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}

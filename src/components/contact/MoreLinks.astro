@@ -1,0 +1,38 @@
+---
+import { CONTACT } from '../../config/site'
+import { stagger } from '../../lib/motion'
+
+const MORE = [
+  {
+    title: 'Looking for work?',
+    text: `See our open roles, or email your resume to ${CONTACT.jobsEmail}.`,
+    link: 'See careers',
+    href: '/careers',
+    color: 'butter',
+  },
+  {
+    title: 'Want to see it live?',
+    text: 'Four brands and their ordering sites, built on Onosys.',
+    link: 'See Onosys in action',
+    href: '/onosys-in-action',
+    color: 'apricot',
+  },
+  { title: 'Who are we?', text: 'Meet the leadership team and the board.', link: 'About us', href: '/about-us', color: 'mint' },
+]
+---
+
+<section class="band band--white ct-more">
+  <div class="wrap">
+    {
+      MORE.map((item, i) => (
+        <article class="ct-more-card" style={{ ...stagger(i), background: `var(--${item.color})` }} data-reveal>
+          <h2>{item.title}</h2>
+          <p>{item.text}</p>
+          <a class="text-link text-link--ink" href={item.href}>
+            {item.link}
+          </a>
+        </article>
+      ))
+    }
+  </div>
+</section>

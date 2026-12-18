@@ -1,0 +1,43 @@
+---
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+
+const BOARD = [
+  { name: 'Dave Hoover', role: 'Board member and investor', bio: 'Retired as CEO of Ball Corporation after 41 years, and as its Chairman in 2013.' },
+  { name: 'John Spiers', role: 'Board member and investor', bio: 'Serial entrepreneur in Boulder, Colorado. Co-founder of LeftHand Networks.' },
+  { name: 'Robert Alpert', role: 'Board member and investor', bio: 'Has led more than fifty industrial start-ups and business turnarounds.' },
+  { name: 'Todd Thomas', role: 'Board member and investor', bio: 'Real estate developer and investor in Colorado and South Carolina.' },
+  { name: 'Chris Anderle', role: 'Board member', bio: 'Over 30 years in public accounting, financial services and technology services.' },
+  { name: 'Steve Irish', role: 'Board member', bio: 'Over 30 years in finance and private equity.' },
+  { name: 'Thomas Peterson', role: 'Board member', bio: 'Non-Executive Chairman, Onosys LLC.' },
+  { name: 'Dan Wegiel', role: 'Board member', bio: 'Operating partner at a private equity firm in Boston. Earlier at Panera Bread and Staples.' },
+  { name: 'Rick Lamy', role: 'Strategic advisor', bio: 'Over 35 years in sales operations, most recently at Toast, earlier at MICROS and NCR.' },
+]
+
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+---
+
+<Band tone="paper" class="pad-128">
+  <h2 class="display pg-h2" data-reveal>Board members and advisors</h2>
+  <div class="board-grid">
+    {
+      BOARD.map((person, i) => (
+        <article class={`person person--${i % 3}`} data-reveal style={stagger(i % 3)}>
+          <div class="person-initials" aria-hidden="true">
+            {initials(person.name)}
+          </div>
+          <h3>{person.name}</h3>
+          <div class="person-role">{person.role}</div>
+          <p class="body">{person.bio}</p>
+          <a class="text-link" href="#top" data-placeholder-link>
+            LinkedIn
+          </a>
+        </article>
+      ))
+    }
+  </div>
+</Band>

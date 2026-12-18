@@ -1,0 +1,42 @@
+---
+import { REVIEWS } from '../../data/brands'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+import Icon from '../ui/Icon.astro'
+import LogoImage from '../ui/LogoImage.astro'
+
+/** Client reviews. The arrows are not wired yet (see README, "Not real yet"). */
+interface Props {
+  tone?: 'paper' | 'oat'
+  class?: string
+}
+
+const { tone = 'paper', class: className } = Astro.props
+---
+
+<Band tone={tone} class={className}>
+  <div class="head-row" data-reveal>
+    <h2 class="display">What brands say.</h2>
+    <div class="arrows">
+      <button class="arrow" type="button" aria-label="Previous reviews">
+        <Icon name="previous" />
+      </button>
+      <button class="arrow arrow--fill" type="button" aria-label="Next reviews">
+        <Icon name="next" />
+      </button>
+    </div>
+  </div>
+  <div class="review-row">
+    {
+      REVIEWS.map((review, i) => (
+        <figure class="review" data-reveal style={stagger(i)}>
+          <div class="review-logo">
+            <LogoImage src={review.logo} alt="" maxHeight={review.logoHeight} />
+          </div>
+          <blockquote>{review.text}</blockquote>
+          <figcaption>{review.brand}</figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</Band>

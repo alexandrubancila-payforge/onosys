@@ -1,0 +1,34 @@
+---
+import '../styles/pages/home.css'
+import DemoSection from '../components/home/DemoSection.astro'
+import FeaturesSection from '../components/home/FeaturesSection.astro'
+import HomeHero from '../components/home/HomeHero.astro'
+import NewsSection from '../components/home/NewsSection.astro'
+import PeopleSection from '../components/home/PeopleSection.astro'
+import PizzaBand from '../components/home/PizzaBand.astro'
+import ReviewsSection from '../components/home/ReviewsSection.astro'
+import SolutionsSection from '../components/home/SolutionsSection.astro'
+import TrustedBrands from '../components/home/TrustedBrands.astro'
+import HomeSwitcher from '../components/layout/HomeSwitcher.astro'
+import SiteFooter from '../components/layout/SiteFooter.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Online ordering for multi-location restaurants | Onosys"
+  description="Branded online ordering, marketplace management and a call center app for restaurant brands with 10 to 1,500 locations. See Onosys with your own menu."
+>
+  <HomeHero />
+  <main>
+    <TrustedBrands />
+    <SolutionsSection />
+    <PizzaBand />
+    <FeaturesSection />
+    <PeopleSection />
+    <ReviewsSection />
+    <NewsSection />
+    <DemoSection />
+  </main>
+  <SiteFooter />
+  <HomeSwitcher slot="overlay" current="a" />
+</BaseLayout>

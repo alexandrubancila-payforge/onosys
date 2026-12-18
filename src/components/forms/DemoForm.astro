@@ -1,0 +1,50 @@
+---
+import '../../styles/components/demo-form.css'
+
+/** "Schedule a demo" form. Prototype only: nothing is sent anywhere. */
+interface Props {
+  class?: string
+  style?: Record<string, string> | string
+  reveal?: boolean
+}
+
+const { class: className, style, reveal = true } = Astro.props
+
+const FIELDS: { label: string; name: string; autocomplete: string; type?: 'email' | 'tel'; wide?: boolean }[] = [
+  { label: 'First name', name: 'firstName', autocomplete: 'given-name' },
+  { label: 'Last name', name: 'lastName', autocomplete: 'family-name' },
+  { label: 'Email', name: 'email', autocomplete: 'email', type: 'email' },
+  { label: 'Phone number', name: 'phone', autocomplete: 'tel', type: 'tel' },
+  { label: 'Company name', name: 'company', autocomplete: 'organization', wide: true },
+  { label: 'Current POS', name: 'currentPos', autocomplete: 'off' },
+  { label: 'Current online ordering', name: 'currentOrdering', autocomplete: 'off' },
+  { label: 'Headquarters state', name: 'headquartersState', autocomplete: 'address-level1' },
+]
+---
+
+<form class:list={['demo-form', className]} method="post" data-reveal={reveal ? '' : undefined} style={style} data-demo-form>
+  {
+    FIELDS.map((field) => (
+      <label class:list={['field', { 'field--wide': field.wide }]}>
+        <span>{field.label}</span>
+        <input name={field.name} autocomplete={field.autocomplete} type={field.type ?? 'text'} />
+      </label>
+    ))
+  }
+  <div class="demo-submit">
+    <button class="btn btn--moss" type="submit">Schedule a demo</button>
+  </div>
+</form>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-demo-form]')) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault()
+      const done = document.createElement('p')
+      done.className = 'demo-done'
+      done.setAttribute('role', 'status')
+      done.textContent = 'Thanks. This is a prototype, so nothing was sent.'
+      form.querySelector('.demo-submit')?.replaceChildren(done)
+    })
+  }
+</script>

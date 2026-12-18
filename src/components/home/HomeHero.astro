@@ -1,0 +1,40 @@
+---
+import { stagger } from '../../lib/motion'
+import MenuCard from '../cards/MenuCard.astro'
+import Ticket from '../cards/Ticket.astro'
+import SiteHeader from '../layout/SiteHeader.astro'
+---
+
+<section class="band band--moss hero" id="top">
+  <div class="wrap">
+    <svg class="hero-rings" width="900" height="900" viewBox="0 0 900 900" aria-hidden="true">
+      <circle cx="450" cy="450" r="450" fill="var(--moss-soft)"></circle>
+      <circle cx="450" cy="450" r="300" fill="var(--moss)"></circle>
+      <circle cx="450" cy="450" r="200" fill="var(--butter)"></circle>
+      <circle cx="716.4" cy="-41.9" r="150" fill="var(--moss)"></circle>
+      <circle cx="866.3" cy="108" r="150" fill="var(--moss)"></circle>
+      <circle cx="986.4" cy="288.5" r="150" fill="var(--moss)"></circle>
+    </svg>
+    <SiteHeader ground="var(--moss)" />
+    <div class="hero-row">
+      <div class="hero-copy">
+        <h1 class="display display--84 on-dark" data-reveal>
+          Every order,
+          <br />
+          at every location.
+        </h1>
+        <p class="lead lead--mint" data-reveal style={stagger(1)}>
+          Online ordering, marketplace management and a call center for restaurant brands with 10 to 1,500 locations.
+        </p>
+        <div class="actions" data-reveal style={stagger(2)}>
+          <a class="btn btn--butter" href="/#demo">Schedule a demo</a>
+          <a class="btn btn--outline" href="/#solutions">See the solutions</a>
+        </div>
+      </div>
+      <div class="hero-product" aria-hidden="true">
+        <MenuCard width={390} />
+        <Ticket />
+      </div>
+    </div>
+  </div>
+</section>

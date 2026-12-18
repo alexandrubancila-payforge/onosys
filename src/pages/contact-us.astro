@@ -1,0 +1,26 @@
+---
+import '../styles/pages/contact.css'
+import ContactCards from '../components/contact/ContactCards.astro'
+import MoreLinks from '../components/contact/MoreLinks.astro'
+import SiteFooter from '../components/layout/SiteFooter.astro'
+import SiteHeader from '../components/layout/SiteHeader.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Contact us and request a demo | Onosys"
+  description="Call 888.ONOSYS.NOW or email support@onosys.com. Request a demo and see Onosys online ordering set up with your own restaurant menu."
+  breadcrumb="Contact us"
+  pageType="ContactPage"
+>
+  <div class="band band--paper ct-top" id="top">
+    <div class="wrap">
+      <SiteHeader ground="var(--paper)" light />
+    </div>
+  </div>
+  <main>
+    <ContactCards />
+    <MoreLinks />
+  </main>
+  <SiteFooter />
+</BaseLayout>

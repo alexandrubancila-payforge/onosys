@@ -1,0 +1,45 @@
+---
+import '../../styles/components/home-switcher.css'
+import { HOME_VARIANTS, type HomeVariant } from '../../config/site'
+
+/** Prototype control on the homepages: jump between takes A, B and C. Not part of the design. */
+interface Props {
+  current: HomeVariant
+}
+
+const { current } = Astro.props
+---
+
+<div class="switcher" role="group" aria-label="Homepage version" data-home-switcher>
+  <span class="switcher-label">Homepage</span>
+  <div class="switcher-track">
+    <span class="switcher-mark" aria-hidden="true"></span>
+    {
+      HOME_VARIANTS.map((variant) => (
+        <a class="switcher-option" href={variant.path} aria-current={variant.id === current ? 'page' : undefined}>
+          <span class="switcher-letter">{variant.id.toUpperCase()}</span>
+          {variant.name}
+        </a>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  // The butter mark sits under the current option. Fonts can arrive after the first measure and
+  // change the widths, so measure again then, and only after that let the mark slide.
+  const switcher = document.querySelector<HTMLElement>('[data-home-switcher]')
+  const mark = switcher?.querySelector<HTMLElement>('.switcher-mark')
+  const option = switcher?.querySelector<HTMLElement>('[aria-current="page"]')
+  if (switcher && mark && option) {
+    const measure = () => {
+      mark.style.transform = `translateX(${option.offsetLeft}px)`
+      mark.style.width = `${option.offsetWidth}px`
+    }
+    measure()
+    document.fonts.ready.then(() => {
+      measure()
+      requestAnimationFrame(() => switcher.classList.add('is-ready'))
+    })
+  }
+</script>

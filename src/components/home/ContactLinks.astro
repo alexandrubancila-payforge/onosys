@@ -1,0 +1,17 @@
+---
+import { CONTACT } from '../../config/site'
+import Icon from '../ui/Icon.astro'
+
+/** Phone and email under the demo heading on the homepages. */
+---
+
+<div class="contact">
+  <a href={CONTACT.phoneHref}>
+    <Icon name="phone" color="var(--butter)" />
+    {CONTACT.phoneLabel}
+  </a>
+  <a href={`mailto:${CONTACT.supportEmail}`}>
+    <Icon name="mail" color="var(--butter)" />
+    {CONTACT.supportEmail}
+  </a>
+</div>

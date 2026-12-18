@@ -1,0 +1,24 @@
+---
+/** The bitten pin. `ground` is the colour behind it (it cuts the bite), `eye` the ring, `dot` the centre. */
+interface Props {
+  size: number
+  color: string
+  ground: string
+  eye?: string
+  dot?: string
+}
+
+const { size, color, ground, eye = ground, dot } = Astro.props
+
+const PIN_PATH =
+  'M95.128 149.175C91.1833 155.231 82.3136 155.231 78.3689 149.175L53.2204 110.561C49.4545 104.569 47.3632 97.6769 47.1641 90.6025C46.965 83.5281 48.6655 76.5296 52.0886 70.3353C55.5116 64.141 60.5321 58.9772 66.6277 55.3812C72.7233 51.7853 79.6712 49.8887 86.7484 49.8887C93.8256 49.8887 100.774 51.7853 106.869 55.3812C112.965 58.9772 117.985 64.141 121.408 70.3353C124.831 76.5296 126.532 83.5281 126.333 90.6025C126.134 97.6769 124.042 104.569 120.276 110.561L95.128 149.175Z'
+---
+
+<svg width={size} height={size} viewBox="30.75 45.8 112 112" aria-hidden="true" style="flex: none">
+  <path d={PIN_PATH} fill={color} />
+  <circle cx="86.75" cy="89.44" r="26.25" fill={eye} />
+  {dot && <circle class="pin-dot" cx="86.75" cy="89.44" r="17.5" fill={dot} />}
+  <circle cx="110.2" cy="46.2" r="13.2" fill={ground} />
+  <circle cx="123.4" cy="59.4" r="13.2" fill={ground} />
+  <circle cx="133.96" cy="75.24" r="13.2" fill={ground} />
+</svg>

@@ -1,0 +1,42 @@
+---
+import { stagger } from '../../lib/motion'
+import Grain from '../brand/Grain.astro'
+import MenuCard from '../cards/MenuCard.astro'
+import ReadyCard from '../cards/ReadyCard.astro'
+import Ticket from '../cards/Ticket.astro'
+import SiteHeader from '../layout/SiteHeader.astro'
+
+const INTRO = 'See how leading restaurant brands use Onosys for online ordering that builds loyalty and growth.'
+---
+
+<section class="band band--moss first ia-first" id="top">
+  <Grain />
+  <div class="wrap">
+    <SiteHeader ground="var(--moss)" />
+    <div class="art ia-art">
+      <div class="art-frame">
+        <div class="ia-sun" data-reveal="pop" style={stagger(1)} aria-hidden="true"></div>
+        <div class="ia-dot" data-reveal="pop" style={stagger(5)} aria-hidden="true"></div>
+        <div class="ia-menu" data-reveal style={stagger(2)} aria-hidden="true">
+          <MenuCard width={380} />
+        </div>
+        <div class="ia-ticket" data-reveal="drop" style={stagger(4)} aria-hidden="true">
+          <Ticket width={260} />
+        </div>
+        <ReadyCard class="ia-ready" time="7:10 PM" place="Pickup, Elm Street" reveal="pop" style={stagger(7)} />
+      </div>
+    </div>
+    <div class="first-copy ia-copy">
+      <div class="eyebrow eyebrow--butter" data-reveal>Onosys in action</div>
+      <h1 class="ia-title" data-reveal style={stagger(1)}>
+        Onosys
+        <br />
+        <span class="is-butter">in action.</span>
+      </h1>
+      <p class="ia-lead" data-reveal style={stagger(2)}>{INTRO}</p>
+      <div data-reveal style={stagger(3)}>
+        <a class="btn btn--butter" href="/contact-us">Schedule a demo</a>
+      </div>
+    </div>
+  </div>
+</section>

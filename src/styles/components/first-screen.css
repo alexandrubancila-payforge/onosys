@@ -1,0 +1,34 @@
+/* First screens of the inner pages (About, In action, Careers): drawn at fixed positions, like Figma. */
+
+@layer components {
+  .first .wrap {
+    height: 820px;
+    padding: 0;
+  }
+  .first-copy {
+    position: absolute;
+  }
+  .first .actions {
+    margin-top: 32px;
+  }
+
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). */
+  @container page (max-width: 1023px) {
+    /* Header, then the copy, then the picture. */
+    .first .wrap {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      padding: 0 0 56px;
+    }
+    .first .art {
+      order: 1;
+    }
+    .first-copy {
+      position: relative;
+      left: auto;
+      top: auto;
+      padding: 24px 20px 40px;
+    }
+  }
+}

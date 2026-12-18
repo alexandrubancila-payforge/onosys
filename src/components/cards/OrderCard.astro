@@ -1,0 +1,23 @@
+---
+import '../../styles/components/cards.css'
+import pepperoni from '../../assets/images/food/pepperoni-pizza.jpg'
+import Food from '../ui/Food.astro'
+
+/** One-item order card (sample brand Nonna Pia). Decorative, so hidden from screen readers. */
+interface Props {
+  class?: string
+  style?: Record<string, string> | string
+  reveal?: string
+}
+
+const { class: className, style, reveal } = Astro.props
+---
+
+<div class:list={['float-card', 'float-card--order', className]} aria-hidden="true" style={style} data-reveal={reveal}>
+  <Food image={pepperoni} position="47% 50%" zoom="122%" />
+  <div>
+    <div class="order-brand">Nonna Pia</div>
+    <div>Large pepperoni</div>
+    <div class="order-price">$18.00</div>
+  </div>
+</div>

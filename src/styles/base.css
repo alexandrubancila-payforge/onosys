@@ -1,0 +1,484 @@
+/* Base: reset, layout, type, buttons, utilities and the motion system. Loaded on every page by BaseLayout. */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 16px/24px var(--font-text);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  img,
+  svg {
+    display: block;
+  }
+
+  /* Every page is drawn at 1440. From 1024 up, narrower windows scale it down (--fit, set in BaseLayout)
+     and wider ones centre it. Below 1024 the page is fluid and the phone rules (@container page) take over. */
+  .page {
+    container: page / inline-size;
+    zoom: var(--fit, 1);
+  }
+
+  .band {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .wrap {
+    position: relative;
+    width: 1440px;
+    margin: 0 auto;
+    padding: 112px 96px;
+  }
+
+  .band--moss {
+    background: var(--moss);
+  }
+  .band--bottle {
+    background: var(--bottle);
+  }
+  .band--paper {
+    background: var(--paper);
+  }
+  .band--oat {
+    background: var(--oat);
+  }
+
+  .band--white {
+    background: var(--white);
+  }
+  .band--white :where(a, button, input):focus-visible {
+    outline-color: var(--moss);
+  }
+  .pad-128 .wrap {
+    padding: 128px 96px;
+  }
+
+  /* Type */
+  .display {
+    font: 800 56px/1 var(--font-head);
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .display--84 {
+    font-size: 84px;
+  }
+  .display--80 {
+    font-size: 80px;
+  }
+  .display--64 {
+    font-size: 64px;
+  }
+  .on-dark {
+    color: var(--paper);
+  }
+  .lead {
+    font: 400 20px/30px var(--font-text);
+    color: var(--slate);
+  }
+  .lead--mint {
+    color: var(--mint);
+  }
+  .body {
+    font: 400 16px/24px var(--font-text);
+    color: var(--slate);
+  }
+
+  .is-butter {
+    color: var(--butter);
+  }
+  .eyebrow {
+    font: 600 14px/20px var(--font-text);
+    color: var(--slate);
+  }
+  .eyebrow--butter {
+    color: var(--butter);
+  }
+  .eyebrow--moss {
+    color: var(--moss);
+  }
+  .pg-h2 {
+    line-height: 1.05;
+  }
+  .pg-h2--60 {
+    font-size: 60px;
+  }
+  .pg-h2--64 {
+    font-size: 64px;
+  }
+
+  /* Rows of buttons */
+  .actions {
+    display: flex;
+    gap: 12px;
+  }
+
+  /* Heading with something on its right (arrows, a link, a count) */
+  .head-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  /* Buttons and links */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    height: 52px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 10px;
+    font: 600 16px/24px var(--font-text);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      transform 160ms var(--ease-out);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn--butter {
+    background: var(--butter);
+    color: var(--ink);
+  }
+  .btn--moss {
+    background: var(--moss);
+    color: var(--paper);
+  }
+  .btn--outline {
+    border: 1px solid var(--paper);
+    background: transparent;
+    color: var(--paper);
+  }
+  .btn--small {
+    height: 44px;
+    padding: 0 18px;
+    font-size: 15px;
+  }
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    font: 600 16px/24px var(--font-text);
+    color: var(--moss);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 160ms ease;
+  }
+  :where(a, button, input):focus-visible {
+    outline: 2px solid var(--butter);
+    outline-offset: 3px;
+  }
+  .band--paper :where(a, button, input):focus-visible,
+  .band--oat :where(a, button, input):focus-visible,
+  .demo-form :where(a, button, input):focus-visible {
+    outline-color: var(--moss);
+  }
+
+  .text-link--ink {
+    color: var(--ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn--butter:hover {
+      background: #ffe88f;
+    }
+    .btn--moss:hover {
+      background: var(--bottle);
+    }
+    .btn--outline:hover {
+      background: var(--paper);
+      color: var(--moss);
+    }
+    .text-link:hover {
+      color: var(--bottle);
+    }
+  }
+
+  .badges {
+    display: flex;
+    gap: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font: 600 13px/18px var(--font-text);
+    white-space: nowrap;
+  }
+  .badge--mint {
+    background: var(--mint);
+    color: var(--bottle);
+  }
+  .badge--oat {
+    background: var(--oat);
+    color: var(--ink);
+  }
+
+  /* Round icon holder */
+  .icon-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--moss);
+  }
+
+  .icon-badge--56 {
+    width: 56px;
+    height: 56px;
+  }
+
+  /* Decor shared by many bands */
+  .soft-ring {
+    position: absolute;
+    border-style: solid;
+    border-color: var(--moss);
+    border-radius: 50%;
+  }
+  .grain {
+    position: absolute;
+    inset: 0;
+    background: url('../assets/images/textures/grain.png') 0 0 / 512px 512px;
+    mix-blend-mode: soft-light;
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  /* ---------- Motion ----------
+     Entrances play once, when a block first scrolls into view (BaseLayout's script adds .is-in).
+     They are keyframes with a backwards fill, so nothing is left on the element afterwards
+     and hover transitions are never delayed by a stagger. */
+  /* Hidden only when scripts run, so the content is always there without them. */
+  .js [data-reveal]:not(.is-in) {
+    opacity: 0;
+  }
+  [data-reveal].is-in {
+    animation: rise 600ms var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * var(--stagger));
+  }
+  [data-reveal='pop'].is-in {
+    animation-name: pop;
+  }
+  [data-reveal='turn'].is-in {
+    animation-name: turn;
+    animation-duration: 900ms;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+  @keyframes turn {
+    from {
+      opacity: 0;
+      transform: rotate(-14deg) scale(0.96);
+    }
+  }
+  @keyframes drop-ticket {
+    from {
+      opacity: 0;
+      translate: 0 20px;
+      rotate: 0deg;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Motion for the inner pages (same system as home.css) ---------- */
+
+  [data-reveal='drop'].is-in {
+    animation-name: drop;
+  }
+  [data-reveal='surface'].is-in {
+    animation-name: surface;
+    animation-duration: 700ms;
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+  }
+  /* The shapes on the Careers first screen come up from the bottom edge. */
+  @keyframes surface {
+    from {
+      opacity: 0;
+      transform: translateY(60%);
+    }
+  }
+
+  /* Small answers to the pointer. Mouse only: touch fires false hovers. */
+  .icon-badge,
+  .pin-dot {
+    transition:
+      transform 200ms var(--ease-out),
+      translate 300ms var(--ease-out);
+  }
+  .pin-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .text-link {
+    transition:
+      color 160ms ease,
+      text-underline-offset 160ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .text-link:hover {
+      text-underline-offset: 7px;
+    }
+  }
+
+  /* Reduced motion: keep the fades, drop the movement. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    [data-reveal].is-in {
+      animation: fade 200ms ease backwards;
+    }
+    .btn:active {
+      transform: none;
+    }
+  }
+
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). */
+  /* Groups a picture drawn at fixed positions, so phones can show it as one scaled picture (see below).
+     The group itself lets clicks through to the header and copy around it. */
+  .art,
+  .art-frame {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .art-frame > * {
+    pointer-events: auto;
+  }
+  .nav-toggle,
+  .site-menu {
+    display: none;
+  }
+  @container page (max-width: 1023px) {
+    .wrap,
+    .pad-128 .wrap {
+      width: auto;
+      padding: 64px 20px;
+    }
+    .display {
+      font-size: 38px;
+    }
+    .display--84 {
+      font-size: 46px;
+    }
+    .display--80 {
+      font-size: 42px;
+    }
+    .display--64,
+    .pg-h2--60,
+    .pg-h2--64 {
+      font-size: 38px;
+    }
+    .lead {
+      font-size: 18px;
+      line-height: 27px;
+    }
+    .actions {
+      flex-wrap: wrap;
+    }
+    .head-row {
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .badges {
+      flex-wrap: wrap;
+    }
+    /* A picture drawn in the 1440 frame, shown as one scaled picture under the copy.
+       Each one sets its window into the frame: --art-x, --art-y, --art-w, --art-h (at most 720 wide). */
+    .art {
+      position: relative;
+      inset: auto;
+      width: var(--art-w);
+      height: var(--art-h);
+      margin: 0 auto;
+      zoom: var(--art-scale);
+    }
+    .art-frame {
+      inset: auto;
+      left: calc(-1 * var(--art-x));
+      top: calc(-1 * var(--art-y));
+      width: 1440px;
+      height: 820px;
+    }
+  }
+  /* --art-scale: how far a 720-wide picture shrinks to fit the column, in steps (zoom takes no container units). */
+  @container page (max-width: 1023px) {
+    .page > * {
+      --art-scale: 1;
+    }
+  }
+  @container page (max-width: 767px) {
+    .page > * {
+      --art-scale: 0.72;
+    }
+  }
+  @container page (max-width: 559px) {
+    .page > * {
+      --art-scale: 0.55;
+    }
+  }
+  @container page (max-width: 439px) {
+    .page > * {
+      --art-scale: 0.44;
+    }
+  }
+  @container page (max-width: 359px) {
+    .page > * {
+      --art-scale: 0.38;
+    }
+  }
+}

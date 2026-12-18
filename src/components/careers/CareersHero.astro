@@ -1,0 +1,83 @@
+---
+import { CONTACT } from '../../config/site'
+import { stagger } from '../../lib/motion'
+import Grain from '../brand/Grain.astro'
+import SiteHeader from '../layout/SiteHeader.astro'
+
+/** Round shapes along the bottom edge of the first screen. Three of them carry the perks. */
+type Shape =
+  | { kind: 'stack'; dot: string; size: number; dome: string }
+  | { kind: 'circle'; color: string; text: string }
+  | { kind: 'quarter'; color: string; side: 'left' | 'right' }
+  | { kind: 'ring'; color: string }
+
+const SHAPES: Shape[] = [
+  { kind: 'stack', dot: 'apricot', size: 23.52, dome: 'moss' },
+  { kind: 'circle', color: 'butter', text: 'Fully remote' },
+  { kind: 'quarter', color: 'apricot', side: 'left' },
+  { kind: 'ring', color: 'mint' },
+  { kind: 'circle', color: 'paper', text: 'Flexible schedule' },
+  { kind: 'stack', dot: 'butter', size: 36.96, dome: 'moss' },
+  { kind: 'quarter', color: 'moss', side: 'right' },
+  { kind: 'circle', color: 'apricot', text: 'Health benefits and 401k' },
+  { kind: 'stack', dot: 'mint', size: 23.52, dome: 'butter' },
+]
+---
+
+<section class="band band--bottle first cr-first" id="top">
+  <div class="cr-band" aria-hidden="true">
+    {
+      SHAPES.map((shape, i) => {
+        switch (shape.kind) {
+          case 'stack':
+            return (
+              <div class="cr-stack" data-reveal="surface" style={stagger(i)}>
+                <div class="cr-small" style={{ width: `${shape.size}px`, height: `${shape.size}px`, background: `var(--${shape.dot})` }} />
+                <div class="cr-dome" style={{ background: `var(--${shape.dome})` }} />
+              </div>
+            )
+          case 'circle':
+            return (
+              <div class="cr-circle" style={{ ...stagger(i), background: `var(--${shape.color})` }} data-reveal="surface">
+                <span>{shape.text}</span>
+              </div>
+            )
+          case 'quarter':
+            return (
+              <div
+                class={`cr-quarter cr-quarter--${shape.side}`}
+                style={{ ...stagger(i), background: `var(--${shape.color})` }}
+                data-reveal="surface"
+              />
+            )
+          case 'ring':
+            return <div class="cr-ring" style={{ ...stagger(i), borderColor: `var(--${shape.color})` }} data-reveal="surface" />
+        }
+      })
+    }
+  </div>
+  <Grain />
+  <div class="wrap">
+    <SiteHeader ground="var(--bottle)" />
+    <div class="first-copy cr-copy">
+      <div class="eyebrow eyebrow--butter" data-reveal>Careers</div>
+      <h1 class="cr-title" data-reveal style={stagger(1)}>
+        <span class="cr-line">
+          <span>Join the</span>
+          <span class="cr-pill cr-pill--a" data-reveal="pop" style={stagger(4)} aria-hidden="true"></span>
+          <span>pioneers</span>
+        </span>
+        <span class="cr-line">
+          <span>in</span>
+          <span class="cr-pill cr-pill--b" data-reveal="pop" style={stagger(6)} aria-hidden="true"></span>
+          <span class="is-butter">digital ordering.</span>
+        </span>
+      </h1>
+      <p class="cr-lead" data-reveal style={stagger(2)}>We work hard, and we make time to recharge.</p>
+      <div class="actions" data-reveal style={stagger(3)}>
+        <a class="btn btn--butter" href="/careers#roles">See open roles</a>
+        <a class="btn btn--outline" href={`mailto:${CONTACT.jobsEmail}`}>Email your resume</a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,35 @@
+---
+import '../styles/pages/not-found.css'
+import Grain from '../components/brand/Grain.astro'
+import Pin from '../components/brand/Pin.astro'
+import SiteFooter from '../components/layout/SiteFooter.astro'
+import SiteHeader from '../components/layout/SiteHeader.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { stagger } from '../lib/motion'
+---
+
+<BaseLayout
+  title="Page not found | Onosys"
+  description="This page has moved or no longer exists. Go back to the Onosys homepage or contact our team."
+  noindex
+>
+  <section class="band band--moss nf" id="top">
+    <Grain />
+    <div class="wrap">
+      <SiteHeader ground="var(--moss)" />
+      <main class="nf-body">
+        <div class="nf-pin" data-reveal="pop">
+          <Pin size={160} color="var(--butter)" ground="var(--moss)" dot="var(--paper)" />
+        </div>
+        <div class="eyebrow eyebrow--butter" data-reveal style={stagger(1)}>Error 404</div>
+        <h1 class="display display--80 on-dark" data-reveal style={stagger(2)}>This page went out for delivery.</h1>
+        <p class="lead lead--mint nf-lead" data-reveal style={stagger(3)}>The address may have changed, or the page no longer exists.</p>
+        <div class="actions nf-actions" data-reveal style={stagger(4)}>
+          <a class="btn btn--butter" href="/">Go to the homepage</a>
+          <a class="btn btn--outline" href="/contact-us">Contact us</a>
+        </div>
+      </main>
+    </div>
+  </section>
+  <SiteFooter />
+</BaseLayout>

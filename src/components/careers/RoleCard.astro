@@ -1,0 +1,95 @@
+---
+import { CONTACT } from '../../config/site'
+import { stagger } from '../../lib/motion'
+import Badge from '../ui/Badge.astro'
+import Icon from '../ui/Icon.astro'
+
+/** An open role that opens and closes. The open state lives in data-open, so the reveal's `is-in` class stays. */
+export interface Role {
+  title: string
+  team: string
+  summary: string
+  lists?: { heading: string; items: string[] }[]
+}
+
+interface Props {
+  role: Role
+  index: number
+  open?: boolean
+}
+
+const { role, index, open = false } = Astro.props
+const id = `role-${index}`
+
+const APPLY = [
+  { label: 'Salary', value: 'Competitive, based on experience' },
+  { label: 'Benefits', value: 'Health benefits and 401k' },
+  { label: 'How to apply', value: `Send your resume and cover letter to ${CONTACT.jobsEmail}` },
+]
+---
+
+<article class="role" data-open={String(open)} data-reveal style={stagger(index)} data-role>
+  <h3 class="role-heading">
+    <button class="role-head" type="button" aria-expanded={open ? 'true' : 'false'} aria-controls={id}>
+      <span class="role-meta">
+        <span class="badges">
+          <Badge>Full time</Badge>
+          <Badge tone="oat">Remote</Badge>
+          <Badge tone="oat">{role.team}</Badge>
+        </span>
+        <span class="role-title">{role.title}</span>
+      </span>
+      <span class="role-toggle">
+        <Icon name="down" />
+      </span>
+    </button>
+  </h3>
+  <div class="role-body" id={id} inert={!open}>
+    <div class="role-inner">
+      <p class="role-summary">{role.summary}</p>
+      {
+        role.lists && (
+          <div class="role-lists">
+            {role.lists.map((list) => (
+              <div>
+                <h4>{list.heading}</h4>
+                <ul>
+                  {list.items.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )
+      }
+      <div class="role-facts">
+        {
+          APPLY.map((fact) => (
+            <div>
+              <div class="eyebrow">{fact.label}</div>
+              <div class="role-fact">{fact.value}</div>
+            </div>
+          ))
+        }
+      </div>
+      <div class="role-foot">
+        <p class="body">Onosys is not sponsoring visas at this time.</p>
+        <a class="btn btn--moss" href={`mailto:${CONTACT.jobsEmail}`}>Apply by email</a>
+      </div>
+    </div>
+  </div>
+</article>
+
+<script>
+  for (const role of document.querySelectorAll<HTMLElement>('[data-role]')) {
+    const button = role.querySelector('.role-head')
+    const body = role.querySelector<HTMLElement>('.role-body')
+    button?.addEventListener('click', () => {
+      const open = role.dataset.open !== 'true'
+      role.dataset.open = String(open)
+      button.setAttribute('aria-expanded', String(open))
+      if (body) body.inert = !open
+    })
+  }
+</script>

@@ -1,0 +1,170 @@
+/* Onosys in action (/onosys-in-action). Figma 202:2289, 1440 wide. */
+
+@layer pages {
+  /* Onosys in action */
+  .ia-sun,
+  .ia-dot {
+    position: absolute;
+    border-radius: 50%;
+  }
+  .ia-first .wrap {
+    height: 800px;
+  }
+  .ia-sun {
+    left: 760px;
+    top: 150px;
+    width: 560px;
+    height: 560px;
+    background: var(--butter);
+  }
+  .ia-dot {
+    left: 610px;
+    top: 540px;
+    width: 110px;
+    height: 110px;
+    background: var(--apricot);
+  }
+  .ia-menu {
+    position: absolute;
+    left: 640px;
+    top: 190px;
+  }
+  .ia-ticket {
+    position: absolute;
+    left: 1084px;
+    top: 250px;
+  }
+  .ia-ready {
+    left: 1073px;
+    top: 560px;
+  }
+  .ia-copy {
+    left: 96px;
+    top: 190px;
+    width: 560px;
+  }
+  .ia-title {
+    margin-top: 20px;
+    font: 800 112px/1 var(--font-head);
+    letter-spacing: -0.04em;
+    color: var(--paper);
+  }
+  .ia-lead {
+    max-width: 480px;
+    margin-top: 28px;
+    font: 400 20px/30px var(--font-text);
+    color: var(--paper);
+  }
+  .ia-copy > div:last-child {
+    margin-top: 32px;
+  }
+
+  /* ---------- Onosys in action ---------- */
+
+  .case .wrap {
+    padding: 96px;
+  }
+  .case-row {
+    display: flex;
+    align-items: center;
+    gap: 80px;
+  }
+  .case-row.is-flipped {
+    flex-direction: row-reverse;
+  }
+  .case-photo {
+    flex: none;
+    width: 640px;
+    height: 512px;
+    border-radius: 32px;
+    overflow: hidden;
+  }
+  .case-photo div {
+    width: 100%;
+    height: 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    transition: transform 700ms var(--ease-out);
+  }
+  .case-copy {
+    flex: 1;
+  }
+  .case-copy h2,
+  .case-text {
+    margin-top: 20px;
+  }
+  .case-action {
+    margin-top: 32px;
+  }
+  .case-site {
+    margin-top: 16px;
+    font: 400 16px/24px var(--font-text);
+    color: var(--slate);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .case-row:hover .case-photo div {
+      transform: scale(1.03);
+    }
+    .ia-first:hover .ia-ready {
+      translate: 0 -6px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .case-row:hover .case-photo div {
+      transform: none;
+    }
+    .ia-first:hover .float-card {
+      translate: none;
+    }
+  }
+
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). */
+  @container page (max-width: 1023px) {
+    .ia-first .wrap {
+      height: auto;
+    }
+    .ia-art {
+      --art-x: 600px;
+      --art-y: 140px;
+      --art-w: 720px;
+      --art-h: 580px;
+    }
+    .ia-ticket {
+      left: 1040px;
+    }
+    .ia-ready {
+      left: 1050px;
+    }
+    .ia-copy {
+      left: auto;
+      top: auto;
+      width: auto;
+    }
+    .ia-title {
+      font-size: 52px;
+    }
+    .ia-lead {
+      margin-top: 20px;
+      font-size: 18px;
+      line-height: 27px;
+    }
+
+    .case .wrap {
+      padding: 56px 20px;
+    }
+    .case-row,
+    .case-row.is-flipped {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 28px;
+    }
+    .case-photo {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 5 / 4;
+      border-radius: 24px;
+    }
+  }
+}

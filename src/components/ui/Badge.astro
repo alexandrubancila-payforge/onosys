@@ -1,0 +1,10 @@
+---
+/** Small rounded tag, e.g. "40+ locations". */
+interface Props {
+  tone?: 'mint' | 'oat'
+}
+
+const { tone = 'mint' } = Astro.props
+---
+
+<span class={`badge badge--${tone}`}><slot /></span>
