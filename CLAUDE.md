@@ -64,7 +64,7 @@ src/
     ui/               Small building blocks: Band, Icon, Badge, Food, LogoImage, Photo.
   data/               Content lists, typed: brands.ts (logos, reviews), home.ts (features, news...).
                       legal/: the Privacy Policy, the Terms and the Cookie Policy, in Markdown.
-  config/site.ts      Site-wide facts: URL, the launch switch, phone, emails, nav pages, homepage paths,
+  config/site.ts      Site-wide facts: URL, the company's legal name, the launch switch, phone, emails, nav pages, homepage paths,
                       the analytics IDs.
   lib/                Helpers: seo.ts (structured data), images.ts (photo formats and quality), style.ts,
                       paths.ts, motion.ts (stagger, step), icons.ts.

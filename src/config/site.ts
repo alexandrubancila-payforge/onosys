@@ -1,6 +1,8 @@
 /** Site-wide settings. Everything that more than one page needs to agree on lives here. */
 export const SITE = {
   name: 'Onosys',
+  /** The company's name as the legal pages give it, for the copyright line. */
+  legalName: 'Onosys, Inc.',
   url: 'https://www.onosys.com',
   /**
    * Launch switch. While false, every page carries `noindex` so this build never competes with the
