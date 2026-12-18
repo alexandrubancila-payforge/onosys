@@ -35,7 +35,7 @@
     "node-html-parser": "^9.0.22",
     "stylelint": "^18.2.0",
     "stylelint-config-recommended": "^19.1.0",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "typescript-eslint": "^8.76.0",
     "vitest": "^5.1.2"
   }
