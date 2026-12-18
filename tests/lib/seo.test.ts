@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { CONTACT, SITE } from '../../src/config/site'
-import { breadcrumbs, graph, organization, webPage, website } from '../../src/lib/seo'
+import { breadcrumbs, graph, organization, robotsContent, webPage, website } from '../../src/lib/seo'
 
 describe('structured data', () => {
   test('the organization has the phone in international form and the logo on the site', () => {
@@ -35,5 +35,19 @@ describe('structured data', () => {
 
   test('graph wraps the nodes with the schema.org context', () => {
     expect(graph([website()])).toEqual({ '@context': 'https://schema.org', '@graph': [website()] })
+  })
+})
+
+describe('robotsContent', () => {
+  test('indexes a page meant for search once the site is launched', () => {
+    expect(robotsContent({ launched: true, noindex: false, previewCopy: false })).toBe('index, follow, max-image-preview:large')
+  })
+
+  test.each([
+    ['before launch', { launched: false, noindex: false, previewCopy: false }],
+    ['a page kept out of search', { launched: true, noindex: true, previewCopy: false }],
+    ['the dev copy online, even after launch', { launched: true, noindex: false, previewCopy: true }],
+  ])('keeps %s out of search', (_, options) => {
+    expect(robotsContent(options)).toBe('noindex')
   })
 })

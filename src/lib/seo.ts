@@ -60,3 +60,11 @@ export function breadcrumbs(items: { name: string; url: string }[]) {
 export function graph(nodes: object[]) {
   return { '@context': 'https://schema.org', '@graph': nodes }
 }
+
+/**
+ * The robots meta tag. A page is indexed only once the site is launched, if it is meant for search, and
+ * if this build is not a preview copy (PUBLIC_NOINDEX=true, the dev branch online).
+ */
+export function robotsContent({ launched, noindex, previewCopy }: { launched: boolean; noindex: boolean; previewCopy: boolean }) {
+  return launched && !noindex && !previewCopy ? 'index, follow, max-image-preview:large' : 'noindex'
+}
