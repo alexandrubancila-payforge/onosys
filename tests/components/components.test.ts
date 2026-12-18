@@ -100,6 +100,28 @@ describe('DemoForm', () => {
     }
   })
 
+  test('every field shows an example answer as its placeholder', async () => {
+    const inputs = (await renderComponent(DemoForm)).querySelectorAll('input')
+    for (const input of inputs) expect(input.getAttribute('placeholder')?.trim()).toBeTruthy()
+  })
+
+  test('every field is needed, says what is missing, and points to where its message shows', async () => {
+    const form = await renderComponent(DemoForm)
+    for (const input of form.querySelectorAll('input')) {
+      expect(input.hasAttribute('required'), input.getAttribute('name')!).toBe(true)
+      expect(input.getAttribute('data-missing')?.trim()).toBeTruthy()
+      expect(input.getAttribute('maxlength')).toBeTruthy()
+      const message = form.querySelector(`#${input.getAttribute('aria-describedby')}`)
+      expect(message?.classList.contains('field-error')).toBe(true)
+      expect(message?.text).toBe('')
+    }
+  })
+
+  test('the ids of the messages start with idPrefix, so two forms on one page never share one', async () => {
+    const form = await renderComponent(DemoForm, { idPrefix: 'contact' })
+    for (const input of form.querySelectorAll('input')) expect(input.getAttribute('aria-describedby')).toMatch(/^contact-/)
+  })
+
   test('names are unique and the email field is typed as email', async () => {
     const inputs = (await renderComponent(DemoForm)).querySelectorAll('input')
     const names = inputs.map((input) => input.getAttribute('name'))

@@ -568,6 +568,8 @@
   }
   /* The shared form, on dark ground: no panel, paper labels and edges, a butter button. */
   .demo-form.hb-form {
+    --field-error: var(--apricot);
+
     align-content: flex-start;
     padding: 0;
     border-radius: 0;
@@ -578,6 +580,9 @@
   }
   .hb-form .field input {
     border-color: var(--paper);
+  }
+  .hb-form .field input[aria-invalid='true'] {
+    border-color: var(--field-error);
   }
   .hb-form .btn--moss {
     background: var(--butter);

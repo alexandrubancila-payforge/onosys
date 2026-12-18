@@ -2,6 +2,10 @@
 
 @layer components {
   .demo-form {
+    /* Tomato darkened towards ink: 5.5:1 on paper and white, where tomato itself is only 4.1:1. Forms on dark
+       ground set their own. */
+    --field-error: color-mix(in srgb, var(--tomato) 80%, var(--ink));
+
     flex: 1;
     display: flex;
     flex-wrap: wrap;
@@ -35,12 +39,30 @@
     color: var(--ink);
     transition: border-color 160ms ease;
   }
+  /* Lighter than what is typed, so an example never reads as an answer, and still 4.9:1 on white. Firefox
+     fades placeholders by default: opacity 1 keeps the colour the same everywhere. */
+  .field input::placeholder {
+    color: color-mix(in srgb, var(--slate) 85%, var(--white));
+    opacity: 1;
+  }
   .field input:hover {
     border-color: var(--slate);
   }
   .field input:focus-visible {
     border-color: var(--moss);
     outline-offset: 0;
+  }
+  .field input[aria-invalid='true'] {
+    border-color: var(--field-error);
+    box-shadow: inset 0 0 0 1px var(--field-error);
+  }
+  .field-error {
+    margin: 6px 0 0;
+    font: 600 13px/18px var(--font-text);
+    color: var(--field-error);
+  }
+  .field-error:empty {
+    display: none;
   }
   .demo-submit {
     width: 100%;
