@@ -114,7 +114,9 @@ const structuredData = noindex
     <CookieBanner />
 
     <script>
-      // Plays each [data-reveal] entrance once, when the element first comes into view.
+      // Plays each [data-reveal] entrance once, when the element first comes into view. It starts as the element
+      // nears the bottom of the screen, a little before it shows: waiting until part of it was on screen left
+      // photos blank there for a moment while scrolling, then fading in after the page had moved on.
       const observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
@@ -124,7 +126,7 @@ const structuredData = noindex
             observer.unobserve(entry.target)
           }
         },
-        { threshold: 0.15, rootMargin: '0px 0px -8% 0px' },
+        { threshold: 0, rootMargin: '0px 0px 6% 0px' },
       )
       document.querySelectorAll('[data-reveal]').forEach((item) => observer.observe(item))
     </script>

@@ -203,6 +203,8 @@ const { tone = 'paper', class: className } = Astro.props
     new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting
+        // Cards waiting off to the side play their entrance with the ones in view, so none fades in mid-slide.
+        if (visible) for (const card of originals) card.classList.add('is-in')
         schedule()
       },
       { threshold: 0.5 },
