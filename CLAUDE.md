@@ -37,6 +37,7 @@ Node 22.12 or newer.
 | `/onosys-in-action` | `src/pages/onosys-in-action.astro` | Figma `202:2289` |
 | `/careers` | `src/pages/careers.astro` | Figma `202:2520` |
 | `/contact-us` | `src/pages/contact-us.astro` | Figma `202:2853` |
+| `/privacy-policy`, `/terms-and-conditions-of-use` | `src/pages/` | Not in Figma. The text is Markdown in `src/data/legal/`, copied from the live onosys.com |
 | `/preview/home-b`, `/preview/home-c` | `src/pages/preview/` | Homepages B "Bento" (`202:541`) and C "Editorial" (`202:1099`). Design previews: `noindex`, not in the sitemap, no phone layout |
 | 404 | `src/pages/404.astro` | `noindex` |
 | `/robots.txt` | `src/pages/robots.txt.ts` | Generated |
@@ -52,7 +53,7 @@ src/
   layouts/
     BaseLayout.astro  Every page: <head> and SEO, fonts, base styles, page scaling, entrance animations.
   components/
-    <page>/           Sections used by one page: home/, about/, in-action/, careers/, contact/.
+    <page>/           Sections used by one page: home/, about/, in-action/, careers/, contact/, legal/.
     layout/           Site chrome: SiteHeader, CompanyMenu, SiteFooter, HomeSwitcher.
     sections/         Whole sections shared by pages: ClosingBand.
     cards/            Product cards drawn in the design: MenuCard, Ticket, OrderCard, ReadyCard...
@@ -60,6 +61,7 @@ src/
     brand/            Logo, Pin, Grain, ShaderGround (the moving mesh gradient, Paper Shaders).
     ui/               Small building blocks: Band, Icon, Badge, Food, LogoImage, Photo.
   data/               Content lists, typed: brands.ts (logos, reviews), home.ts (features, news...).
+                      legal/: the Privacy Policy and the Terms, in Markdown.
   config/site.ts      Site-wide facts: URL, the launch switch, phone, emails, nav pages, homepage paths.
   lib/                Helpers: seo.ts (structured data), images.ts (photo formats and quality), style.ts,
                       paths.ts, motion.ts (stagger, step), icons.ts.
@@ -101,7 +103,8 @@ Where a new piece goes:
 Never name a file after its position or a guess (`img_1.jpg`, `g_burger.jpg`, `action_2.jpg`, `Section3`).
 
 Class prefixes: homepage A and shared components have none. About `.ab-`, In action `.ia-`, Careers `.cr-`,
-Contact `.ct-`, 404 `.nf-`, preview B `.hb-`, preview C `.hc-`. A new page gets a new two-letter prefix.
+Contact `.ct-`, the legal pages `.lg-`, 404 `.nf-`, preview B `.hb-`, preview C `.hc-`. A new page gets a new
+two-letter prefix.
 
 ## How a page is put together
 
@@ -389,9 +392,13 @@ typing them.
 ## Not real yet
 
 - The demo form sends nothing: it shows a thank-you message. It needs an endpoint before launch.
-- These links go nowhere:
-  - LinkedIn on About;
-  - Privacy Policy and Terms in the footer.
+- LinkedIn on About goes nowhere.
+- The legal text is the live onosys.com's, word for word, with gaps it already had there (only a lawyer
+  should change it):
+  - the Privacy Policy leaves a template choice open: "up to [45/90] days";
+  - the Terms point to a "Cookie Policy" that onosys.com doesn't have (cookies are covered in section 5 of
+    the Privacy Policy), and give a different Compliance Department address from the Privacy Policy;
+  - the Terms left the link to the Privacy Policy empty: here it links to `/privacy-policy`.
 - Sample content: the brand "Fennel & Fire" (with every number in the homepage's app screens, devices and
   feature stories), two of the three Careers roles, and the reworded reviews.
 - Homepage A's first screen (the app window) and its six feature stories are code only: Figma `241:1710`

@@ -29,6 +29,12 @@ export const COMPANY_PAGES = [
   { path: '/contact-us', label: 'Contact us' },
 ]
 
+/** The legal pages, linked from the footer. Their text is in src/data/legal/, copied from the live onosys.com. */
+export const LEGAL_PAGES = [
+  { path: '/privacy-policy', label: 'Privacy Policy' },
+  { path: '/terms-and-conditions-of-use', label: 'Terms and Conditions' },
+]
+
 /** Homepage takes. A is the real homepage; B and C are design previews kept out of search. */
 export const HOME_VARIANTS = [
   { id: 'a', name: 'Product first', path: '/' },

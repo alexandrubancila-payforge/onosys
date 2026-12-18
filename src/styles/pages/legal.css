@@ -1,0 +1,233 @@
+/* Legal pages: /privacy-policy and /terms-and-conditions-of-use. Not in Figma: built from the first screen of
+   the inner pages, and a reading column for long text. */
+
+@layer pages {
+  /* First screen */
+  .lg-hero .wrap {
+    padding: 0 0 104px;
+  }
+  .lg-hero-body {
+    max-width: 1000px;
+    padding: 56px 96px 0;
+  }
+  .lg-switch {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .lg-switch a {
+    padding: 8px 16px;
+    border: 1px solid rgb(246 241 228 / 0.28);
+    border-radius: 999px;
+    font: 600 14px/20px var(--font-text);
+    color: var(--mint);
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+  .lg-switch a[aria-current='page'] {
+    border-color: var(--butter);
+    background: var(--butter);
+    color: var(--bottle);
+  }
+  .lg-hero :where(a):focus-visible {
+    outline-color: var(--butter);
+  }
+  .lg-intro {
+    max-width: 680px;
+    margin-top: 24px;
+  }
+  .lg-updated {
+    margin-top: 20px;
+    font: 500 14px/20px var(--font-ticket);
+    letter-spacing: 0.02em;
+    color: var(--butter);
+  }
+
+  /* The text, with its sections beside it. overflow: clip instead of the band's hidden, which would stop
+     the list of sections from staying in view while the text scrolls. */
+  .lg-doc {
+    overflow: clip;
+  }
+  .lg-doc .wrap {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    align-items: start;
+    gap: 56px;
+    padding: 80px 96px 128px;
+  }
+  .lg-aside {
+    position: sticky;
+    top: 32px;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+  }
+  .lg-toc-title,
+  .lg-fold summary {
+    font: 600 13px/18px var(--font-ticket);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--moss);
+  }
+  .lg-toc ol,
+  .lg-fold ol {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lg-toc a,
+  .lg-fold a {
+    display: block;
+    padding: 7px 0 7px 14px;
+    border-left: 2px solid var(--rule);
+    font: 500 14px/20px var(--font-text);
+    color: var(--slate);
+    transition:
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+  .lg-toc a[aria-current='true'] {
+    border-left-color: var(--moss);
+    color: var(--ink);
+  }
+  .lg-fold {
+    display: none;
+  }
+
+  .lg-text {
+    max-width: 880px;
+    padding: 72px 88px 80px;
+    border-radius: 32px;
+    background: var(--white);
+    font: 400 17px/28px var(--font-text);
+    color: var(--slate);
+  }
+  .lg-text :where(a):focus-visible {
+    outline-color: var(--moss);
+  }
+  .lg-text > :first-child {
+    margin-top: 0;
+  }
+  .lg-text h2 {
+    margin: 64px 0 18px;
+    padding-top: 40px;
+    border-top: 1px solid var(--oat);
+    font: 700 30px/36px var(--font-head);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    scroll-margin-top: 24px;
+  }
+  .lg-text > h2:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .lg-text h3 {
+    margin: 36px 0 12px;
+    font: 600 20px/28px var(--font-text);
+    color: var(--ink);
+  }
+  .lg-text p {
+    margin: 0 0 18px;
+  }
+  .lg-text strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .lg-text a {
+    color: var(--moss);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+  .lg-text :where(ul, ol) {
+    margin: 0 0 22px;
+    padding-left: 24px;
+  }
+  .lg-text li {
+    margin: 10px 0;
+    padding-left: 4px;
+  }
+  .lg-text li::marker {
+    color: var(--moss);
+  }
+  .lg-text ol > li::marker {
+    font-weight: 600;
+  }
+  .lg-text li :where(ul, ol) {
+    margin: 8px 0 0;
+  }
+  .lg-text li > p {
+    margin: 0 0 10px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lg-switch a:not([aria-current='page']):hover {
+      background: rgb(246 241 228 / 0.12);
+      color: var(--paper);
+    }
+    .lg-toc a:hover,
+    .lg-fold a:hover {
+      border-left-color: var(--moss);
+      color: var(--ink);
+    }
+  }
+
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). */
+  @container page (max-width: 1023px) {
+    .lg-hero .wrap {
+      padding: 0 0 56px;
+    }
+    .lg-hero-body {
+      padding: 32px 20px 0;
+    }
+    .lg-switch {
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .lg-intro {
+      margin-top: 16px;
+    }
+
+    .lg-doc .wrap {
+      display: block;
+      padding: 24px 12px 64px;
+    }
+    .lg-aside {
+      display: none;
+    }
+    .lg-fold {
+      display: block;
+      margin: 0 8px 16px;
+      padding: 16px 20px;
+      border-radius: 20px;
+      background: var(--oat);
+    }
+    .lg-fold summary {
+      cursor: pointer;
+    }
+    .lg-fold ol {
+      margin-top: 12px;
+    }
+    .lg-text {
+      max-width: none;
+      padding: 32px 20px 40px;
+      border-radius: 24px;
+      font-size: 16px;
+      line-height: 26px;
+    }
+    .lg-text h2 {
+      margin: 44px 0 14px;
+      padding-top: 28px;
+      font-size: 23px;
+      line-height: 29px;
+    }
+    .lg-text h3 {
+      margin: 28px 0 10px;
+      font-size: 18px;
+      line-height: 26px;
+    }
+    .lg-text :where(ul, ol) {
+      padding-left: 20px;
+    }
+  }
+}

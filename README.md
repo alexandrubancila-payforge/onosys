@@ -44,6 +44,8 @@ merges. The steps are in CLAUDE.md under "Branches and pull requests".
 | `/onosys-in-action` | Onosys in action |
 | `/careers` | Careers |
 | `/contact-us` | Contact us |
+| `/privacy-policy` | Privacy Policy |
+| `/terms-and-conditions-of-use` | Terms and Conditions of Use |
 | `/preview/home-b`, `/preview/home-c` | Homepage versions B and C, design previews kept out of search |
 
 Switch between the three homepage versions with the bar at the bottom of the page.

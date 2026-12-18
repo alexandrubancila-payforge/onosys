@@ -1,0 +1,27 @@
+---
+import '../styles/pages/legal.css'
+import LegalHero from '../components/legal/LegalHero.astro'
+import LegalTextSection from '../components/legal/LegalTextSection.astro'
+import SiteFooter from '../components/layout/SiteFooter.astro'
+import { Content, frontmatter, getHeadings } from '../data/legal/privacy-policy.md'
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Privacy Policy | Onosys"
+  description="How Onosys collects, uses, shares and protects personal information from its websites, apps and services, and the privacy rights you have."
+  breadcrumb="Privacy Policy"
+>
+  <LegalHero
+    title="Privacy Policy"
+    intro="What information Onosys collects through its websites, apps and services, how it is used and shared, and the choices and rights you have."
+    updated={frontmatter.updated}
+    path="/privacy-policy"
+  />
+  <main>
+    <LegalTextSection headings={getHeadings()}>
+      <Content />
+    </LegalTextSection>
+  </main>
+  <SiteFooter />
+</BaseLayout>

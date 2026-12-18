@@ -1,5 +1,7 @@
 ---
 import '../../styles/components/site-footer.css'
+import { LEGAL_PAGES } from '../../config/site'
+import { withBase } from '../../lib/paths'
 import Logo from '../brand/Logo.astro'
 
 const year = new Date().getFullYear()
@@ -10,8 +12,7 @@ const year = new Date().getFullYear()
     <Logo ground="var(--deep)" small />
     <nav aria-label="Legal">
       <span>Copyright {year}</span>
-      <a href="#top">Privacy Policy</a>
-      <a href="#top">Terms and Conditions</a>
+      {LEGAL_PAGES.map((page) => <a href={withBase(page.path)}>{page.label}</a>)}
     </nav>
   </div>
 </footer>

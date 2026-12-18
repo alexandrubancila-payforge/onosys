@@ -10,6 +10,8 @@ import Home from '../src/pages/index.astro'
 import InAction from '../src/pages/onosys-in-action.astro'
 import HomeB from '../src/pages/preview/home-b.astro'
 import HomeC from '../src/pages/preview/home-c.astro'
+import PrivacyPolicy from '../src/pages/privacy-policy.astro'
+import Terms from '../src/pages/terms-and-conditions-of-use.astro'
 import { renderPage } from './render'
 
 /** SEO and link checks on every page, rendered the way the build renders it. */
@@ -20,6 +22,8 @@ const PAGES: { path: string; page: AstroComponentFactory; indexable: boolean }[]
   { path: '/onosys-in-action', page: InAction, indexable: true },
   { path: '/careers', page: Careers, indexable: true },
   { path: '/contact-us', page: ContactUs, indexable: true },
+  { path: '/privacy-policy', page: PrivacyPolicy, indexable: true },
+  { path: '/terms-and-conditions-of-use', page: Terms, indexable: true },
   { path: '/preview/home-b', page: HomeB, indexable: false },
   { path: '/preview/home-c', page: HomeC, indexable: false },
   { path: '/404', page: NotFound, indexable: false },
@@ -134,3 +138,20 @@ describe('the launch switch', () => {
     }
   })
 })
+
+describe('legal pages', () => {
+  test.each([
+    ['/privacy-policy', '2024-09-03', 'September 3, 2024'],
+    ['/terms-and-conditions-of-use', '2021-08-16', 'August 16, 2021'],
+  ])('%s says when its text last changed', (path, datetime, text) => {
+    const time = rendered.get(path)!.querySelector('.lg-updated time')!
+    expect(time.getAttribute('datetime')).toBe(datetime)
+    expect(time.text).toBe(text)
+  })
+
+  test('the footer links to both', () => {
+    const footer = rendered.get('/')!.querySelector('footer')!
+    for (const path of ['/privacy-policy', '/terms-and-conditions-of-use']) expect(footer.querySelector(`a[href="${path}"]`), path).not.toBeNull()
+  })
+})
+

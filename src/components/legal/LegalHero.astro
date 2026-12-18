@@ -1,0 +1,43 @@
+---
+import { LEGAL_PAGES } from '../../config/site'
+import { stagger } from '../../lib/motion'
+import { withBase } from '../../lib/paths'
+import Grain from '../brand/Grain.astro'
+import SiteHeader from '../layout/SiteHeader.astro'
+
+/** First screen of a legal page: its name, what it covers, when it last changed, and a way to the other one. */
+interface Props {
+  title: string
+  /** One plain sentence on what the page covers. */
+  intro: string
+  /** When the text last changed: `updated` from its Markdown file (YYYY-MM-DD, which YAML reads as a date). */
+  updated: Date | string
+  /** This page's path, marked as current in the switch between the legal pages. */
+  path: string
+}
+
+const { title, intro, updated, path } = Astro.props
+const date = new Date(updated)
+const updatedText = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
+---
+
+<section class="band band--moss lg-hero" id="top">
+  <Grain />
+  <div class="wrap">
+    <SiteHeader ground="var(--moss)" />
+    <div class="lg-hero-body">
+      <nav class="lg-switch" aria-label="Legal pages" data-reveal>
+        {
+          LEGAL_PAGES.map((page) => (
+            <a href={withBase(page.path)} aria-current={page.path === path ? 'page' : undefined}>
+              {page.label}
+            </a>
+          ))
+        }
+      </nav>
+      <h1 class="display display--80 on-dark" data-reveal style={stagger(1)}>{title}</h1>
+      <p class="lead lead--mint lg-intro" data-reveal style={stagger(2)}>{intro}</p>
+      <p class="lg-updated" data-reveal style={stagger(3)}>Last updated <time datetime={date.toISOString().slice(0, 10)}>{updatedText}</time></p>
+    </div>
+  </div>
+</section>

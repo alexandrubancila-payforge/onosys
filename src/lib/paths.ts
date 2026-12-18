@@ -17,6 +17,14 @@ export function withBase(path: string, base: string = import.meta.env.BASE_URL) 
   return `${root(base)}${path}`
 }
 
+/**
+ * Puts the base path in front of every link from the site root in a piece of HTML. For text written in
+ * Markdown (src/data/legal/), where a link can't go through withBase(): `[Privacy Policy](/privacy-policy)`.
+ */
+export function withBaseInHtml(html: string, base: string = import.meta.env.BASE_URL) {
+  return html.replace(/href="(\/(?!\/)[^"]*)"/g, (_, path: string) => `href="${withBase(path, base)}"`)
+}
+
 /** The page's path from the site root, without the base path, a trailing slash or ".html": "/careers" or "/". */
 export function pagePath(url: URL, base: string = import.meta.env.BASE_URL) {
   const prefix = root(base)
