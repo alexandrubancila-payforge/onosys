@@ -38,6 +38,18 @@
     ]
   },
   "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/start-check.mjs\"",
+            "timeout": 15,
+            "statusMessage": "Checking dev on GitHub and the skills for this request"
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
