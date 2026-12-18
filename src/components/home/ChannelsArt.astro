@@ -1,0 +1,39 @@
+---
+import { step } from '../../lib/motion'
+
+/** Adaptive ordering: orders from four channels land in one queue at one location (sample data; $79.00 in all). */
+const ORDERS = [
+  { time: '7:02 PM', channel: 'Web', tone: 'mint', number: '#489', item: 'Pepperoni, 14 in', price: '$16.00' },
+  { time: '7:01 PM', channel: 'App', tone: 'apricot', number: '#488', item: 'Double smash burger', price: '$11.50' },
+  { time: '6:59 PM', channel: 'Call center', tone: 'butter', number: '#487', item: '2 Pepperoni, 1 Garlic knots', price: '$38.50' },
+  { time: '6:58 PM', channel: 'Mobile', tone: 'oat', number: '#486', item: 'Tonkotsu ramen', price: '$13.00' },
+]
+---
+
+<div class="story-art">
+  <div class="story-card story-queue story-pop" style={step(0)}>
+    <div class="story-queue-head">
+      <span class="story-live"></span>
+      <span class="story-title">Elm Street · one order queue</span>
+      <span class="story-note">4 new</span>
+    </div>
+    {
+      ORDERS.map((order, i) => (
+        <div class="story-ticket story-in" style={step(i + 1)}>
+          <span class={`story-chip story-chip--${order.tone}`}>{order.channel}</span>
+          <div class="story-fill">
+            <div class="story-strong">
+              {order.number} · {order.item}
+            </div>
+            <div class="story-note">{order.time}</div>
+          </div>
+          <span class="story-strong">{order.price}</span>
+        </div>
+      ))
+    }
+  </div>
+  <div class="story-total story-in" style={step(5.2)}>
+    <span>Total from 4 channels</span>
+    <b>$79.00</b>
+  </div>
+</div>

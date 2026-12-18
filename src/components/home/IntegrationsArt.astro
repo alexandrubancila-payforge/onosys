@@ -1,0 +1,47 @@
+---
+import pepperoni from '../../assets/images/food/pepperoni-pizza.jpg'
+import burger from '../../assets/images/food/smash-burger.jpg'
+import ramen from '../../assets/images/food/tonkotsu-ramen.jpg'
+import { step } from '../../lib/motion'
+import Food from '../ui/Food.astro'
+import Icon from '../ui/Icon.astro'
+
+/** Flexible integration: one delivery order going out to the POS, loyalty, CRM and a courier (sample data). */
+const ROWS = [
+  { icon: 'plug', label: 'Sent to the Elm Street POS', note: '7:02 PM' },
+  { icon: 'star', label: '40 loyalty points added', note: 'Loyalty' },
+  { icon: 'user', label: 'Guest saved to your CRM', note: 'CRM' },
+  { icon: 'bag', label: 'Courier booked', note: 'Arrives 7:35 PM' },
+] as const
+---
+
+<div class="story-art">
+  <div class="story-card story-row story-pop" style={step(0)}>
+    <div class="story-foods">
+      <Food image={pepperoni} position="47% 50%" zoom="122%" />
+      <Food image={burger} position="42% 62%" zoom="210%" />
+      <Food image={ramen} position="46% 52%" zoom="118%" />
+    </div>
+    <div class="story-fill">
+      <div class="story-title">Fennel &amp; Fire · #491</div>
+      <div class="story-note">Delivery to Harbor Road · 3 items</div>
+    </div>
+    <div class="story-title">$40.50</div>
+  </div>
+  <div class="story-flow">
+    {
+      ROWS.map((row, i) => (
+        <div class="story-card story-row story-in" style={step(i + 1.5)}>
+          <span class="story-icon">
+            <Icon name={row.icon} color="var(--moss)" size={20} />
+          </span>
+          <span class="story-fill story-strong">{row.label}</span>
+          <span class="story-note">{row.note}</span>
+          <span class="story-check story-pop" style={step(i + 2.2)}>
+            <Icon name="check" color="var(--white)" size={15} />
+          </span>
+        </div>
+      ))
+    }
+  </div>
+</div>

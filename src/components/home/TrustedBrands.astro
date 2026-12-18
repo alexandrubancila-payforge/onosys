@@ -1,19 +1,31 @@
 ---
 import { TRUSTED_BY } from '../../data/brands'
-import { stagger } from '../../lib/motion'
 import Band from '../ui/Band.astro'
 import LogoImage from '../ui/LogoImage.astro'
+
+/*
+ * The logos run right to left on a loop and fade out at both edges. The list is drawn twice and the track
+ * moves by one list, so the loop has no seam; the copy is hidden from screen readers. Hover pauses it, and
+ * under reduced motion it stands still as one row.
+ */
+const COPIES = [false, true]
 ---
 
 <Band tone="paper" class="trusted">
   <div class="trusted-label">Trusted by</div>
-  <div class="trusted-row">
-    {
-      TRUSTED_BY.map((brand, i) => (
-        <div class="trusted-tile" data-reveal="pop" style={stagger(i)}>
-          <LogoImage src={brand.logo} alt={brand.name} maxWidth={108} maxHeight={42} loading="eager" />
-        </div>
-      ))
-    }
+  <div class="trusted-marquee" data-reveal>
+    <div class="trusted-track">
+      {
+        COPIES.map((copy) => (
+          <ul class="trusted-row" aria-hidden={copy ? 'true' : undefined}>
+            {TRUSTED_BY.map((brand) => (
+              <li class="trusted-tile">
+                <LogoImage src={brand.logo} alt={copy ? '' : brand.name} maxWidth={108} maxHeight={42} loading="eager" />
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
   </div>
 </Band>

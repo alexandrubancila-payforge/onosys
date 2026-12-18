@@ -1,0 +1,45 @@
+---
+import { step } from '../../lib/motion'
+import Pin from '../brand/Pin.astro'
+import Icon from '../ui/Icon.astro'
+
+/** Menus and locations: one price change goes live everywhere, then a limited-time offer is scheduled (sample data). */
+const PINS = ['butter', 'butter', 'butter', 'butter', 'apricot']
+---
+
+<div class="story-art">
+  <div class="story-card story-row story-pop" style={step(0)}>
+    <span class="story-icon">
+      <Icon name="tag" color="var(--moss)" size={20} />
+    </span>
+    <div class="story-fill">
+      <div class="story-strong">Pepperoni, 14 in: $16.00 to $16.50</div>
+      <div class="story-note">Price change, published 9:00 AM</div>
+    </div>
+  </div>
+  <span class="story-line story-extend" style={step(1)}></span>
+  <div class="story-pins">
+    <div class="story-pin-row">
+      {
+        PINS.map((tone, i) => (
+          <span class="story-pop" style={step(i * 0.45 + 1.6)}>
+            <Pin size={64} color={`var(--${tone})`} ground="var(--bottle)" dot={`var(--${tone})`} />
+          </span>
+        ))
+      }
+    </div>
+    <p class="story-pins-label">
+      <span class="story-count" style={{ ...step(1.6), '--num': '86' }}></span> of 86 locations live
+    </p>
+  </div>
+  <span class="story-line story-extend" style={step(4.4)}></span>
+  <div class="story-card story-row story-pop" style={step(5)}>
+    <span class="story-icon story-icon--butter">
+      <Icon name="clock" color="var(--ink)" size={20} />
+    </span>
+    <div class="story-fill">
+      <div class="story-strong">Limited-time offer: Hot honey pie</div>
+      <div class="story-note">Fri to Sun, 4 PM to 9 PM, at every location</div>
+    </div>
+  </div>
+</div>

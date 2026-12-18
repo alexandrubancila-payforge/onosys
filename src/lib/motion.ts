@@ -5,3 +5,9 @@
  *   <div data-reveal style={{ ...stagger(2), background: 'var(--moss)' }}>…</div>
  */
 export const stagger = (i: number) => ({ '--i': String(i) })
+
+/**
+ * Place of an element in a feature story on the homepage (FeaturesSection). home.css turns `--d` into a
+ * delay once the story's tab is open. Halves are fine: step(2.5).
+ */
+export const step = (i: number) => ({ '--d': String(i) })

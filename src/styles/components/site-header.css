@@ -91,7 +91,10 @@
     outline-color: var(--moss);
     outline-offset: 0;
   }
+  /* The header's own links turn butter on hover. Links in the Company menu are not direct children of .nav:
+     they only get the light box below. */
   @media (hover: hover) and (pointer: fine) {
+    .nav > a:not(.btn):hover,
     .company-button:hover {
       color: var(--butter);
     }
@@ -108,11 +111,6 @@
     }
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .nav a:not(.btn):hover {
-      color: var(--butter);
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
     .company-menu,
     .company-menu.is-open {

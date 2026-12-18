@@ -1,0 +1,127 @@
+---
+import type { HeroView } from '../../data/home'
+import { step } from '../../lib/motion'
+import Pin from '../brand/Pin.astro'
+
+/**
+ * The widget beside the app window on the first screen, one per view, showing the other side of what the view
+ * does (sample data, Fennel & Fire). Decorative: the view's description is on the window.
+ */
+interface Props {
+  view: HeroView
+}
+
+const { view } = Astro.props
+
+// All locations: the four locations on a map, Elm Street busy. Positions are % of the map.
+const PINS = [
+  { name: 'Elm Street', x: 30, y: 34, busy: true },
+  { name: 'Harbor Ave', x: 72, y: 26 },
+  { name: 'Downtown', x: 58, y: 66 },
+  { name: '5th Street', x: 18, y: 74 },
+]
+
+// Marketplaces: the brand's own menu as guests see it, the sold-out item greyed (prices as in the other views)
+const MENU = [
+  { name: 'Smash burger', price: '$11.50', out: true },
+  { name: 'Garlic knots', price: '$6.50' },
+  { name: 'Iced tea', price: '$3.50' },
+]
+
+// Call center: who is waiting. Initials only, no photos.
+const QUEUE = [
+  { initials: 'JP', name: 'Jordan Park', wait: '0:12', tone: 'butter' },
+  { initials: 'SK', name: 'Sam Kim', wait: '0:31', tone: 'apricot' },
+  { initials: 'AR', name: 'Ana Ruiz', wait: '0:48', tone: 'mint' },
+]
+
+// Catering: guests per day this week, from the three orders in the window (40 + 25 + 15 = 80)
+const DAYS = [
+  { day: 'M', guests: 40 },
+  { day: 'T', guests: 25 },
+  { day: 'W', guests: 15 },
+  { day: 'T', guests: 0 },
+  { day: 'F', guests: 0 },
+]
+const total = DAYS.reduce((sum, day) => sum + day.guests, 0)
+const most = Math.max(...DAYS.map((day) => day.guests))
+---
+
+<div class:list={['hero-side', `hero-side--${view}`]} aria-hidden="true">
+  {
+    view === 'locations' && (
+      <>
+        <svg class="hs-roads" viewBox="0 0 188 150" preserveAspectRatio="none">
+          <path d="M-10 52 C 50 40, 90 70, 200 46" />
+          <path d="M-10 112 C 60 96, 120 124, 200 100" />
+          <path d="M70 -10 C 64 50, 92 96, 84 160" />
+          <path d="M140 -10 C 150 40, 128 100, 150 160" />
+        </svg>
+        {PINS.map((pin, i) => (
+          <span class:list={['hs-pin', pin.busy && 'is-busy']} style={{ left: `${pin.x}%`, top: `${pin.y}%`, ...step(0.4 + i * 0.4) }}>
+            <Pin size={30} color={pin.busy ? 'var(--bottle)' : 'var(--moss)'} ground="var(--butter)" eye="var(--butter)" dot={pin.busy ? 'var(--apricot)' : 'var(--white)'} />
+          </span>
+        ))}
+        <span class="hs-chip hp-in" style={step(2.2)}>
+          Elm Street, busy
+        </span>
+      </>
+    )
+  }
+  {
+    view === 'marketplaces' && (
+      <>
+        <p class="hs-label">Your ordering site</p>
+        <ul class="hs-menu">
+          {MENU.map((item) => (
+            <li class:list={[item.out && 'is-out']} style={item.out ? step(1.6) : undefined}>
+              <span class="hs-name">{item.name}</span>
+              {item.out ? (
+                <span class="hs-flip">
+                  <span class="hp-was hs-price" style={step(1.6)}>{item.price}</span>
+                  <span class="hp-now hs-sold" style={step(1.6)}>Sold out</span>
+                </span>
+              ) : (
+                <span class="hs-price">{item.price}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+  {
+    view === 'call-center' && (
+      <>
+        <p class="hs-label">Waiting to talk</p>
+        <ul class="hs-queue">
+          {QUEUE.map((caller, i) => (
+            <li class="hp-in" style={step(0.6 + i * 0.4)}>
+              <span class:list={['hs-initials', `hs-initials--${caller.tone}`]}>{caller.initials}</span>
+              <span class="hs-name">{caller.name}</span>
+              <span class="hs-wait">{caller.wait}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+  {
+    view === 'catering' && (
+      <>
+        <p class="hs-label">Guests this week</p>
+        <b class="hs-total story-count" style={{ '--num': String(total), ...step(0.4) }}></b>
+        <div class="hs-bars">
+          {DAYS.map((day, i) => (
+            <span class="hs-bar">
+              <span class="hs-track">
+                <i class:list={['hs-bar-fill', day.guests === 0 && 'is-empty']} style={{ height: `${Math.max(8, (day.guests / most) * 100)}%`, ...step(0.8 + i * 0.3) }}></i>
+              </span>
+              <span>{day.day}</span>
+            </span>
+          ))}
+        </div>
+      </>
+    )
+  }
+</div>

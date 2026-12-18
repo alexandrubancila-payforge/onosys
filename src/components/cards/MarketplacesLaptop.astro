@@ -1,0 +1,70 @@
+---
+import { MARKETPLACES_TODAY as ROWS } from '../../data/home'
+import '../../styles/components/devices.css'
+
+/**
+ * A laptop showing the Marketplaces dashboard of the sample brand Fennel & Fire.
+ * Drawn at real size (652 x 386): the page that uses it shrinks it with `scale`.
+ */
+
+const NAV = ['Orders', 'Menus', 'Marketplaces', 'Reports', 'Locations']
+
+const STATS = [
+  { label: 'Orders today', value: String(ROWS.reduce((sum, row) => sum + row.orders, 0)) },
+  { label: 'Menus in sync', value: `${ROWS.filter((row) => !row.paused).length} of ${ROWS.length}` },
+  { label: 'Items paused', value: '2', paused: true },
+]
+---
+
+<div class="device-laptop">
+  <div class="laptop-lid">
+    <div class="laptop-screen">
+      <div class="laptop-side">
+        <div class="laptop-logo">Onosys</div>
+        {NAV.map((item) => <span class:list={['laptop-nav', { 'is-on': item === 'Marketplaces' }]}>{item}</span>)}
+      </div>
+      <div class="laptop-main">
+        <div class="laptop-title">
+          <div>
+            <div class="laptop-h">Marketplaces</div>
+            <div class="laptop-note">Fennel &amp; Fire · 42 locations</div>
+          </div>
+          <span class="laptop-range">Today</span>
+        </div>
+        <div class="laptop-stats">
+          {
+            STATS.map((stat) => (
+              <div class="laptop-stat">
+                <span class="laptop-label">{stat.label}</span>
+                <span class="laptop-value">
+                  {stat.paused && <i class="device-dot device-dot--honey" />}
+                  {stat.value}
+                </span>
+              </div>
+            ))
+          }
+        </div>
+        <div class="laptop-table">
+          <div class="laptop-row laptop-row--head">
+            <span>Marketplace</span>
+            <span>Status</span>
+            <span>Orders</span>
+          </div>
+          {
+            ROWS.map((row) => (
+              <div class="laptop-row">
+                <span class="laptop-market">{row.name}</span>
+                <span class="laptop-status">
+                  <i class:list={['device-dot', row.paused ? 'device-dot--honey' : 'device-dot--success']} />
+                  {row.status}
+                </span>
+                <span class="laptop-count">{row.orders}</span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="laptop-base"><i class="laptop-groove"></i></div>
+</div>

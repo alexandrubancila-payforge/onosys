@@ -1,0 +1,73 @@
+---
+import '../../styles/components/devices.css'
+import pepperoni from '../../assets/images/food/pepperoni-pizza.jpg'
+import burger from '../../assets/images/food/smash-burger.jpg'
+import pizza from '../../assets/images/food/tomato-basil-pizza.png'
+import ramen from '../../assets/images/food/tonkotsu-ramen.jpg'
+import { FINE_QUALITY } from '../../lib/images'
+import Food from '../ui/Food.astro'
+import Photo from '../ui/Photo.astro'
+
+/**
+ * A phone showing the ordering site of the sample brand Fennel & Fire.
+ * Drawn at real size (384 x 780): the page that uses it shrinks it with `scale`.
+ */
+
+const CATEGORIES = ['Pizza', 'Burgers', 'Bowls', 'Salads']
+
+const ITEMS = [
+  { image: pepperoni, name: 'Pepperoni, 14 in', detail: 'Left half extra cheese', price: '$16.00' },
+  { image: burger, name: 'Double smash burger', detail: 'With crinkle fries', price: '$11.50' },
+  { image: ramen, name: 'Tonkotsu ramen', detail: 'Soft egg, nori', price: '$13.00' },
+]
+---
+
+<div class="device-phone">
+  <div class="phone-notch"></div>
+  <div class="phone-screen">
+    <div class="phone-status">
+      <span>9:41</span>
+      <i class="phone-battery"></i>
+    </div>
+    <div class="phone-head">
+      <div class="phone-head-text">
+        <div class="phone-brand">Fennel &amp; Fire</div>
+        <div class="phone-note">Elm Street · Pickup at 6:35 PM</div>
+      </div>
+      <span class="phone-cart">Cart · 2</span>
+    </div>
+    <div class="phone-hero">
+      <Photo src={pizza} alt="" widths={[360]} sizes="300px" quality={FINE_QUALITY} />
+      <span class="phone-tag">New: hot honey pie</span>
+    </div>
+    <div class="phone-segment">
+      <span class="is-on">Pickup</span>
+      <span>Delivery</span>
+    </div>
+    <div class="phone-chips">
+      {CATEGORIES.map((category, i) => <span class:list={['phone-chip', { 'is-on': i === 0 }]}>{category}</span>)}
+    </div>
+    <div class="phone-title">Popular</div>
+    <div class="phone-menu">
+      {
+        ITEMS.map((item) => (
+          <div class="phone-item">
+            <Food image={item.image} position="50% 50%" zoom="cover" />
+            <div class="phone-item-text">
+              <div class="phone-item-name">{item.name}</div>
+              <div class="phone-item-detail">{item.detail}</div>
+            </div>
+            <div class="phone-item-end">
+              <span class="phone-item-price">{item.price}</span>
+              <span class="phone-add">+</span>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+    <div class="phone-checkout">
+      <span>Checkout, 2 items</span>
+      <span>$27.50</span>
+    </div>
+  </div>
+</div>

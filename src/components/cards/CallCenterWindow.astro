@@ -1,0 +1,75 @@
+---
+import '../../styles/components/devices.css'
+import Icon from '../ui/Icon.astro'
+
+/**
+ * A browser window with the call center app: an agent repeats a returning guest's last order.
+ * Drawn at real size (540 wide): the page that uses it shrinks it with `scale`.
+ * $32.00 + $6.50 = $38.50.
+ */
+
+const FAVORITES = ['Pepperoni, 14 in', 'Garlic knots', 'Caesar salad']
+
+const LINES = [
+  { name: '2 Pepperoni, 14 in', price: '$32.00' },
+  { name: '1 Garlic knots', price: '$6.50' },
+]
+---
+
+<div class="device-window">
+  <div class="window-bar">
+    <i class="window-dot"></i>
+    <i class="window-dot"></i>
+    <i class="window-dot"></i>
+    <span class="window-address">Onosys call center</span>
+  </div>
+  <div class="window-app">
+    <div class="window-top">
+      <span class="window-h">Call center</span>
+      <span class="window-call"><i class="device-dot device-dot--success"></i>On call · 00:41</span>
+    </div>
+    <div class="window-body">
+      <div class="window-guest">
+        <div class="window-guest-head">
+          <span class="window-icon"><Icon name="phone" size={16} color="var(--moss)" /></span>
+          <div>
+            <div class="window-name">Returning guest</div>
+            <div class="window-note">(555) 010-0142 · Harbor Road</div>
+          </div>
+        </div>
+        <div class="window-last">
+          <span class="window-label">Last order, May 25, 2026</span>
+          <span class="window-last-order">2 Pepperoni, 14 in · 1 Garlic knots</span>
+        </div>
+        <div class="window-favorites">
+          <span class="window-label">Favorites</span>
+          <div class="window-chips">
+            {FAVORITES.map((item) => <span class="window-chip">{item}</span>)}
+          </div>
+        </div>
+        <div class="window-actions">
+          <span class="window-btn window-btn--fill">Order again</span>
+          <span class="window-btn">New order</span>
+        </div>
+      </div>
+      <div class="window-order">
+        <span class="window-order-h">New order</span>
+        <span class="window-pickup">Pickup · Harbor Road</span>
+        {
+          LINES.map((line) => (
+            <div class="window-line">
+              <span>{line.name}</span>
+              <strong>{line.price}</strong>
+            </div>
+          ))
+        }
+        <i class="window-rule"></i>
+        <div class="window-total">
+          <span>Total</span>
+          <strong>$38.50</strong>
+        </div>
+        <span class="window-btn window-btn--fill">Place order</span>
+      </div>
+    </div>
+  </div>
+</div>

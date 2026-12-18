@@ -12,14 +12,12 @@ const { current } = Astro.props
 ---
 
 <div class="switcher" role="group" aria-label="Homepage version" data-home-switcher>
-  <span class="switcher-label">Homepage</span>
   <div class="switcher-track">
     <span class="switcher-mark" aria-hidden="true"></span>
     {
       HOME_VARIANTS.map((variant) => (
-        <a class="switcher-option" href={withBase(variant.path)} aria-current={variant.id === current ? 'page' : undefined}>
-          <span class="switcher-letter">{variant.id.toUpperCase()}</span>
-          {variant.name}
+        <a class="switcher-option" href={withBase(variant.path)} aria-current={variant.id === current ? 'page' : undefined} aria-label={`Homepage ${variant.id.toUpperCase()}, ${variant.name}`} title={variant.name}>
+          {variant.id.toUpperCase()}
         </a>
       ))
     }

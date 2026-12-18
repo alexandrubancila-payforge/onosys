@@ -1,41 +1,166 @@
 ---
+import { HERO_SLIDES } from '../../data/home'
 import { stagger } from '../../lib/motion'
 import { withBase } from '../../lib/paths'
-import MenuCard from '../cards/MenuCard.astro'
-import Ticket from '../cards/Ticket.astro'
+import Pin from '../brand/Pin.astro'
+import ShaderGround from '../brand/ShaderGround.astro'
+import ReadyCard from '../cards/ReadyCard.astro'
 import SiteHeader from '../layout/SiteHeader.astro'
+import Icon from '../ui/Icon.astro'
+import HeroCallCenter from './HeroCallCenter.astro'
+import HeroCatering from './HeroCatering.astro'
+import HeroLocations from './HeroLocations.astro'
+import HeroMarketplaces from './HeroMarketplaces.astro'
+import HeroSide from './HeroSide.astro'
 ---
 
-<section class="band band--moss hero" id="top">
+<section class="band band--moss hero" id="top" data-hero>
   <div class="wrap">
     <svg class="hero-rings" width="900" height="900" viewBox="0 0 900 900" aria-hidden="true">
       <circle cx="450" cy="450" r="450" fill="var(--moss-soft)"></circle>
       <circle cx="450" cy="450" r="300" fill="var(--moss)"></circle>
-      <circle cx="450" cy="450" r="200" fill="var(--butter)"></circle>
-      <circle cx="716.4" cy="-41.9" r="150" fill="var(--moss)"></circle>
-      <circle cx="866.3" cy="108" r="150" fill="var(--moss)"></circle>
-      <circle cx="986.4" cy="288.5" r="150" fill="var(--moss)"></circle>
+      <circle cx="866" cy="108" r="150" fill="var(--moss)"></circle>
+      <circle cx="986" cy="289" r="150" fill="var(--moss)"></circle>
     </svg>
+    <ShaderGround />
     <SiteHeader ground="var(--moss)" />
     <div class="hero-row">
       <div class="hero-copy">
         <h1 class="display display--84 on-dark" data-reveal>
-          Every order,
+          Online ordering
           <br />
           at every location.
         </h1>
         <p class="lead lead--mint" data-reveal style={stagger(1)}>
-          Online ordering, marketplace management and a call center for restaurant brands with 10 to 1,500 locations.
+          Your website and app, marketplaces, call center and catering on one platform, for restaurant brands with 10 to 1,500 locations.
         </p>
         <div class="actions" data-reveal style={stagger(2)}>
           <a class="btn btn--butter" href={withBase('/#demo')}>Schedule a demo</a>
           <a class="btn btn--outline" href={withBase('/#solutions')}>See the solutions</a>
         </div>
       </div>
-      <div class="hero-product" aria-hidden="true">
-        <MenuCard width={390} />
-        <Ticket />
+
+      <!-- The Onosys app, drawn. Its sidebar switches between four views; each view comes with a widget beside the
+           window and a card with the result. The first shows without JavaScript. -->
+      <div class="hero-product" data-hero-product>
+        <div class="hero-app">
+          <div class="hero-rail" role="group" aria-label="What Onosys does">
+            <Pin size={24} color="var(--moss)" ground="var(--paper)" eye="var(--paper)" dot="var(--butter)" />
+            {
+              HERO_SLIDES.map((slide, i) => (
+                <button class="hero-rail-item" type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-hero-place={i}>
+                  <Icon name={slide.icon} size={18} />
+                  <span class="hero-rail-name">{slide.name}</span>
+                </button>
+              ))
+            }
+          </div>
+          <div class="hero-app-main">
+            {
+              HERO_SLIDES.map((slide, i) => (
+                <div class="hero-slide hero-view" data-hero-slide={i} data-on={i === 0 ? '' : undefined} role="img" aria-label={slide.alt} aria-hidden={i === 0 ? undefined : 'true'}>
+                  {slide.view === 'locations' && <HeroLocations />}
+                  {slide.view === 'marketplaces' && <HeroMarketplaces />}
+                  {slide.view === 'call-center' && <HeroCallCenter />}
+                  {slide.view === 'catering' && <HeroCatering />}
+                </div>
+              ))
+            }
+          </div>
+        </div>
+        {
+          HERO_SLIDES.map((slide, i) => (
+            <div class="hero-slide hero-extras" data-hero-slide={i} data-on={i === 0 ? '' : undefined} aria-hidden="true">
+              <HeroSide view={slide.view} />
+              <ReadyCard class="hero-ready" title={slide.card.title} place={slide.card.detail} />
+            </div>
+          ))
+        }
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches
+  const AUTO_MS = 5000
+
+  for (const hero of document.querySelectorAll<HTMLElement>('[data-hero]')) {
+    const product = hero.querySelector<HTMLElement>('[data-hero-product]')
+    if (!product) continue
+    const slides = [...product.querySelectorAll<HTMLElement>('[data-hero-slide]')]
+    const places = [...product.querySelectorAll<HTMLButtonElement>('[data-hero-place]')]
+    let at = 0
+
+    const show = (next: number) => {
+      if (next === at) return
+      at = next
+      // Each view has two parts with its number: the view in the window, and the widget and card beside it
+      slides.forEach((slide) => {
+        const on = Number(slide.dataset.heroSlide) === at
+        slide.toggleAttribute('data-on', on)
+        if (slide.classList.contains('hero-view')) {
+          if (on) slide.removeAttribute('aria-hidden')
+          else slide.setAttribute('aria-hidden', 'true')
+        }
+      })
+      places.forEach((place, i) => place.setAttribute('aria-pressed', String(i === at)))
+    }
+
+    // Moves on to the next view every few seconds while the first screen is in view and nobody is using it.
+    // A pick stops it for good.
+    let stopped = still
+    let held = false
+    let inView = true
+    let timer = 0
+    const schedule = () => {
+      clearTimeout(timer)
+      if (stopped || held || !inView || document.hidden) return
+      timer = window.setTimeout(() => {
+        show((at + 1) % places.length)
+        schedule()
+      }, AUTO_MS)
+    }
+    const hold = (value: boolean) => () => {
+      held = value
+      schedule()
+    }
+    places.forEach((place, i) =>
+      place.addEventListener('click', () => {
+        stopped = true
+        clearTimeout(timer)
+        show(i)
+      }),
+    )
+    product.addEventListener('pointerenter', hold(true))
+    product.addEventListener('pointerleave', hold(false))
+    product.addEventListener('focusin', hold(true))
+    product.addEventListener('focusout', hold(false))
+    document.addEventListener('visibilitychange', schedule)
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting
+      schedule()
+    }).observe(product)
+
+    // A little depth under a mouse: the widget and the card drift against the window as the pointer moves.
+    if (finePointer && !still) {
+      let frame = 0
+      hero.addEventListener('pointermove', (event) => {
+        if (frame) return
+        frame = requestAnimationFrame(() => {
+          frame = 0
+          const box = product.getBoundingClientRect()
+          const x = (event.clientX - (box.left + box.width / 2)) / (hero.clientWidth / 2)
+          const y = (event.clientY - (box.top + box.height / 2)) / (hero.clientHeight / 2)
+          product.style.setProperty('--mx', Math.max(-1, Math.min(1, x)).toFixed(3))
+          product.style.setProperty('--my', Math.max(-1, Math.min(1, y)).toFixed(3))
+        })
+      })
+      hero.addEventListener('pointerleave', () => {
+        product.style.setProperty('--mx', '0')
+        product.style.setProperty('--my', '0')
+      })
+    }
+  }
+</script>
