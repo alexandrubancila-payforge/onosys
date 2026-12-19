@@ -3,9 +3,10 @@ import chrisAnderle from '../../src/assets/images/team/chris-anderle.jpg'
 import bostonPizza from '../../src/assets/images/logos/trusted/boston-pizza.png'
 import DemoForm from '../../src/components/forms/DemoForm.astro'
 import SiteHeader from '../../src/components/layout/SiteHeader.astro'
+import VersionSwitcher from '../../src/components/layout/VersionSwitcher.astro'
 import LogoImage from '../../src/components/ui/LogoImage.astro'
 import Photo from '../../src/components/ui/Photo.astro'
-import { COMPANY_PAGES } from '../../src/config/site'
+import { COMPANY_PAGES, SOLUTION_PAGES } from '../../src/config/site'
 import { FINE_QUALITY } from '../../src/lib/images'
 import { renderComponent } from '../render'
 
@@ -61,31 +62,58 @@ describe('Photo', () => {
 
 describe('SiteHeader', () => {
   test('marks the page being shown in the company menu', async () => {
-    const header = await renderComponent(SiteHeader, { ground: 'var(--moss)' }, '/careers')
+    const header = await renderComponent(SiteHeader, {}, '/careers')
     const current = header.querySelectorAll('a[aria-current="page"]').map((link) => link.getAttribute('href'))
     expect(current.length).toBeGreaterThan(0)
     expect(new Set(current)).toEqual(new Set(['/careers']))
   })
 
-  test('links every company page', async () => {
-    const header = await renderComponent(SiteHeader, { ground: 'var(--moss)' }, '/about-us')
+  test('links every company page and every solution page', async () => {
+    const header = await renderComponent(SiteHeader, {}, '/about-us')
     const links = header.querySelectorAll('a').map((link) => link.getAttribute('href'))
-    for (const page of COMPANY_PAGES) expect(links).toContain(page.path)
+    for (const page of [...COMPANY_PAGES, ...SOLUTION_PAGES]) expect(links).toContain(page.path)
+  })
+
+  test('marks the solution page being shown in the Solutions menu', async () => {
+    const header = await renderComponent(SiteHeader, {}, '/solutions/pizza')
+    const current = header.querySelectorAll('a[aria-current="page"]').map((link) => link.getAttribute('href'))
+    expect(new Set(current)).toEqual(new Set(['/solutions/pizza']))
   })
 
   test('sends "Schedule a demo" to the form on a homepage, and to Contact us elsewhere', async () => {
     const demoLink = async (path: string) =>
-      (await renderComponent(SiteHeader, { ground: 'var(--moss)' }, path)).querySelectorAll('a').find((link) => link.text.trim() === 'Schedule a demo')!.getAttribute('href')
+      (await renderComponent(SiteHeader, {}, path)).querySelectorAll('a').find((link) => link.text.trim() === 'Schedule a demo')!.getAttribute('href')
     expect(await demoLink('/')).toBe('/#demo')
+    expect(await demoLink('/solutions/delivery')).toBe('/solutions/delivery#demo')
     expect(await demoLink('/preview/home-b')).toBe('/preview/home-b#demo')
     expect(await demoLink('/careers')).toBe('/contact-us')
   })
 
   test('the phone menu button controls the menu it names', async () => {
-    const header = await renderComponent(SiteHeader, { ground: 'var(--moss)' })
+    const header = await renderComponent(SiteHeader, {})
     const toggle = header.querySelector('[data-nav-toggle]')!
     expect(toggle.getAttribute('aria-expanded')).toBe('false')
     expect(header.querySelector(`#${toggle.getAttribute('aria-controls')}`)).not.toBeNull()
+  })
+})
+
+describe('VersionSwitcher', () => {
+  test('on a homepage, links the other homepages and marks this one', async () => {
+    const options = [...(await renderComponent(VersionSwitcher, { current: 'd' })).querySelectorAll('.switcher-option')]
+    expect(options.map((option) => option.tagName)).toEqual(['A', 'A', 'A'])
+    expect(options.map((option) => option.textContent?.trim())).toEqual(['A', 'B', 'D'])
+    expect(options.find((option) => option.getAttribute('aria-current') === 'page')?.getAttribute('data-version')).toBe('d')
+  })
+
+  test('shows a hidden version only on its own homepage', async () => {
+    const options = [...(await renderComponent(VersionSwitcher, { current: 'c' })).querySelectorAll('.switcher-option')]
+    expect(options.map((option) => option.textContent?.trim())).toEqual(['A', 'B', 'C', 'D'])
+  })
+
+  test('on any other page, offers buttons that switch the look in place', async () => {
+    const options = [...(await renderComponent(VersionSwitcher, {})).querySelectorAll('.switcher-option')]
+    expect(options.every((option) => option.tagName === 'BUTTON' && option.getAttribute('aria-pressed') === 'false')).toBe(true)
+    expect(options.map((option) => option.getAttribute('aria-label'))).toEqual(['Version A, Product first', 'Version B, Bento', 'Version D, Seamless'])
   })
 })
 

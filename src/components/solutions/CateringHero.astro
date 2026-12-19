@@ -1,0 +1,52 @@
+---
+import slice from '../../assets/images/food/pizza-slice-lift.jpg'
+import ReadyCard from '../cards/ReadyCard.astro'
+import { CATERING_ORDER, CATERING_TOTAL, HERO_GLOWS } from '../../data/solutions'
+import { formatPrice } from '../../lib/money'
+import { photoBackground } from '../../lib/images'
+import { stagger } from '../../lib/motion'
+import SolutionHero from './SolutionHero.astro'
+
+// The catering site of the sample brand, drawn at real size (880 x 600) and shrunk to 0.7.
+const photo = await photoBackground(slice, { width: 680 })
+const DETAILS = ['Thursday, May 28, 12:00 PM', 'Delivery to 1420 W Oak St', 'Set up included']
+---
+
+<SolutionHero
+  title="Catering, ordered online."
+  text="Catering lead times, hours, menus and delivery areas on your own ordering site. Keep the 15 to 20% of catering revenue that third-party services take."
+  glows={HERO_GLOWS.catering}
+  artClass="sl-ca-art"
+>
+  <span class="badge sl-tag sl-tag--butter sl-ca-tag" data-enter style={stagger(2)} aria-hidden="true">Your catering site</span>
+  <div class="sl-ca-window" data-enter style={stagger(1)} aria-hidden="true">
+    <div class="sl-browser sl-ca-browser">
+      <div class="sl-browser-bar"><i></i><i></i><i></i><span>order.fennelandfire.com/catering</span></div>
+      <div class="sl-ca-site">
+        <div class="sl-ca-order">
+          <strong class="sl-ca-brand">Fennel &amp; Fire Catering</strong>
+          <p class="sl-ca-title">Office lunch for 24</p>
+          <ul class="sl-ca-details">{DETAILS.map((detail) => <li>{detail}</li>)}</ul>
+          <div class="sl-ca-lines">
+            {
+              CATERING_ORDER.map((line) => (
+                <p class="sl-ticket-line">
+                  <span>{line.name}</span>
+                  <span>{formatPrice(line.price)}</span>
+                </p>
+              ))
+            }
+            <p class="sl-ticket-line sl-strong">
+              <span>Subtotal</span>
+              <span>{formatPrice(CATERING_TOTAL)}</span>
+            </p>
+          </div>
+          <span class="sl-mini-btn sl-ca-button">Place catering order</span>
+        </div>
+        <div class="sl-ca-photo" style={photo}></div>
+      </div>
+    </div>
+  </div>
+  <ReadyCard class="sl-ca-confirmed" title="Confirmed" place="Thursday, 12:00 PM" enter="pop" style={stagger(4)} />
+  <span class="status is-honey sl-hero-status sl-ca-status" data-enter style={stagger(5)} aria-hidden="true">Catering lead time: 24 hours</span>
+</SolutionHero>

@@ -1,0 +1,194 @@
+/*
+ * The seamless look, site version D (after mastercard.com): every page on one paper ground, with no hard edge
+ * between sections. Light sections lose their own colour; dark ones become rounded islands inset from the
+ * window; the last dark section runs into the footer as one island. On while <html data-look="seamless">: set
+ * at build on homepage D, and before first paint on every other page once D is picked (BaseLayout,
+ * VersionSwitcher). In its own layer, after the page stylesheets, so it wins over them.
+ */
+
+@layer look {
+  [data-look='seamless'] {
+    --island-r: 40px;
+  }
+  [data-look='seamless'] .page {
+    padding-bottom: 16px;
+  }
+
+  /* One ground: light sections run into each other. */
+  [data-look='seamless'] :is(.band--paper, .band--oat, .band--white) {
+    background: transparent;
+  }
+
+  /* Dark sections are islands: inset from the window, round at the corners, at most 1600 wide on very wide
+     screens. Their 1440 .wrap is centred back over the window, so the content lines up with the rest. */
+  [data-look='seamless'] :is(.band--moss, .band--bottle, .footer) {
+    margin: 24px max(16px, calc((100% - 1600px) / 2));
+    border-radius: var(--island-r);
+  }
+  [data-look='seamless'] :is(.band--moss, .band--bottle, .footer) > .wrap {
+    margin-inline: calc(50% - 720px);
+  }
+  [data-look='seamless'] .page > :is(.band--moss, .band--bottle):first-child {
+    margin-top: 16px;
+    margin-bottom: 0;
+  }
+  [data-look='seamless'] .footer {
+    margin-bottom: 0;
+  }
+
+  /* The last dark section and the footer are one island, one smooth gradient: the band darkens from its top edge
+     on an eased curve, carries on into the footer and settles in the footer's green, so no edge shows. */
+  [data-look='seamless'] :is(.band--moss, .band--bottle):is(:has(+ .footer), main:has(+ .footer) > :last-child) {
+    /* Over the footer's background, under its content (below), so the rings can carry on into the footer. */
+    z-index: 1;
+    /* Under the footer by a pixel: on a scaled page the two edges can land between pixels and let the paper show. */
+    margin-bottom: -1px;
+    overflow: visible;
+    border-radius: var(--island-r) var(--island-r) 0 0;
+    /* Room below for what runs on into the footer (the rings, TouchGround): the footer is 640 tall on phones. */
+    clip-path: inset(0 0 -1000px 0 round var(--island-r) var(--island-r) 0 0);
+    background-image: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in srgb, var(--deep) 0.9%, transparent) 12.5%,
+      color-mix(in srgb, var(--deep) 3.8%, transparent) 25.0%,
+      color-mix(in srgb, var(--deep) 8.4%, transparent) 37.5%,
+      color-mix(in srgb, var(--deep) 15.0%, transparent) 50.0%,
+      color-mix(in srgb, var(--deep) 23.4%, transparent) 62.5%,
+      color-mix(in srgb, var(--deep) 33.8%, transparent) 75.0%,
+      color-mix(in srgb, var(--deep) 45.9%, transparent) 87.5%,
+      color-mix(in srgb, var(--deep) 60%, transparent)
+    );
+  }
+  /* The grain thins out over the same height, so it is gone where the footer starts. */
+  [data-look='seamless'] :is(.band--moss, .band--bottle):is(:has(+ .footer), main:has(+ .footer) > :last-child) > .grain,
+  [data-look='seamless'] :is(.band--moss, .band--bottle):is(:has(+ .footer), main:has(+ .footer) > :last-child) > .wrap > .grain {
+    mask-image: linear-gradient(
+      to bottom,
+      #000,
+      rgb(0 0 0 / 0.96) 12.5%,
+      rgb(0 0 0 / 0.84) 25.0%,
+      rgb(0 0 0 / 0.68) 37.5%,
+      rgb(0 0 0 / 0.5) 50.0%,
+      rgb(0 0 0 / 0.32) 62.5%,
+      rgb(0 0 0 / 0.16) 75.0%,
+      rgb(0 0 0 / 0.04) 87.5%,
+      transparent
+    );
+  }
+  /* The rings around the pin run on into the footer, so the logo sits in whole circles, and fade out there. */
+  [data-look='seamless'] :is(.band--moss, .band--bottle):is(:has(+ .footer), main:has(+ .footer) > :last-child) > .closing-art {
+    bottom: -360px;
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - 520px),
+      rgb(0 0 0 / 0.84) calc(100% - 520px + 420px * 0.25),
+      rgb(0 0 0 / 0.5) calc(100% - 520px + 420px * 0.5),
+      rgb(0 0 0 / 0.16) calc(100% - 520px + 420px * 0.75),
+      transparent calc(100% - 100px)
+    );
+  }
+  [data-look='seamless'] :is(:is(.band--moss, .band--bottle) + .footer, main:has(> :is(.band--moss, .band--bottle):last-child) + .footer) {
+    margin-top: 0;
+    position: static;
+    isolation: auto;
+    overflow: visible;
+    border-radius: 0 0 var(--island-r) var(--island-r);
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--deep) 60.0%, var(--from-tone)) 0.0%,
+      color-mix(in srgb, var(--deep) 72.2%, var(--from-tone)) 16.7%,
+      color-mix(in srgb, var(--deep) 82.2%, var(--from-tone)) 33.3%,
+      color-mix(in srgb, var(--deep) 90.0%, var(--from-tone)) 50.0%,
+      color-mix(in srgb, var(--deep) 95.6%, var(--from-tone)) 66.7%,
+      color-mix(in srgb, var(--deep) 98.9%, var(--from-tone)) 83.3%,
+      var(--deep)
+    );
+  }
+  [data-look='seamless'] :is(:is(.band--moss, .band--bottle) + .footer, main:has(> :is(.band--moss, .band--bottle):last-child) + .footer) > .wrap {
+    position: relative;
+    z-index: 2;
+  }
+  [data-look='seamless'] :is(.band--moss + .footer, main:has(> .band--moss:last-child) + .footer) {
+    --from-tone: var(--moss);
+  }
+  [data-look='seamless'] :is(.band--bottle + .footer, main:has(> .band--bottle:last-child) + .footer) {
+    --from-tone: var(--bottle);
+  }
+
+  /* Homepage D: no rule between the logo strip and Solutions, and the news cards are white, like the review
+     cards (they were paper on A's oat band). */
+  [data-look='seamless'] .trusted {
+    border-bottom: 0;
+  }
+  /* About: the leader cards were paper on a white band. On the paper ground they are white, like the board cards. */
+  [data-look='seamless'] .leader {
+    background: var(--white);
+  }
+  /* In action: each case study is a white card, like the article cards on homepage A, and the cards stack
+     24 px apart. The photo's corners follow the card's (48 outside, 24 padding, 24 inside). */
+  [data-look='seamless'] .case .wrap {
+    padding-block: 12px;
+  }
+  [data-look='seamless'] .case:first-child .wrap {
+    padding-top: 96px;
+  }
+  [data-look='seamless'] .case:has(+ .closing) .wrap {
+    padding-bottom: 72px;
+  }
+  [data-look='seamless'] .case-row {
+    padding: 24px;
+    border-radius: 48px;
+    background: var(--white);
+  }
+  [data-look='seamless'] .case-row:not(.is-flipped) .case-copy {
+    padding-right: 56px;
+  }
+  [data-look='seamless'] .case-row.is-flipped .case-copy {
+    padding-left: 56px;
+  }
+  /* A smaller photo than on A (640 x 512), same 5:4, so the text gets more of the card. */
+  [data-look='seamless'] .case-photo {
+    width: 560px;
+    height: 448px;
+    border-radius: 24px;
+  }
+  [data-look='seamless'] .news {
+    background: var(--white);
+  }
+
+  /* Phones and small tablets: smaller islands, closer to the edge, and the .wrap is fluid again. */
+  @container page (max-width: 1023px) {
+    [data-look='seamless'] :is(.band--moss, .band--bottle, .footer) {
+      --island-r: 28px;
+      margin-inline: 8px;
+    }
+    [data-look='seamless'] :is(.band--moss, .band--bottle, .footer) > .wrap {
+      margin-inline: 0;
+    }
+    [data-look='seamless'] .case .wrap {
+      padding: 8px 20px;
+    }
+    [data-look='seamless'] .case:first-child .wrap {
+      padding-top: 56px;
+    }
+    [data-look='seamless'] .case:has(+ .closing) .wrap {
+      padding-bottom: 40px;
+    }
+    [data-look='seamless'] .case-row {
+      padding: 12px 12px 28px;
+      border-radius: 32px;
+    }
+    [data-look='seamless'] .case-row .case-copy {
+      padding: 0 12px;
+    }
+    [data-look='seamless'] .case-photo {
+      width: 100%;
+      height: auto;
+      border-radius: 20px;
+    }
+    [data-look='seamless'] .page > :is(.band--moss, .band--bottle):first-child {
+      margin-top: 8px;
+    }
+  }
+}

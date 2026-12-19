@@ -1,9 +1,8 @@
 ---
 import '../styles/pages/contact.css'
-import ContactCards from '../components/contact/ContactCards.astro'
+import ContactHero from '../components/contact/ContactHero.astro'
 import MoreLinks from '../components/contact/MoreLinks.astro'
 import SiteFooter from '../components/layout/SiteFooter.astro'
-import SiteHeader from '../components/layout/SiteHeader.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 ---
 
@@ -13,13 +12,8 @@ import BaseLayout from '../layouts/BaseLayout.astro'
   breadcrumb="Contact us"
   pageType="ContactPage"
 >
-  <div class="band band--paper ct-top" id="top">
-    <div class="wrap">
-      <SiteHeader ground="var(--paper)" light />
-    </div>
-  </div>
+  <ContactHero />
   <main>
-    <ContactCards />
     <MoreLinks />
   </main>
   <SiteFooter />

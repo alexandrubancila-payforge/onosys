@@ -1,0 +1,22 @@
+---
+import MarketplacesLaptop from '../cards/MarketplacesLaptop.astro'
+import ReadyCard from '../cards/ReadyCard.astro'
+import { HERO_GLOWS, POS_TICKET } from '../../data/solutions'
+import { formatPrice } from '../../lib/money'
+import { stagger } from '../../lib/motion'
+import SolutionHero from './SolutionHero.astro'
+---
+
+<SolutionHero
+  title="Marketplaces in one place."
+  text="Manage menus, prices and orders for DoorDash, Uber Eats, Grubhub and Skip the Dishes from Onosys. Orders go straight into your POS, so the tablets can go."
+  glows={HERO_GLOWS.marketplace}
+  artClass="sl-mp-art"
+>
+  <span class="badge sl-tag sl-tag--mint sl-mp-tag" data-enter style={stagger(2)} aria-hidden="true">Your team, on Onosys</span>
+  <div class="sl-mp-laptop" data-enter style={stagger(1)} aria-hidden="true">
+    <MarketplacesLaptop />
+  </div>
+  <ReadyCard class="sl-mp-pos" title="In the POS" place={`Uber Eats ${POS_TICKET[1].number}, ${formatPrice(POS_TICKET[1].total)}`} enter="pop" style={stagger(4)} />
+  <span class="status is-honey sl-hero-status sl-mp-status" data-enter style={stagger(5)} aria-hidden="true">New prices live on 4 channels</span>
+</SolutionHero>

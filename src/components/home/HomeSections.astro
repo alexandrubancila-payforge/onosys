@@ -1,0 +1,33 @@
+---
+import SiteFooter from '../layout/SiteFooter.astro'
+import DemoSection from './DemoSection.astro'
+import FeaturesSection from './FeaturesSection.astro'
+import HomeHero from './HomeHero.astro'
+import NewsSection from './NewsSection.astro'
+import PeopleSection from './PeopleSection.astro'
+import PizzaBand from './PizzaBand.astro'
+import ReviewsSection from './ReviewsSection.astro'
+import SolutionsSection from './SolutionsSection.astro'
+import TrustedBrands from './TrustedBrands.astro'
+
+/** Homepage A's sections, in order: homepage D (at /) and the homepage A preview are built from the same list. */
+interface Props {
+  /** How the Solutions cards sit: D stacks them (`stack`), A puts three in a row. */
+  solutionsLayout?: 'row' | 'stack'
+}
+
+const { solutionsLayout } = Astro.props
+---
+
+<HomeHero />
+<main>
+  <TrustedBrands />
+  <SolutionsSection layout={solutionsLayout} />
+  <PizzaBand />
+  <FeaturesSection />
+  <PeopleSection />
+  <ReviewsSection />
+  <NewsSection />
+  <DemoSection />
+</main>
+<SiteFooter />

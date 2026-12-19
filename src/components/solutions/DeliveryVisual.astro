@@ -1,0 +1,47 @@
+---
+import { DELIVERY_ORDER, DELIVERY_TOTAL } from '../../data/solutions'
+import { formatPrice } from '../../lib/money'
+
+/** The small product picture on each step of "How delivery works". Order #512. */
+interface Props {
+  id: string
+}
+
+const { id } = Astro.props
+---
+
+{
+  id === 'order' && (
+    <div class="sl-card">
+      {DELIVERY_ORDER.map((line) => (
+        <p class="sl-ticket-line">
+          <span>{line.name}</span>
+          <span>{formatPrice(line.price)}</span>
+        </p>
+      ))}
+      <p class="sl-ticket-line sl-strong sl-total">
+        <span>Total</span>
+        <span>{formatPrice(DELIVERY_TOTAL)}</span>
+      </p>
+    </div>
+  )
+}
+{
+  id === 'driver' && (
+    <div class="sl-card">
+      <p class="sl-strong">DoorDash Drive</p>
+      <p class="sl-note">Driver assigned: Marco</p>
+      <p class="sl-note">Pickup at Elm Street, 6:28 PM</p>
+      <span class="status sl-text">Picked up</span>
+    </div>
+  )
+}
+{
+  id === 'delivered' && (
+    <div class="sl-card">
+      <p class="sl-strong">Thanks, Lena!</p>
+      <p class="sl-note">Order #512 was delivered at 6:42 PM.</p>
+      <span class="sl-mini-btn sl-gap">Order again</span>
+    </div>
+  )
+}

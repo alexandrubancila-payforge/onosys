@@ -1,0 +1,24 @@
+---
+import { HUB_TILES } from '../../data/solutions'
+import Pin from '../brand/Pin.astro'
+
+/** Flexible integration: Onosys in the middle, joined to seven kinds of integration. Drawn in a 600 x 570 panel. */
+const CENTRE = { x: 299, y: 285 }
+---
+
+<div class="sl-hub" aria-hidden="true">
+  <svg class="sl-hub-links" width="600" height="570" viewBox="0 0 600 570">
+    {HUB_TILES.map((tile, i) => <line class="sl-hub-link" x1={CENTRE.x} y1={CENTRE.y} x2={tile.x + 40} y2={tile.y + 24} style={{ '--d': String(i * 0.5 + 1) }} />)}
+  </svg>
+  {
+    HUB_TILES.map((tile, i) => (
+      <span class="sl-hub-tile story-pop" style={{ left: `${tile.x}px`, top: `${tile.y}px`, '--d': String(i * 0.5 + 1) }}>
+        {tile.label}
+      </span>
+    ))
+  }
+  <div class="sl-hub-core story-pop" style={{ '--d': '0' }}>
+    <Pin size={34} color="var(--moss)" dot="var(--butter)" />
+    onosys
+  </div>
+</div>

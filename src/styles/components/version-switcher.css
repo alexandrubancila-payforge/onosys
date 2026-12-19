@@ -1,4 +1,4 @@
-/* The A/B/C homepage switcher (HomeSwitcher.astro). A prototype control, not part of the design:
+/* The site version switcher (VersionSwitcher.astro). A prototype control, not part of the design:
    fixed to the bottom of the window, outside the scaled .page, so it keeps its size. */
 
 @layer components {
@@ -19,25 +19,34 @@
       0 6px 16px rgba(19, 32, 27, 0.16),
       0 18px 40px rgba(19, 32, 27, 0.14);
     animation: switcher-in 500ms var(--ease-out) 400ms backwards;
+    /* Its own layer in a view transition: the page crossfades to the other look, the switcher stays live. */
+    view-transition-name: version-switcher;
+  }
+  ::view-transition-old(version-switcher) {
+    display: none;
+  }
+  ::view-transition-new(version-switcher) {
+    animation: none;
   }
   .switcher-track {
     position: relative;
     display: flex;
     gap: 2px;
   }
-  /* The butter mark slides to the chosen option. Inner radius 8 = outer 12 minus the 4 px padding. */
+  /* The butter mark slides to the chosen option, the --at-th (VersionSwitcher's script): each step is an option's
+     32 px and the 2 px gap. Inner radius 8 = outer 12 minus the 4 px padding. */
   .switcher-mark {
     position: absolute;
     top: 0;
     left: 0;
+    width: 32px;
     height: 100%;
+    transform: translateX(calc(var(--at, 0) * 34px));
     border-radius: 8px;
     background: var(--butter);
   }
   .switcher.is-ready .switcher-mark {
-    transition:
-      transform 320ms var(--ease-out),
-      width 320ms var(--ease-out);
+    transition: transform 320ms var(--ease-out);
   }
   .switcher-option {
     position: relative;
@@ -59,7 +68,7 @@
       background-color 160ms ease,
       transform 160ms var(--ease-out);
   }
-  .switcher-option[aria-current='page'] {
+  .switcher-option:is([aria-current='page'], [aria-pressed='true']) {
     color: var(--ink);
   }
   .switcher-option:active {
@@ -70,7 +79,7 @@
     outline-offset: 2px;
   }
   @media (hover: hover) and (pointer: fine) {
-    .switcher-option:not([aria-current='page']):hover {
+    .switcher-option:not([aria-current='page'], [aria-pressed='true']):hover {
       background: rgba(246, 241, 228, 0.08);
     }
   }

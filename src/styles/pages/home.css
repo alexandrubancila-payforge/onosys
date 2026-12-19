@@ -1,15 +1,26 @@
 /* Homepage (/), "product first". Values follow the Figma frame 241:1710, "Home A iteration 2" (1440 wide).
-   The preview homepages B and C load this file too, for the review cards, arrows and contact links. */
+   The preview homepages B and C load this file too, for the review cards and arrows. */
 
 @layer pages {
-  /* First screen */
-  .hero-rings {
-    position: absolute;
-    z-index: -1;
-    left: 690px;
-    top: -30px;
+  /* Set per frame by scripts. Registered so they don't pass down to children: each is set on the element that
+     moves (HomeHero, SolutionsSection), and nothing inside it has to be restyled. */
+  @property --mx {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+  @property --my {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+  @property --cover {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
   }
 
+  /* First screen */
   .hero .wrap {
     padding: 0;
   }
@@ -170,7 +181,8 @@
     background: var(--moss);
     transform: scaleX(0.6);
     transform-origin: 0 50%;
-    animation: hero-phone-fill 6s var(--ease-out) 1.2s backwards;
+    /* Progress fills at an even pace: with an ease-out it rushed, then seemed to stall. */
+    animation: hero-phone-fill 6s linear 1.2s backwards;
   }
   @keyframes hero-phone-fill {
     from {
@@ -242,17 +254,22 @@
     background: transparent;
     color: var(--slate);
     cursor: pointer;
+    /* The highlight leaves a button at once and fades in on the next, so two are never half-lit (DESIGN.md). */
     transition:
-      background 200ms ease,
-      color 200ms ease,
+      background 0s,
+      color 0s,
       scale 160ms var(--ease-out);
   }
   .hero-rail-item:active {
-    scale: 0.94;
+    scale: 0.97;
   }
   .hero-rail-item[aria-pressed='true'] {
     background: var(--moss);
     color: var(--paper);
+    transition:
+      background 120ms var(--ease-out),
+      color 120ms var(--ease-out),
+      scale 160ms var(--ease-out);
   }
   .hero-rail-item:focus-visible {
     outline: 2px solid var(--moss);
@@ -284,6 +301,7 @@
     .hero-rail-item[aria-pressed='false']:hover {
       background: rgb(19 32 27 / 0.06);
       color: var(--ink);
+      transition-duration: 120ms, 120ms, 160ms;
     }
     .hero-rail-item:hover .hero-rail-name {
       opacity: 1;
@@ -306,28 +324,30 @@
   .hero-slide[data-on] {
     z-index: 1;
   }
+  /* A view changes slowly and softly (DESIGN.md): about 0.35 s out, 0.55 s in, a rise of 6 px. The views have
+     a white ground, so nothing shows through while one gives way to the next. */
   .hero-view {
     display: flex;
     flex-direction: column;
     background: var(--white);
     transition:
-      opacity 180ms ease,
-      translate 180ms ease;
+      opacity 350ms var(--ease-out),
+      translate 350ms var(--ease-out);
   }
   .hero-view:not([data-on]) {
     opacity: 0;
-    translate: 0 8px;
+    translate: 0 6px;
   }
   .hero-view[data-on] {
     transition:
-      opacity 320ms var(--ease-out) 120ms,
-      translate 420ms var(--ease-out) 120ms;
+      opacity 550ms var(--ease-out) 150ms,
+      translate 550ms var(--ease-out) 150ms;
   }
   .hero-extras .hero-side,
   .hero-extras .hero-ready {
     transition:
-      opacity 180ms ease,
-      translate 180ms ease,
+      opacity 350ms var(--ease-out),
+      translate 350ms var(--ease-out),
       transform 700ms var(--ease-out);
   }
   .hero-extras:not([data-on]) .hero-side {
@@ -341,8 +361,8 @@
   .hero-extras[data-on] .hero-side,
   .hero-extras[data-on] .hero-ready {
     transition:
-      opacity 360ms var(--ease-out) 220ms,
-      translate 480ms var(--ease-out) 220ms,
+      opacity 550ms var(--ease-out) 250ms,
+      translate 550ms var(--ease-out) 250ms,
       transform 700ms var(--ease-out);
   }
 
@@ -387,7 +407,6 @@
     height: 8px;
     border-radius: 50%;
     background: var(--success);
-    animation: hp-live 1600ms ease-in-out infinite;
   }
   .hero-panel-body {
     padding: 18px 20px 20px;
@@ -448,10 +467,6 @@
     border-radius: 50%;
     background: var(--apricot);
     opacity: 0;
-    animation: hs-ring 2800ms cubic-bezier(0.25, 1, 0.5, 1) infinite;
-  }
-  .hs-pin.is-busy::after {
-    animation-delay: 1400ms;
   }
   @keyframes hs-ring {
     0% {
@@ -827,7 +842,7 @@
     inset: 0;
     border: 2px solid var(--moss);
     border-radius: 50%;
-    animation: hp-ring 1800ms var(--ease-out) infinite;
+    opacity: 0;
   }
   .hp-call-who {
     display: grid;
@@ -926,12 +941,20 @@
     color: var(--slate);
   }
 
-  /* The looping pulses rest in the views that are not showing */
-  .hero-slide:not([data-on]) .hero-panel-meta--live::before,
-  .hero-slide:not([data-on]) .hs-pin.is-busy::before,
-  .hero-slide:not([data-on]) .hs-pin.is-busy::after,
-  .hero-slide:not([data-on]) .hp-call-icon::after {
-    animation-play-state: paused;
+  /* The pulses play three times when their view opens, then rest: ambient motion steps back (DESIGN.md). They
+     start again each time the view comes back. */
+  .hero-slide[data-on] .hero-panel-meta--live::before {
+    animation: hp-live 1600ms ease-in-out 3;
+  }
+  .hero-slide[data-on] .hs-pin.is-busy::before,
+  .hero-slide[data-on] .hs-pin.is-busy::after {
+    animation: hs-ring 2800ms var(--ease-out) 3;
+  }
+  .hero-slide[data-on] .hs-pin.is-busy::after {
+    animation-delay: 1400ms;
+  }
+  .hero-slide[data-on] .hp-call-icon::after {
+    animation: hp-ring 1800ms var(--ease-out) 3;
   }
   /* The open view plays: rows rise in, bars grow, the count runs up, the first state gives way to the second */
   .hero-slide[data-on] .hp-in {
@@ -1043,8 +1066,10 @@
     width: max-content;
     animation: trusted-run 40s linear infinite;
   }
-  .trusted-marquee:hover .trusted-track {
-    animation-play-state: paused;
+  @media (hover: hover) and (pointer: fine) {
+    .trusted-marquee:hover .trusted-track {
+      animation-play-state: paused;
+    }
   }
   /* Each list carries its own trailing gap, so moving by one list (-50%) lands exactly on the copy */
   .trusted-row {
@@ -1467,9 +1492,10 @@
     color: var(--slate);
     text-align: left;
     cursor: pointer;
+    /* The highlight leaves a tab at once and fades in on the next, so two are never half-lit (DESIGN.md). */
     transition:
-      background-color 300ms var(--ease-out),
-      color 300ms var(--ease-out),
+      background-color 0s,
+      color 0s,
       transform 160ms var(--ease-out);
   }
   .story-tab--oat {
@@ -1501,17 +1527,21 @@
     border-radius: 50%;
     background: var(--tab-tone);
     color: var(--tab-ink);
-    transition:
-      background-color 300ms var(--ease-out),
-      color 300ms var(--ease-out);
   }
   .story-tab[aria-selected='true'] {
     background: var(--tab-tone);
     color: var(--tab-ink);
+    transition:
+      background-color 120ms var(--ease-out),
+      color 120ms var(--ease-out),
+      transform 160ms var(--ease-out);
   }
   .story-tab[aria-selected='true'] .story-tab-icon {
     background: var(--white);
     color: var(--ink);
+    transition:
+      background-color 120ms var(--ease-out),
+      color 120ms var(--ease-out);
   }
   .story-tab:active {
     transform: scale(0.98);
@@ -1537,9 +1567,13 @@
   [data-playing] .story-tab[aria-selected='true']::after {
     animation: story-progress 7s linear both;
   }
-  [data-paused] .story-tab::after,
-  [data-stories]:has(.story-panels:hover) .story-tab::after {
+  [data-paused] .story-tab::after {
     animation-play-state: paused;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    [data-stories]:has(.story-panels:hover) .story-tab::after {
+      animation-play-state: paused;
+    }
   }
   .story-tab:focus-visible {
     outline: 2px solid var(--moss);
@@ -1549,6 +1583,7 @@
     .story-tab:not([aria-selected='true']):hover {
       background: rgb(10 42 32 / 0.05);
       color: var(--ink);
+      transition-duration: 120ms, 120ms, 160ms;
     }
   }
 
@@ -1574,9 +1609,11 @@
     border-radius: 40px;
     background: var(--story-ground) radial-gradient(70% 90% at 78% 50%, var(--story-glow), transparent 70%);
     color: var(--ink);
+    /* A panel that closes stays whole under the one opening, then drops away once it is covered: the two never
+       fade at the same time, so the ground never shows between their colours. */
     transition:
-      opacity 360ms var(--ease-out),
-      visibility 0s 360ms;
+      opacity 0s 550ms,
+      visibility 0s 550ms;
   }
   .js .story {
     grid-area: 1 / 1;
@@ -1585,8 +1622,9 @@
     opacity: 0;
     visibility: hidden;
   }
-  .story[data-active] {
-    transition: opacity 360ms var(--ease-out);
+  .js .story[data-active] {
+    z-index: 1;
+    transition: opacity 550ms var(--ease-out);
   }
   .story--oat {
     --story-ground: var(--oat);
@@ -1611,7 +1649,7 @@
   }
   .story--bottle {
     --story-ground: var(--bottle);
-    /* Flat: the pins' bite is cut in the ground colour, so a glow behind them would show it. */
+    /* Flat, as drawn. Its old reason (the pins' bite cut in the ground colour) went with the masked Pin. */
     --story-glow: transparent;
     color: var(--paper);
   }
@@ -2282,12 +2320,8 @@
       transform: scale(1.6);
     }
   }
+  /* Reduced motion keeps the fades (they don't move anything) and drops the movement. */
   @media (prefers-reduced-motion: reduce) {
-    .story,
-    .story-tab,
-    .story-tab-icon {
-      transition: none;
-    }
     .story-tab:active {
       transform: none;
     }
@@ -2404,7 +2438,7 @@
     color: var(--paper);
   }
   .arrow:active {
-    transform: scale(0.94);
+    transform: scale(0.97);
   }
   .arrow:disabled {
     opacity: 0.3;
@@ -2500,11 +2534,33 @@
     color: var(--ink);
     box-shadow: var(--shadow-card);
   }
+  /* It opens in about 0.3 s and closes quicker (DESIGN.md), the dimmed page with it. ReviewsSection's script
+     sets data-closing for the way out, then closes it. */
   .review-dialog[open] {
-    animation: pop 220ms var(--ease-out);
+    animation: pop 300ms var(--ease-out);
   }
   .review-dialog::backdrop {
     background: rgb(10 42 32 / 0.48);
+  }
+  .review-dialog[open]::backdrop {
+    animation: fade 300ms ease;
+  }
+  .review-dialog[data-closing] {
+    animation: review-out 200ms var(--ease-out) forwards;
+  }
+  .review-dialog[data-closing]::backdrop {
+    animation: review-fade-out 200ms ease forwards;
+  }
+  @keyframes review-out {
+    to {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  @keyframes review-fade-out {
+    to {
+      opacity: 0;
+    }
   }
   .review-dialog-body {
     position: relative;
@@ -2523,7 +2579,12 @@
     background: var(--paper);
     color: var(--ink);
     cursor: pointer;
-    transition: background-color 160ms ease;
+    transition:
+      background-color 160ms ease,
+      scale 160ms var(--ease-out);
+  }
+  .review-dialog-close:active {
+    scale: 0.97;
   }
   .review-dialog-quote {
     margin: 20px 0 0;
@@ -2541,7 +2602,13 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .review-dialog[open] {
-      animation: none;
+      animation: fade 200ms ease;
+    }
+    .review-dialog[data-closing] {
+      animation: review-fade-out 200ms ease forwards;
+    }
+    .review-dialog-close:active {
+      scale: none;
     }
   }
 
@@ -2595,37 +2662,8 @@
     font: 700 24px/30px var(--font-head);
   }
 
-  /* Demo form */
-  .demo-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 72px;
-  }
-  .demo-copy {
-    flex: none;
-    width: 440px;
-  }
-  .demo-copy > p {
-    margin-top: 20px;
-    font: 400 19px/29px var(--font-text);
-    color: var(--mint);
-  }
-  .contact {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-    margin-top: 32px;
-  }
-  .contact a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font: 600 18px/26px var(--font-text);
-    color: var(--paper);
-  }
-
-  /* First-screen product: its own entrance. The window rises, then the widget and the card. */
+  /* The first screen plays its own entrance as soon as the page shows, without waiting for the scripts: the
+     words first (data-enter), then the window, then the widget and the card. */
   .hero-app,
   .hero-tag--team {
     animation: rise 700ms var(--ease-out) 200ms backwards;
@@ -2654,12 +2692,6 @@
     .solution:hover .solution-device {
       translate: 0 -6px;
     }
-    .pizza-photo:hover .float-card--ready {
-      translate: 0 -6px;
-    }
-    .pizza-photo:hover .float-card--order {
-      translate: 0 6px;
-    }
   }
   @media (prefers-reduced-motion: reduce) {
     .hero-app,
@@ -2674,10 +2706,10 @@
       translate: none;
     }
     .hero-slide[data-on] :is(.hp-in, .hp-grow, .story-count, .hp-was, .hp-now, .hp-switch, .hp-switch i, .hs-pin, .hs-menu .hs-name, .hs-bar-fill),
-    .hs-pin.is-busy::before,
-    .hs-pin.is-busy::after,
-    .hero-panel-meta--live::before,
-    .hp-call-icon::after,
+    .hero-slide[data-on] .hs-pin.is-busy::before,
+    .hero-slide[data-on] .hs-pin.is-busy::after,
+    .hero-slide[data-on] .hero-panel-meta--live::before,
+    .hero-slide[data-on] .hp-call-icon::after,
     .hero-phone-steps .is-now::after {
       animation: none;
     }
@@ -2686,9 +2718,6 @@
       transform: none;
     }
     .solution:hover .solution-device {
-      translate: none;
-    }
-    .pizza-photo:hover .float-card {
       translate: none;
     }
   }
@@ -2715,12 +2744,6 @@
       height: 540px;
       margin: 0 auto;
       zoom: min(1, calc(var(--art-scale) * 1.22));
-    }
-    .hero-rings {
-      left: 50%;
-      top: auto;
-      bottom: -360px;
-      translate: -50% 0;
     }
     /* The guest's phone hangs outside the product shot to its left: no room for it on a phone */
     .hero-phone {
@@ -2931,19 +2954,6 @@
     .news h3 {
       font-size: 22px;
       line-height: 28px;
-    }
-
-    .demo-row {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 40px;
-    }
-    .demo-copy {
-      width: auto;
-    }
-    .demo-copy > p {
-      font-size: 18px;
-      line-height: 27px;
     }
   }
   @container page (min-width: 640px) and (max-width: 1023px) {

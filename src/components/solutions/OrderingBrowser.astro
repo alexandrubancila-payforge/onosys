@@ -1,0 +1,63 @@
+---
+import burger from '../../assets/images/food/smash-burger.jpg'
+import ramen from '../../assets/images/food/tonkotsu-ramen.jpg'
+import pepperoni from '../../assets/images/food/pepperoni-pizza.jpg'
+import woodOven from '../../assets/images/food/wood-oven-pizza.jpg'
+import { FINE_QUALITY, photoBackground } from '../../lib/images'
+import { joinStyles } from '../../lib/style'
+import Icon from '../ui/Icon.astro'
+
+/**
+ * The ordering website of the sample brand Fennel & Fire, in a browser window. Drawn at real size (920 x 600):
+ * the hero shrinks it with `scale`.
+ */
+const CATEGORIES = ['Pizza', 'Burgers', 'Bowls', 'Salads', 'Drinks']
+const ITEMS = [
+  { image: pepperoni, name: 'Pepperoni, 14 in', detail: 'Hand-stretched, wood oven', price: '$16.00', position: '50% 50%' },
+  { image: burger, name: 'Double smash burger', detail: 'With pickles and fries', price: '$11.50', position: '50% 60%' },
+  { image: ramen, name: 'Tonkotsu ramen', detail: 'Soft egg, chashu', price: '$13.00', position: '50% 50%' },
+]
+const banner = await photoBackground(woodOven, { width: 912 })
+// Each item photo is about 271 wide in the browser, which is shown at 0.62: 340 covers it on a 2x screen.
+const photos = await Promise.all(ITEMS.map((item) => photoBackground(item.image, { width: 340, quality: FINE_QUALITY })))
+---
+
+<div class="sl-browser sl-oo-browser">
+  <div class="sl-browser-bar"><i></i><i></i><i></i><span>order.fennelandfire.com</span></div>
+  <div class="sl-oo-site">
+    <div class="sl-oo-top">
+      <strong>Fennel &amp; Fire</strong>
+      <span>Menu</span>
+      <span>Locations</span>
+      <span>Catering</span>
+      <em>Elm Street · Pickup at 6:35 PM</em>
+      <b>Cart, 2</b>
+    </div>
+    <div class="sl-oo-banner">
+      <div>
+        <strong>New: hot honey pie</strong>
+        <span>Order for pickup or delivery at Elm Street.</span>
+        <b>Order now</b>
+      </div>
+      <div class="sl-oo-banner-photo" style={banner}></div>
+    </div>
+    <div class="sl-oo-chips">{CATEGORIES.map((name, i) => <span class:list={{ 'is-on': i === 0 }}>{name}</span>)}</div>
+    <div class="sl-oo-items">
+      {
+        ITEMS.map((item, i) => (
+          <div class="sl-oo-item">
+            <div class="sl-oo-item-photo" style={joinStyles(photos[i], { 'background-position': item.position })} />
+            <strong>{item.name}</strong>
+            <span>{item.detail}</span>
+            <div>
+              <strong>{item.price}</strong>
+              <b>
+                <Icon name="plus" size={16} />
+              </b>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>

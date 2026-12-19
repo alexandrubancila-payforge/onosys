@@ -1,13 +1,19 @@
-/* SiteHeader.astro and CompanyMenu.astro */
+/* SiteHeader.astro and NavMenu.astro */
 
 @layer components {
+  /* The links sit just after the logo, the demo button alone on the right. */
   .header {
     position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     height: 88px;
     padding: 0 96px;
+  }
+  .header > .nav {
+    margin-left: 56px;
+  }
+  .header-demo {
+    margin-left: auto;
   }
   .nav {
     display: flex;
@@ -20,16 +26,16 @@
     transition: color 160ms ease;
   }
 
-  /* ---------- Header: light version and the Company menu ---------- */
+  /* ---------- Header: light version and the Solutions and Company menus ---------- */
 
   .header--light .nav {
     color: var(--ink);
   }
 
-  .company {
+  .nav-menu {
     position: relative;
   }
-  .company-button {
+  .nav-menu-button {
     padding: 0;
     border: 0;
     background: none;
@@ -38,14 +44,15 @@
     cursor: pointer;
     transition: color 160ms ease;
   }
-  .company-menu {
+  .nav-menu-list {
     position: absolute;
     top: calc(100% + 14px);
     left: -22px;
     z-index: 10;
     display: flex;
     flex-direction: column;
-    width: 230px;
+    width: max-content;
+    min-width: 230px;
     padding: 8px;
     border-radius: 16px;
     background: var(--white);
@@ -59,7 +66,7 @@
       transform 150ms var(--ease-out),
       visibility 0s linear 150ms;
   }
-  .company-menu.is-open {
+  .nav-menu-list.is-open {
     opacity: 1;
     visibility: visible;
     transform: none;
@@ -68,8 +75,8 @@
       transform 220ms var(--ease-out),
       visibility 0s;
   }
-  /* Keeps the menu open while the pointer crosses the gap under "Company". */
-  .company-menu::before {
+  /* Keeps the menu open while the pointer crosses the gap under its button. */
+  .nav-menu-list::before {
     content: '';
     position: absolute;
     top: -14px;
@@ -77,43 +84,63 @@
     left: 0;
     height: 14px;
   }
-  .nav .company-menu a {
-    padding: 10px 14px;
-    border-radius: 10px;
+  .nav .nav-menu-list a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 16px 7px 7px;
+    border-radius: 12px;
     font: 600 15px/22px var(--font-text);
     color: var(--ink);
-    transition: background-color 140ms ease;
+    /* The highlight leaves a row at once and fades in on the next, so two rows are never half-lit (DESIGN.md) */
+    transition: background-color 0s;
   }
-  .nav .company-menu a[aria-current='page'] {
+  .nav .nav-menu-list a[aria-current='page'] {
     color: var(--moss);
   }
-  .company-menu a:focus-visible {
+  /* The page's icon on a small mint tile, beside its name in a menu; the page being shown has a moss tile. */
+  .nav-menu-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--mint);
+    color: var(--moss);
+  }
+  [aria-current='page'] > .nav-menu-icon {
+    background: var(--moss);
+    color: var(--white);
+  }
+  .nav-menu-list a:focus-visible {
     outline-color: var(--moss);
     outline-offset: 0;
   }
-  /* The header's own links turn butter on hover. Links in the Company menu are not direct children of .nav:
-     they only get the light box below. */
+  /* The header's own links turn butter on hover. Links in a menu are not direct children of .nav: they only
+     get the light box below. */
   @media (hover: hover) and (pointer: fine) {
     .nav > a:not(.btn):hover,
-    .company-button:hover {
+    .nav-menu-button:hover {
       color: var(--butter);
     }
-    .header--light .company-button:hover,
+    .header--light .nav-menu-button:hover,
     .header--light .nav a:not(.btn):hover {
       color: var(--moss);
     }
-    .nav .company-menu a:hover {
+    .nav .nav-menu-list a:hover {
       background: var(--paper);
       color: var(--ink);
+      transition-duration: 120ms;
     }
-    .nav .company-menu a[aria-current='page']:hover {
+    .nav .nav-menu-list a[aria-current='page']:hover {
       color: var(--moss);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .company-menu,
-    .company-menu.is-open {
+    .nav-menu-list,
+    .nav-menu-list.is-open {
       transform: none;
     }
   }
@@ -121,10 +148,12 @@
   /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). */
   @container page (max-width: 1023px) {
     .header {
+      justify-content: space-between;
       height: 72px;
       padding: 0 20px;
     }
-    .nav {
+    .nav,
+    .header-demo {
       display: none;
     }
     .nav-toggle {
@@ -178,15 +207,20 @@
 
     /* The menu grows out of its button, and its links drop in one after another. Closing is quicker, and
        all at once: CLOSE_MS in SiteHeader's script hides it when it is done. */
+    /* Fixed to the window, so the band it is drawn in (overflow: hidden) can't cut a long menu off. SiteHeader's
+       script keeps it on the header: 64 below its top, 12 in from its sides. */
     .site-menu {
-      position: absolute;
-      top: 64px;
-      right: 12px;
-      left: 12px;
+      position: fixed;
+      top: var(--menu-top, 64px);
+      right: var(--menu-right, 12px);
+      left: var(--menu-left, 12px);
       z-index: 20;
       display: flex;
       flex-direction: column;
+      max-height: calc(100dvh - var(--menu-top, 64px) - 16px);
       padding: 8px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       border-radius: 16px;
       background: var(--white);
       box-shadow: var(--shadow-float);
@@ -201,6 +235,10 @@
     .site-menu[hidden] {
       display: none;
     }
+    /* The band the open menu sits in comes forward, so the sections after it don't cover the menu. */
+    .band:has(.site-menu:not([hidden])) {
+      z-index: 30;
+    }
     .site-menu.is-open {
       opacity: 1;
       transform: none;
@@ -211,6 +249,8 @@
     .site-menu > * {
       --delay: calc(60ms + var(--i, 0) * 30ms);
 
+      /* A long menu scrolls; its rows and the button keep their height. */
+      flex-shrink: 0;
       opacity: 0;
       transform: translateY(-6px);
       transition:
@@ -225,7 +265,21 @@
         transform 380ms var(--ease-out) var(--delay),
         background-color 160ms ease;
     }
+    /* The entrance holds transform, so the demo button presses with scale, which answers at once. */
+    .site-menu.is-open > .btn {
+      transition:
+        opacity 260ms ease var(--delay),
+        transform 380ms var(--ease-out) var(--delay),
+        background-color 160ms ease,
+        scale 160ms var(--ease-out);
+    }
+    .site-menu.is-open > .btn:active {
+      scale: 0.97;
+    }
     .site-menu a:not(.btn) {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       padding: 12px 14px;
       border-radius: 10px;
       font: 600 16px/24px var(--font-text);
@@ -233,6 +287,14 @@
     }
     .site-menu a[aria-current='page'] {
       color: var(--moss);
+    }
+    /* Names the group of links under it: Solutions, Company. */
+    .site-menu-label {
+      margin-top: 8px;
+      padding: 8px 14px 2px;
+      border-top: 1px solid var(--oat);
+      font: 600 13px/18px var(--font-text);
+      color: var(--slate);
     }
     .site-menu .btn {
       justify-content: center;
@@ -249,6 +311,9 @@
       .site-menu > *,
       .site-menu.is-open > * {
         transform: none;
+      }
+      .site-menu.is-open > .btn:active {
+        scale: none;
       }
       .nav-toggle-icon path,
       .nav-toggle[aria-expanded='true'] .nav-toggle-icon path {

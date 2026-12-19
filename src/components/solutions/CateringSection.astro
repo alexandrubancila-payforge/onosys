@@ -1,0 +1,43 @@
+---
+import bags from '../../assets/images/people/takeout-bags.jpg'
+import { CATERING_POINTS, CATERING_SETTINGS } from '../../data/solutions'
+import { coverWidth } from '../../lib/images'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+import Photo from '../ui/Photo.astro'
+import Checklist from './Checklist.astro'
+import InActionLink from './InActionLink.astro'
+
+const width = coverWidth(bags, { width: 600, height: 520 })
+---
+
+<Band tone="paper" class="sl-block">
+  <div class="sl-split sl-split--flip">
+    <div class="sl-side">
+      <h2 class="display" data-reveal>Customize your catering.</h2>
+      <p class="sl-body" data-reveal>Set catering-only lead times, hours, menu options and delivery areas, so every large order arrives the way your guest planned it.</p>
+      <div data-reveal>
+        <Checklist items={CATERING_POINTS} />
+      </div>
+      <div class="sl-cta" data-reveal>
+        <InActionLink />
+      </div>
+    </div>
+    <div class="sl-pic sl-ca-pic">
+      <div data-reveal="pop">
+        <Photo class="sl-ca-bags" src={bags} alt="A restaurant worker hands over takeout bags" widths={[width, width * 2]} sizes={`${width}px`} />
+      </div>
+      <div class="sl-card sl-ca-settings" data-reveal="pop" style={stagger(2)} aria-hidden="true">
+        <p class="sl-ca-settings-title">Catering at Elm Street</p>
+        {
+          CATERING_SETTINGS.map((setting) => (
+            <div class="sl-row">
+              <span class="sl-note">{setting.label}</span>
+              <span class="sl-strong">{setting.value}</span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</Band>

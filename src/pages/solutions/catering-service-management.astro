@@ -1,0 +1,35 @@
+---
+import '../../styles/pages/solutions.css'
+import cateringMenu from '../../assets/images/screens/giordanos-catering-menu.png'
+import DemoSection from '../../components/home/DemoSection.astro'
+import SiteFooter from '../../components/layout/SiteFooter.astro'
+import CateringHero from '../../components/solutions/CateringHero.astro'
+import CateringSection from '../../components/solutions/CateringSection.astro'
+import CateringVisual from '../../components/solutions/CateringVisual.astro'
+import FeatureGrid from '../../components/solutions/FeatureGrid.astro'
+import LiveSection from '../../components/solutions/LiveSection.astro'
+import { CATERING_FEATURES } from '../../data/solutions'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Catering ordering for restaurant brands | Onosys"
+  description="Catering lead times, hours, menus and delivery areas on your own ordering site, with orders sent straight to the POS and no third-party cut to pay."
+  breadcrumb="Catering"
+>
+  <CateringHero />
+  <main>
+    <CateringSection />
+    <FeatureGrid title="Catering, end to end." features={CATERING_FEATURES} visual={CateringVisual} />
+    <LiveSection
+      tone="apricot"
+      image={cateringMenu}
+      alt="Giordano’s catering menu on Onosys"
+      title="Catering on a real ordering site."
+      text="Trays and boxed lunches sit on your own site, with their own lead times, hours and delivery areas."
+      caption="Giordano’s catering menu on Onosys."
+    />
+    <DemoSection title="See how we solve catering." />
+  </main>
+  <SiteFooter />
+</BaseLayout>

@@ -1,0 +1,114 @@
+---
+import Icon from '../ui/Icon.astro'
+
+/** The small product picture on each Call center feature card. Sample guest: Lena O. ($16.00 + $6.50 = $22.50). */
+interface Props {
+  id: string
+}
+
+const { id } = Astro.props
+const LEAD_TIMES = [
+  { name: 'Downtown', time: '15 min', busy: false },
+  { name: 'Elm Street', time: '25 min', busy: true },
+  { name: 'Lakeside', time: '40 min', busy: true },
+]
+---
+
+{
+  id === 'guests' && (
+    <div class="sl-card">
+      <div class="sl-person">
+        <span class="sl-avatar">LO</span>
+        <span>
+          <span class="sl-strong">Lena O.</span>
+          <br />
+          <span class="sl-note">12 orders, usually Downtown</span>
+        </span>
+      </div>
+      <div class="sl-chips">
+        <span class="sl-chip">Pepperoni, 14 in</span>
+        <span class="sl-chip">Garlic knots</span>
+      </div>
+    </div>
+  )
+}
+{
+  id === 'find' && (
+    <>
+      <div class="sl-card sl-search">
+        <Icon name="map" size={16} />
+        Zip code: 60614
+      </div>
+      <div class="sl-card sl-rows">
+        <div class="sl-row">
+          <span class="sl-strong">Downtown, 1.2 mi</span>
+          <span class="status">Open</span>
+        </div>
+        <div class="sl-row">
+          <span>Elm Street, 2.8 mi</span>
+          <span class="status">Open</span>
+        </div>
+      </div>
+    </>
+  )
+}
+{
+  id === 'lead' && (
+    <div class="sl-card sl-rows">
+      {LEAD_TIMES.map((location) => (
+        <div class="sl-row">
+          <span class="sl-strong">{location.name}</span>
+          <span class:list={['status', { 'is-honey': location.busy }]}>{location.time}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+{
+  id === 'cti' && (
+    <div class="sl-card">
+      <div class="sl-person">
+        <span class="sl-avatar sl-avatar--mint">
+          <Icon name="phone" size={18} />
+        </span>
+        <span>
+          <span class="sl-strong">(312) 555-0148</span>
+          <br />
+          <span class="sl-note">Lena O., returning guest</span>
+        </span>
+      </div>
+      <span class="status sl-text">Guest profile opened</span>
+    </div>
+  )
+}
+{
+  id === 'zones' && (
+    <div class="sl-card">
+      <p class="sl-strong">1420 W Oak St</p>
+      <p class="sl-note">In Downtown’s delivery zone</p>
+      <div class="sl-switch-row">
+        <span>Send to Elm Street instead</span>
+        <i class="sl-switch" />
+      </div>
+    </div>
+  )
+}
+{
+  id === 'resume' && (
+    <div class="sl-card">
+      <p class="sl-note">In progress, Lena O.</p>
+      <p class="sl-ticket-line">
+        <span>Pepperoni, 14 in</span>
+        <span>$16.00</span>
+      </p>
+      <p class="sl-ticket-line">
+        <span>Garlic knots</span>
+        <span>$6.50</span>
+      </p>
+      <div class="sl-ticket-line sl-strong">
+        <span>2 items $22.50</span>
+        <span class="sl-mini-btn">Resume order</span>
+      </div>
+    </div>
+  )
+}

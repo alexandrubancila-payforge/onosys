@@ -1,0 +1,128 @@
+---
+import agent from '../../assets/images/people/agent-with-headset.jpg'
+import courier from '../../assets/images/people/courier-on-scooter.jpg'
+import chalkboard from '../../assets/images/food/pizza-promotion-chalkboard.jpg'
+import slices from '../../assets/images/food/pizza-slices-on-wood.png'
+import doordashMenu from '../../assets/images/screens/pizzas-on-doordash.jpg'
+import CallCenterWindow from '../cards/CallCenterWindow.astro'
+import { PIZZA_BUILD, PIZZA_CARDS, PIZZA_TOTAL } from '../../data/solutions'
+import { coverWidth } from '../../lib/images'
+import { formatPrice } from '../../lib/money'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+import Photo from '../ui/Photo.astro'
+import Checklist from './Checklist.astro'
+
+/** The five things pizza needs, each a colour card with its points, a product card and one of the live site's pizza photos. */
+const PHOTOS = {
+  toppings: { src: slices, alt: 'Pizza slices on a wooden board' },
+  delivery: { src: courier, alt: 'A courier on a scooter with a pizza delivery' },
+  coupons: { src: chalkboard, alt: 'A chalkboard with a pizza promotion' },
+  callCenter: { src: agent, alt: 'A call center agent with a headset' },
+  marketplaces: { src: doordashMenu, alt: 'Pizzas on a DoorDash menu' },
+}
+// Each photo covers a 360 x 360 square, so a wide one is drawn wider than 360: make its files for that width.
+const photo = (id: keyof typeof PHOTOS) => {
+  const width = coverWidth(PHOTOS[id].src, { width: 360, height: 360 })
+  return { ...PHOTOS[id], widths: [width, width * 2], sizes: `(max-width: 1023px) 90vw, ${width}px` }
+}
+const ZONES = [
+  { name: 'Zone A, 0 to 3 miles', detail: '$2.99 · 30 min · until 11:00 PM' },
+  { name: 'Zone B, 3 to 6 miles', detail: '$4.99 · 45 min · until 10:00 PM' },
+  { name: 'Lakeside', detail: 'Not delivered', blocked: true },
+]
+const COUPONS = [
+  { kind: 'AUTO APPLIED', title: '2 large pizzas for $30.00', note: 'Tuesdays, all locations' },
+  { kind: 'SHARED COUPON', title: 'SLICE10: 10% off', note: 'Weekends, Elm Street' },
+  { kind: 'ONE-TIME USE', title: '$5.00 off the next order', note: 'Sent to Lena O.' },
+]
+const MARKETS = [
+  { name: 'DoorDash', orders: 14 },
+  { name: 'Uber Eats', orders: 9 },
+  { name: 'Postmates', orders: 4 },
+  { name: 'Grubhub', orders: 6 },
+]
+---
+
+<Band tone="paper" class="sl-block">
+  <div class="sl-pz-intro">
+    <h2 class="display" data-reveal>Built for pizza.</h2>
+    <p class="lead" data-reveal>Toppings by the side, half, light or extra. Prices that follow size and crust. Delivery zones with their own prices, a discount engine for every kind of deal, a call center for the phone rush, and DoorDash and Uber Eats built in.</p>
+  </div>
+  <div class="sl-pz-cards">
+    {
+      PIZZA_CARDS.map((card) => (
+        <article class:list={['sl-pz-card', `sl-pz-card--${card.tone}`]} data-reveal="surface">
+          <div class="sl-pz-copy">
+            <h3>{card.title}</h3>
+            <Checklist items={card.points} />
+          </div>
+          {card.id === 'marketplaces' ? (
+            <div class="sl-pz-card-photo sl-pz-card-photo--marketplaces">
+              <Photo pictureClass="sl-pz-screen" {...photo(card.id)} />
+            </div>
+          ) : (
+            <Photo pictureClass={`sl-pz-card-photo sl-pz-card-photo--${card.id}`} {...photo(card.id)} />
+          )}
+          <div class="sl-pz-product" aria-hidden="true" style={stagger(2)}>
+            {card.id === 'toppings' && (
+              <div class="sl-card sl-pz-builder">
+                <p class="sl-strong">Build your pizza</p>
+                {PIZZA_BUILD.map((line) => (
+                  <div class="sl-row">
+                    <span>{line.label}</span>
+                    <span class="sl-strong">{line.price ? formatPrice(line.price) : 'Included'}</span>
+                  </div>
+                ))}
+                <div class="sl-mini-btn sl-pz-total">
+                  <span>Add to order</span>
+                  <span>{formatPrice(PIZZA_TOTAL)}</span>
+                </div>
+              </div>
+            )}
+            {card.id === 'delivery' && (
+              <div class="sl-card sl-pz-zones">
+                <p class="sl-strong">Delivery zones, Elm Street</p>
+                {ZONES.map((zone) => (
+                  <div class="sl-pz-zone">
+                    <span class:list={['status sl-strong', { 'is-honey': zone.blocked }]}>{zone.name}</span>
+                    <span class="sl-note">{zone.detail}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {card.id === 'coupons' && (
+              <div class="sl-pz-coupons">
+                {COUPONS.map((coupon) => (
+                  <div class="sl-card sl-pz-coupon">
+                    <span class="sl-mono">{coupon.kind}</span>
+                    <span class="sl-strong">{coupon.title}</span>
+                    <span class="sl-note">{coupon.note}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {card.id === 'callCenter' && (
+              <div class="sl-pz-window">
+                <CallCenterWindow />
+              </div>
+            )}
+            {card.id === 'marketplaces' && (
+              <div class="sl-card sl-pz-markets">
+                <p class="sl-strong">Marketplaces, Elm Street</p>
+                {MARKETS.map((market) => (
+                  <div class="sl-row">
+                    <span class="sl-strong sl-row-name">{market.name}</span>
+                    <span class="status">Menu in sync</span>
+                    <span class="sl-strong">{market.orders}</span>
+                  </div>
+                ))}
+                <span class="status sl-text">Pepperoni price synced to {MARKETS.length} channels</span>
+              </div>
+            )}
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</Band>

@@ -1,0 +1,38 @@
+---
+import guest from '../../assets/images/people/guest-at-cafe-table-with-phone.jpg'
+import OrderCard from '../cards/OrderCard.astro'
+import ReadyCard from '../cards/ReadyCard.astro'
+import { ORDERING_POINTS } from '../../data/solutions'
+import { coverWidth } from '../../lib/images'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+import Photo from '../ui/Photo.astro'
+import Checklist from './Checklist.astro'
+import InActionLink from './InActionLink.astro'
+
+// The arch is 400 x 540.
+const width = coverWidth(guest, { width: 400, height: 540 })
+---
+
+<Band tone="paper" class="sl-block">
+  <div class="sl-split">
+    <div class="sl-pic sl-oo-pic">
+      <div class="sl-disc sl-disc--mint sl-oo-disc" data-reveal="pop" aria-hidden="true"></div>
+      <div data-reveal style={stagger(1)}>
+        <Photo class="sl-oo-arch" src={guest} alt="A guest at a cafe table smiles at her phone" widths={[width, width * 2]} sizes={`${width}px`} />
+      </div>
+      <OrderCard class="sl-oo-order" brand="Fennel & Fire" item="Pepperoni, 14 in" price="$16.00" reveal="pop" style={stagger(3)} />
+      <ReadyCard class="sl-oo-usual" title="Reordered in one tap" place="Lena’s usual, $27.50" reveal="pop" style={stagger(4)} />
+    </div>
+    <div class="sl-side">
+      <h2 class="display" data-reveal>Your restaurant, not a template.</h2>
+      <p class="sl-body" data-reveal>Onosys Online Ordering is mobile first and built around your brand: your colors, your menu, your photos and the way your guests like to order. Not a cookie-cutter site with your logo on top.</p>
+      <div data-reveal>
+        <Checklist items={ORDERING_POINTS} columns={2} />
+      </div>
+      <div class="sl-cta" data-reveal>
+        <InActionLink />
+      </div>
+    </div>
+  </div>
+</Band>

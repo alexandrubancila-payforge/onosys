@@ -63,6 +63,8 @@ const { tone = 'paper', class: className } = Astro.props
 
 <script>
   const AUTO_MS = 6000
+  // As long as the dialog's way out in home.css (.review-dialog[data-closing]).
+  const DIALOG_CLOSE_MS = 200
 
   for (const track of document.querySelectorAll<HTMLElement>('[data-reviews]')) {
     const band = track.closest('.band')
@@ -117,10 +119,17 @@ const { tone = 'paper', class: className } = Astro.props
       })
       return best
     }
-    const go = (index: number) => track.scrollTo({ left: offsetOf(cards[index]), behavior: behavior() })
+    // The card a move is heading for, so a second click during a smooth scroll goes one further instead of
+    // aiming at the same card again. Cleared once the scroll comes to rest.
+    let target = -1
+    const go = (index: number) => {
+      target = index
+      track.scrollTo({ left: offsetOf(cards[index]), behavior: behavior() })
+    }
 
     // Once a move ends inside the copy, jump back to the same card in the first set: it looks the same.
     const settle = () => {
+      target = -1
       if (track.scrollLeft >= setWidth() - 2) jump(track.scrollLeft - setWidth())
     }
     let settleTimer = 0
@@ -133,9 +142,10 @@ const { tone = 'paper', class: className } = Astro.props
       { passive: true },
     )
 
-    const forward = () => go(Math.min(current() + 1, cards.length - 1))
+    const from = () => (target >= 0 ? target : current())
+    const forward = () => go(Math.min(from() + 1, cards.length - 1))
     const back = () => {
-      let at = current()
+      let at = from()
       if (at === 0) {
         jump(setWidth())
         at = count
@@ -179,6 +189,7 @@ const { tone = 'paper', class: className } = Astro.props
       const logo = dialog.querySelector('[data-review-dialog-logo]')
       const quote = dialog.querySelector('[data-review-dialog-quote]')
       const brand = dialog.querySelector('[data-review-dialog-brand]')
+      let closing = 0
       track.addEventListener('click', (event) => {
         const button = (event.target as Element).closest<HTMLElement>('[data-review-open]')
         const review = originals[Number(button?.dataset.reviewOpen)]
@@ -186,17 +197,36 @@ const { tone = 'paper', class: className } = Astro.props
         logo.replaceChildren(...[...(review.querySelector('.review-logo')?.childNodes ?? [])].map((node) => node.cloneNode(true)))
         quote.textContent = review.querySelector('.review-quote')?.textContent ?? ''
         brand.textContent = review.querySelector('figcaption')?.textContent ?? ''
-        dialog.showModal()
+        // Opened again while it was still closing: it stays open with the new review.
+        clearTimeout(closing)
+        closing = 0
+        dialog.removeAttribute('data-closing')
+        if (!dialog.open) dialog.showModal()
         schedule()
       })
-      dialog.querySelector('[data-review-close]')?.addEventListener('click', () => dialog.close())
+      // It closes softly (home.css, .review-dialog[data-closing]), then for real once that has played.
+      const closeSoftly = () => {
+        if (!dialog.open || closing) return
+        dialog.setAttribute('data-closing', '')
+        closing = window.setTimeout(() => {
+          closing = 0
+          dialog.removeAttribute('data-closing')
+          dialog.close()
+        }, DIALOG_CLOSE_MS)
+      }
+      dialog.querySelector('[data-review-close]')?.addEventListener('click', closeSoftly)
+      // Esc too. The browser closes it at once on a second Esc in a row, which is fine.
+      dialog.addEventListener('cancel', (event) => {
+        event.preventDefault()
+        closeSoftly()
+      })
       // A click on the dimmed page around it closes it too, like Esc. A click on the dialog's own scrollbar also
       // lands on the dialog, so only a click outside its box counts.
       dialog.addEventListener('click', (event) => {
         if (event.target !== dialog) return
         const box = dialog.getBoundingClientRect()
         const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom
-        if (!inside) dialog.close()
+        if (!inside) closeSoftly()
       })
       dialog.addEventListener('close', schedule)
     }

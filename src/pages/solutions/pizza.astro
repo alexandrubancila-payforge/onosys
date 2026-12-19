@@ -1,0 +1,21 @@
+---
+import '../../styles/pages/solutions.css'
+import DemoSection from '../../components/home/DemoSection.astro'
+import SiteFooter from '../../components/layout/SiteFooter.astro'
+import PizzaCards from '../../components/solutions/PizzaCards.astro'
+import PizzaHero from '../../components/solutions/PizzaHero.astro'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Pizza ordering software for pizza brands | Onosys"
+  description="Pizza ordering with toppings by the half, prices by size and crust, delivery zones, coupons, a call center and marketplaces, all on one Onosys platform."
+  breadcrumb="Pizza"
+>
+  <PizzaHero />
+  <main>
+    <PizzaCards />
+    <DemoSection title="Ready to serve pizza perfection?" />
+  </main>
+  <SiteFooter />
+</BaseLayout>

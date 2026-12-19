@@ -1,0 +1,107 @@
+---
+import { CHANNEL_ORDERS, POS_TICKET } from '../../data/solutions'
+import { formatPrice } from '../../lib/money'
+
+/** The small product picture on each Marketplace feature card. Sample data: Elm Street, today. */
+interface Props {
+  id: string
+}
+
+const { id } = Astro.props
+const marketplaces = CHANNEL_ORDERS.filter((channel) => !channel.own)
+const most = Math.max(...CHANNEL_ORDERS.map((channel) => channel.orders))
+const total = CHANNEL_ORDERS.reduce((sum, channel) => sum + channel.orders, 0)
+// The DoorDash and Uber Eats orders on the POS ticket further down the page.
+const [doordash, uberEats] = POS_TICKET
+const fromMarketplaces = marketplaces.reduce((sum, channel) => sum + channel.orders, 0)
+---
+
+{
+  id === 'portal' && (
+    <div class="sl-rows">
+      {marketplaces.map((market) => (
+        <div class="sl-row">
+          <span class="sl-strong sl-row-name">{market.name}</span>
+          <span class="status">Menu in sync</span>
+          <span class="sl-strong">{market.orders}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+{
+  id === 'menu' && (
+    <>
+      <div class="sl-card sl-row">
+        <span>
+          <span class="sl-strong">Double smash burger</span>
+          <br />
+          <span class="sl-note">With crinkle fries</span>
+        </span>
+        <span class="sl-strong">$11.50</span>
+      </div>
+      <span class="status">Same price on {CHANNEL_ORDERS.length} channels</span>
+    </>
+  )
+}
+{
+  id === 'pos' && (
+    <div class="sl-card sl-mono">
+      <p class="sl-strong">DOORDASH {doordash.number}</p>
+      <p class="sl-ticket-line">
+        <span>1 Smash burger</span>
+        <span>$11.50</span>
+      </p>
+      <p class="sl-ticket-line">
+        <span>1 Tonkotsu ramen</span>
+        <span>$13.00</span>
+      </p>
+      <p class="sl-ticket-line sl-strong">
+        <span>Total</span>
+        <span>{formatPrice(doordash.total)}</span>
+      </p>
+      <span class="status sl-text">In the POS, 6:12 PM</span>
+    </div>
+  )
+}
+{
+  id === 'rekey' && (
+    <div class="sl-counts">
+      <div>
+        <strong>{fromMarketplaces}</strong>
+        <span class="sl-note">marketplace orders today</span>
+      </div>
+      <div>
+        <strong class="is-moss">0</strong>
+        <span class="sl-note">typed into the POS by hand</span>
+      </div>
+    </div>
+  )
+}
+{
+  id === 'cancel' && (
+    <div class="sl-card">
+      <p class="sl-note">To Elm Street, from Onosys</p>
+      <p class="sl-strong">Uber Eats canceled order {uberEats.number}</p>
+      <p class="sl-note">{formatPrice(uberEats.total)} · canceled at 6:20 PM · nothing to make</p>
+    </div>
+  )
+}
+{
+  id === 'report' && (
+    <>
+      <div class="sl-bars">
+        {CHANNEL_ORDERS.map((channel) => (
+          <div class="sl-bar-row">
+            <span>{channel.name}</span>
+            <i class:list={{ 'is-own': channel.own }} style={{ width: `${Math.round((channel.orders / most) * 166)}px` }} />
+            <span class="sl-strong">{channel.orders}</span>
+          </div>
+        ))}
+      </div>
+      <p class="sl-note">
+        {total} orders today, {CHANNEL_ORDERS[0].orders} of them first-party
+      </p>
+    </>
+  )
+}

@@ -4,15 +4,20 @@
   .closing .wrap {
     padding: 112px 96px;
   }
-  /* Soft rings around the pin (site.tsx, ClosingArt), under the grain, like the Home pizza banner. */
+  /* Soft rings around the pin, under the grain, like the Home pizza banner. The layer spans the band (the seamless
+     look fades it as a whole); the rings sit in a 1440 frame inside it, centred like the content. */
   .closing-art {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .closing-rings {
     position: absolute;
     top: 0;
     bottom: 0;
     left: 50%;
     width: 1440px;
     margin-left: -720px;
-    pointer-events: none;
   }
   .closing--bottle .closing-ring--0 {
     opacity: 0.45;
@@ -54,13 +59,14 @@
     margin-top: 36px;
   }
 
+  /* The pin is the logo: the dot grows only under the mouse, so the mark keeps its shape while the band is read. */
   @media (hover: hover) and (pointer: fine) {
-    .closing:hover .closing-pin .pin-dot {
+    .closing-pin:hover .pin-dot {
       transform: scale(1.18);
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .closing:hover .closing-pin .pin-dot {
+    .closing-pin:hover .pin-dot {
       transform: none;
     }
   }
@@ -83,7 +89,7 @@
       width: 125px;
       height: 125px;
     }
-    .closing-art {
+    .closing-rings {
       left: 0;
       margin-left: -1062px;
       top: calc(26px - var(--pin-top));

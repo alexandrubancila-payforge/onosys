@@ -59,7 +59,7 @@ const most = Math.max(...DAYS.map((day) => day.guests))
         </svg>
         {PINS.map((pin, i) => (
           <span class:list={['hs-pin', pin.busy && 'is-busy']} style={{ left: `${pin.x}%`, top: `${pin.y}%`, ...step(0.4 + i * 0.4) }}>
-            <Pin size={30} color={pin.busy ? 'var(--bottle)' : 'var(--moss)'} ground="var(--butter)" eye="var(--butter)" dot={pin.busy ? 'var(--apricot)' : 'var(--white)'} />
+            <Pin size={30} color={pin.busy ? 'var(--bottle)' : 'var(--moss)'} dot={pin.busy ? 'var(--apricot)' : 'var(--white)'} />
           </span>
         ))}
         <span class="hs-chip hp-in" style={step(2.2)}>

@@ -1,0 +1,115 @@
+---
+import type { Feature } from '../../data/solutions'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+
+/**
+ * White cards in rows of three, each with a small product picture on top. `visual` draws the picture for a
+ * card's id: one component per page holds that page's pictures. `numbered` puts "1.", "2."… before the titles,
+ * for steps.
+ */
+interface Props {
+  title: string
+  features: Feature[]
+  visual: (props: { id: string }) => unknown
+  numbered?: boolean
+}
+
+const { title, features, visual: Visual, numbered = false } = Astro.props
+---
+
+<Band tone="paper" class="sl-block">
+  <h2 class="display" data-reveal>{title}</h2>
+  <div class:list={['sl-grid', { 'sl-grid--steps': numbered }]}>
+    {
+      features.map((feature, i) => (
+        <article class="sl-feature" data-reveal data-tilt style={stagger(i % 3)}>
+          <div class="sl-visual" aria-hidden="true">
+            <Visual id={feature.id} />
+          </div>
+          <h3>{numbered ? `${i + 1}. ${feature.title}` : feature.title}</h3>
+          <p>{feature.text}</p>
+        </article>
+      ))
+    }
+  </div>
+</Band>
+
+<script>
+  // Under a mouse the card leans a few degrees, its side under the pointer sinking a little as if pressed, and
+  // the picture in it drifts toward the pointer as if it sat above the card. It follows the pointer softly and
+  // settles back flat when the pointer leaves. Mouse only, and never when less motion is asked for.
+  const TILT = 5 // degrees at the card's edges
+  const DRIFT = 0.8 // px the picture drifts per degree of tilt
+  const LIFT = 0.015 // how much the card grows while the pointer is on it
+  const FOLLOW_MS = 120 // how softly it follows: higher is slower
+
+  const canTilt = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (canTilt) {
+    for (const card of document.querySelectorAll<HTMLElement>('[data-tilt]')) {
+      const layers = [...card.querySelectorAll<HTMLElement>('.sl-visual > *')]
+      // x and y run from -1 to 1 across the card; lift from 0 to 1.
+      const target = { x: 0, y: 0, lift: 0 }
+      const now = { x: 0, y: 0, lift: 0 }
+      let frame = 0
+      let last = 0
+
+      const draw = () => {
+        card.style.transform = `perspective(800px) rotateX(${(-now.y * TILT).toFixed(2)}deg) rotateY(${(now.x * TILT).toFixed(2)}deg) scale(${(1 + now.lift * LIFT).toFixed(4)})`
+        const drift = `translate(${(now.x * TILT * DRIFT).toFixed(2)}px, ${(now.y * TILT * DRIFT).toFixed(2)}px)`
+        for (const layer of layers) layer.style.transform = drift
+      }
+      const rest = () => {
+        card.style.removeProperty('transform')
+        for (const layer of layers) layer.style.removeProperty('transform')
+      }
+      const step = (time: number) => {
+        // Eases toward the pointer at the same speed whatever the screen's frame rate, without a jump after a stall.
+        const k = 1 - Math.exp(-(last ? Math.min(64, time - last) : 16) / FOLLOW_MS)
+        last = time
+        let moving = false
+        for (const key of ['x', 'y', 'lift'] as const) {
+          now[key] += (target[key] - now[key]) * k
+          if (Math.abs(target[key] - now[key]) > 0.001) moving = true
+          else now[key] = target[key]
+        }
+        if (moving) {
+          draw()
+          frame = requestAnimationFrame(step)
+          return
+        }
+        frame = 0
+        last = 0
+        if (target.lift) draw()
+        else rest()
+      }
+      // No will-change: the browser then redraws the text at its new size and angle, so it stays sharp.
+      const start = () => {
+        if (!frame) frame = requestAnimationFrame(step)
+      }
+
+      // Measured once per visit, not on every move: reading it right after a tilt was written forces a layout.
+      let measured: DOMRect | null = null
+      const forget = () => {
+        measured = null
+      }
+      window.addEventListener('scroll', forget, { passive: true })
+      card.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse') return
+        const box = (measured ??= card.getBoundingClientRect())
+        target.x = Math.max(-1, Math.min(1, ((event.clientX - box.left) / box.width) * 2 - 1))
+        target.y = Math.max(-1, Math.min(1, ((event.clientY - box.top) / box.height) * 2 - 1))
+        target.lift = 1
+        start()
+      })
+      card.addEventListener('pointerleave', () => {
+        forget()
+        target.x = 0
+        target.y = 0
+        target.lift = 0
+        start()
+      })
+    }
+  }
+</script>

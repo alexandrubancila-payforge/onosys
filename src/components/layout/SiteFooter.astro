@@ -1,19 +1,18 @@
 ---
 import '../../styles/components/site-footer.css'
-import { COMPANY_PAGES, CONTACT, HOME_PATHS, LEGAL_PAGES, SITE } from '../../config/site'
+import { COMPANY_PAGES, CONTACT, LEGAL_PAGES, SITE, demoHref } from '../../config/site'
 import { pagePath, withBase } from '../../lib/paths'
 import Logo from '../brand/Logo.astro'
+import TouchGround from '../brand/TouchGround.astro'
 
 const year = new Date().getFullYear()
 const path = pagePath(Astro.url)
-// As in the header, "Schedule a demo" goes to the form on a homepage and to Contact us elsewhere. The
-// section links go to the real homepage, the only one with all three sections.
-const demoHref = HOME_PATHS.includes(path) ? `${path}#demo` : '/contact-us'
+// The section links go to the real homepage, the only one with all three sections.
 const PRODUCT_LINKS = [
   { href: '/#solutions', label: 'Solutions' },
   { href: '/#features', label: 'Features' },
   { href: '/#news', label: 'Resources' },
-  { href: demoHref, label: 'Schedule a demo' },
+  { href: demoHref(path), label: 'Schedule a demo' },
 ]
 const COLUMNS = [
   { id: 'footer-product', title: 'Product', links: PRODUCT_LINKS },
@@ -22,10 +21,11 @@ const COLUMNS = [
 ---
 
 <footer class="band footer">
+  <TouchGround />
   <div class="wrap">
     <div class="footer-main">
       <div class="footer-brand">
-        <Logo ground="var(--deep)" small />
+        <Logo small />
         <p class="footer-pitch">{SITE.description}</p>
         <a class="footer-phone" href={CONTACT.phoneHref}>{CONTACT.phoneLabel}</a>
         <a class="footer-email" href={`mailto:${CONTACT.supportEmail}`}>{CONTACT.supportEmail}</a>

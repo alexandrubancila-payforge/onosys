@@ -16,27 +16,21 @@ import HeroSide from './HeroSide.astro'
 
 <section class="band band--moss hero" id="top" data-hero>
   <div class="wrap">
-    <svg class="hero-rings" width="900" height="900" viewBox="0 0 900 900" aria-hidden="true">
-      <circle cx="450" cy="450" r="450" fill="var(--moss-soft)"></circle>
-      <circle cx="450" cy="450" r="300" fill="var(--moss)"></circle>
-      <circle cx="866" cy="108" r="150" fill="var(--moss)"></circle>
-      <circle cx="986" cy="289" r="150" fill="var(--moss)"></circle>
-    </svg>
     <ShaderGround />
-    <SiteHeader ground="var(--moss)" />
+    <SiteHeader />
     <div class="hero-row">
       <div class="hero-copy">
-        <h1 class="display display--76 on-dark" data-reveal>
+        <h1 class="display display--76 on-dark" data-enter>
           The enterprise
           <br />
           ordering platform
           <br />
           for restaurants.
         </h1>
-        <p class="lead lead--mint" data-reveal style={stagger(1)}>
+        <p class="lead lead--mint" data-enter style={stagger(1)}>
           Online ordering on your own website and app, plus marketplaces, call center and catering, for brands with 10 to 1,500 locations.
         </p>
-        <div class="actions" data-reveal style={stagger(2)}>
+        <div class="actions" data-enter style={stagger(2)}>
           <a class="btn btn--butter" href="#demo">Schedule a demo</a>
           <a class="btn btn--outline" href="#solutions">See the solutions</a>
         </div>
@@ -48,7 +42,7 @@ import HeroSide from './HeroSide.astro'
       <div class="hero-product" data-hero-product>
         <div class="hero-app">
           <div class="hero-rail" role="group" aria-label="What Onosys does">
-            <Pin size={24} color="var(--moss)" ground="var(--paper)" eye="var(--paper)" dot="var(--butter)" />
+            <Pin size={24} color="var(--moss)" dot="var(--butter)" />
             {
               HERO_SLIDES.map((slide, i) => (
                 <button class="hero-rail-item" type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-hero-place={i}>
@@ -72,7 +66,7 @@ import HeroSide from './HeroSide.astro'
           </div>
         </div>
         <span class="hero-tag hero-tag--team" aria-hidden="true">
-          <Pin size={16} color="var(--moss)" ground="var(--mint)" eye="var(--mint)" dot="var(--butter)" />
+          <Icon name="team" size={14} />
           Your team, on Onosys
         </span>
         <HeroPhone />
@@ -152,7 +146,16 @@ import HeroSide from './HeroSide.astro'
     }).observe(product)
 
     // A little depth under a mouse: the widget and the card drift against the window as the pointer moves.
+    // The values are set on the moving parts themselves, not on the product around them: a custom property set
+    // on a parent restyles everything inside it on every frame.
     if (finePointer && !still) {
+      const movers = [...product.querySelectorAll<HTMLElement>('.hero-app, .hero-tag--team, .hero-phone, .hero-extras .hero-side, .hero-extras .hero-ready')]
+      const drift = (x: string, y: string) => {
+        for (const mover of movers) {
+          mover.style.setProperty('--mx', x)
+          mover.style.setProperty('--my', y)
+        }
+      }
       let frame = 0
       hero.addEventListener('pointermove', (event) => {
         if (frame) return
@@ -161,14 +164,10 @@ import HeroSide from './HeroSide.astro'
           const box = product.getBoundingClientRect()
           const x = (event.clientX - (box.left + box.width / 2)) / (hero.clientWidth / 2)
           const y = (event.clientY - (box.top + box.height / 2)) / (hero.clientHeight / 2)
-          product.style.setProperty('--mx', Math.max(-1, Math.min(1, x)).toFixed(3))
-          product.style.setProperty('--my', Math.max(-1, Math.min(1, y)).toFixed(3))
+          drift(Math.max(-1, Math.min(1, x)).toFixed(3), Math.max(-1, Math.min(1, y)).toFixed(3))
         })
       })
-      hero.addEventListener('pointerleave', () => {
-        product.style.setProperty('--mx', '0')
-        product.style.setProperty('--my', '0')
-      })
+      hero.addEventListener('pointerleave', () => drift('0', '0'))
     }
   }
 </script>

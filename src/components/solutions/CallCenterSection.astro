@@ -1,0 +1,35 @@
+---
+import agent from '../../assets/images/people/agent-with-headset.jpg'
+import ReadyCard from '../cards/ReadyCard.astro'
+import { CALL_CENTER_POINTS } from '../../data/solutions'
+import { coverWidth } from '../../lib/images'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+import Photo from '../ui/Photo.astro'
+import Checklist from './Checklist.astro'
+import InActionLink from './InActionLink.astro'
+
+const width = coverWidth(agent, { width: 440, height: 440 })
+---
+
+<Band tone="paper" class="sl-block">
+  <div class="sl-split">
+    <div class="sl-pic sl-cc-pic">
+      <div class="sl-disc sl-disc--butter sl-cc-disc" data-reveal="pop" aria-hidden="true"></div>
+      <div data-reveal style={stagger(1)}>
+        <Photo class="sl-cc-photo" src={agent} alt="A call center agent with a headset takes an order" widths={[width, width * 2]} sizes={`${width}px`} />
+      </div>
+      <ReadyCard class="sl-cc-guest" title="Same guest account" place="Favorites online and by phone" reveal="pop" style={stagger(3)} />
+    </div>
+    <div class="sl-side">
+      <h2 class="display" data-reveal>One more way in for every order.</h2>
+      <p class="sl-body" data-reveal>The call center gives your brand one more channel for digital orders, whether staff answer the phone at a location or agents work in a call center.</p>
+      <div data-reveal>
+        <Checklist items={CALL_CENTER_POINTS} />
+      </div>
+      <div class="sl-cta" data-reveal>
+        <InActionLink />
+      </div>
+    </div>
+  </div>
+</Band>

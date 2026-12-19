@@ -1,0 +1,23 @@
+---
+import pepperoni from '../../assets/images/food/pepperoni-pizza.jpg'
+import OrderCard from '../cards/OrderCard.astro'
+import { PIZZA_TOTAL } from '../../data/solutions'
+import { formatPrice } from '../../lib/money'
+import { stagger } from '../../lib/motion'
+import { withBase } from '../../lib/paths'
+import Band from '../ui/Band.astro'
+import Photo from '../ui/Photo.astro'
+---
+
+<Band tone="paper" class="sl-block">
+  <div class="sl-pizza-promo" data-reveal="surface">
+    <div class="sl-pizza-ring" aria-hidden="true"></div>
+    <Photo class="sl-pizza-photo" src={pepperoni} alt="A pepperoni pizza seen from above" widths={[460, 920]} sizes="460px" />
+    <div class="sl-pizza-copy">
+      <h2 class="display">Built for pizza, too.</h2>
+      <p>Onosys is built for pizza: orders, delivery and menus, with toppings by the half, every size and crust, delivery zones and deals that run themselves.</p>
+      <a class="btn btn--moss" href={withBase('/solutions/pizza')}>See pizza ordering</a>
+    </div>
+    <OrderCard class="sl-pizza-order" brand="Fennel & Fire" item="Half and half, 16 in" price={formatPrice(PIZZA_TOTAL)} reveal="pop" style={stagger(2)} />
+  </div>
+</Band>

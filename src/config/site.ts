@@ -1,3 +1,5 @@
+import type { IconName } from '../lib/icons'
+
 /** Site-wide settings. Everything that more than one page needs to agree on lives here. */
 export const SITE = {
   name: 'Onosys',
@@ -23,13 +25,30 @@ export const CONTACT = {
   jobsEmail: 'jobs@onosys.com',
 }
 
+/** A page in one of the header menus, with the icon drawn beside its name. */
+export interface MenuPage {
+  path: string
+  label: string
+  icon: IconName
+}
+
 /** The pages under "Company" in the header, in menu order. */
 export const COMPANY_PAGES = [
-  { path: '/about-us', label: 'About us' },
-  { path: '/onosys-in-action', label: 'Onosys in action' },
-  { path: '/careers', label: 'Careers' },
-  { path: '/contact-us', label: 'Contact us' },
-]
+  { path: '/about-us', label: 'About us', icon: 'building' },
+  { path: '/onosys-in-action', label: 'Onosys in action', icon: 'trend' },
+  { path: '/careers', label: 'Careers', icon: 'briefcase' },
+  { path: '/contact-us', label: 'Contact us', icon: 'mail' },
+] satisfies MenuPage[]
+
+/** The pages under "Solutions" in the header, in menu order. The URLs are the live onosys.com's, so links keep working. */
+export const SOLUTION_PAGES = [
+  { path: '/solutions/ordering', label: 'Online ordering', icon: 'device' },
+  { path: '/solutions/marketplace', label: 'Marketplace management', icon: 'store' },
+  { path: '/solutions/call-center-technology', label: 'Call center', icon: 'headset' },
+  { path: '/solutions/catering-service-management', label: 'Catering', icon: 'cloche' },
+  { path: '/solutions/delivery', label: 'Delivery', icon: 'truck' },
+  { path: '/solutions/pizza', label: 'Pizza', icon: 'pizza' },
+] satisfies MenuPage[]
 
 /**
  * The legal pages, linked from the footer. Their text is in src/data/legal/: Privacy and Terms copied from the
@@ -52,16 +71,39 @@ export const TRACKING = {
 }
 
 /**
- * Homepage takes. A is the real homepage; B, C and D are design previews kept out of search. `inSwitcher` says
- * whether the switcher offers it: C is hidden there (Daniel, 2026-12-18) but its page still opens by URL.
+ * Site versions, each named for its homepage. D is the real homepage, at `/`, and the default look of every page
+ * (Daniel, 2026-12-19); A, B and C are design previews kept out of search. A version is a homepage and a look for
+ * every other page: `classic` is the coloured bands of the Figma pages, `seamless` (D) is one paper ground with
+ * the dark sections as rounded islands (styles/seamless.css).
+ * `inSwitcher` says whether the switcher offers it: C is hidden there (Daniel, 2026-12-18) but its page still
+ * opens by URL. `hasHomeSections`: its homepage has A's sections (#solutions, #features, #news), so links to
+ * them can land there instead of on A.
  */
 export const HOME_VARIANTS = [
-  { id: 'a', name: 'Product first', path: '/', inSwitcher: true },
-  { id: 'b', name: 'Bento', path: '/preview/home-b', inSwitcher: true },
-  { id: 'c', name: 'Editorial', path: '/preview/home-c', inSwitcher: false },
-  { id: 'd', name: 'Seamless', path: '/preview/home-d', inSwitcher: true },
+  { id: 'a', name: 'Product first', path: '/preview/home-a', look: 'classic', inSwitcher: true, hasHomeSections: true },
+  { id: 'b', name: 'Bento', path: '/preview/home-b', look: 'classic', inSwitcher: true, hasHomeSections: false },
+  { id: 'c', name: 'Editorial', path: '/preview/home-c', look: 'classic', inSwitcher: false, hasHomeSections: false },
+  { id: 'd', name: 'Seamless', path: '/', look: 'seamless', inSwitcher: true, hasHomeSections: true },
 ] as const
 
 export type HomeVariant = (typeof HOME_VARIANTS)[number]['id']
 
-export const HOME_PATHS: string[] = HOME_VARIANTS.map((variant) => variant.path)
+/** The version a visitor gets until they pick another in the switcher: its homepage is at `/`. */
+export const DEFAULT_VERSION: HomeVariant = 'd'
+
+/** Where the browser keeps the version picked in the switcher (local storage, never a cookie). */
+export const VERSION_STORAGE_KEY = 'onosys-version'
+
+/** Whether the page at `path` is one of the homepages. */
+export function isHomePath(path: string): boolean {
+  return HOME_VARIANTS.some((variant) => variant.path === path)
+}
+
+/**
+ * Where "Schedule a demo" goes from the page at `path`, in the header and the footer: the form at the end of the
+ * page on the homepages and the Solutions pages, Contact us elsewhere.
+ */
+export function demoHref(path: string): string {
+  const endsInDemo = isHomePath(path) || SOLUTION_PAGES.some((page) => page.path === path)
+  return endsInDemo ? `${path}#demo` : '/contact-us'
+}

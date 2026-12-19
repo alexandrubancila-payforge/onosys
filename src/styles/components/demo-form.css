@@ -37,7 +37,9 @@
     background: var(--white);
     font: 400 16px/24px var(--font-text);
     color: var(--ink);
-    transition: border-color 160ms ease;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
   }
   /* Lighter than what is typed, so an example never reads as an answer, and still 4.9:1 on white. Firefox
      fades placeholders by default: opacity 1 keeps the colour the same everywhere. */
@@ -64,6 +66,16 @@
   .field-error:empty {
     display: none;
   }
+  /* A message drops in under its field instead of appearing at once */
+  .field-error:not(:empty) {
+    animation: field-error-in 200ms var(--ease-out);
+  }
+  @keyframes field-error-in {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
   .demo-submit {
     width: 100%;
     margin-top: 8px;
@@ -85,7 +97,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .demo-done {
+    .demo-done,
+    .field-error:not(:empty) {
       animation: fade 200ms ease backwards;
     }
   }
