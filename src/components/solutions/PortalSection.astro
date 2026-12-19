@@ -1,0 +1,69 @@
+---
+import { MARKETPLACES, POS_TICKET, POS_TOTAL } from '../../data/solutions'
+import { formatPrice } from '../../lib/money'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+import Icon from '../ui/Icon.astro'
+import LogoImage from '../ui/LogoImage.astro'
+import InActionLink from './InActionLink.astro'
+---
+
+<Band tone="paper" class="sl-block">
+  <div class="sl-split sl-split--flip">
+    <div class="sl-side">
+      <h2 class="display" data-reveal>One portal instead of four tablets.</h2>
+      <p class="sl-body" data-reveal>Every marketplace order lands in your point of sale and prints at the line, like any other order. Nobody re-types an order, and the tablets come off the counter.</p>
+      <div class="sl-cta" data-reveal>
+        <InActionLink />
+      </div>
+    </div>
+    <!-- Before: four tablets on the counter, each pinging with its own new order. After: the same four orders
+         print as one ticket in the point of sale. -->
+    <div class="sl-tray sl-tray--mint sl-portal" data-reveal="pop" aria-hidden="true">
+      <div class="sl-portal-before">
+        <p class="sl-portal-label">Before</p>
+        <div class="sl-tablets">
+          {
+            MARKETPLACES.map(({ logo }, i) => (
+              <div class="sl-tablet" style={stagger(i)}>
+                <div class="sl-tablet-screen">
+                  <LogoImage src={logo} alt="" maxWidth={84} maxHeight={40} />
+                  <span class="sl-tablet-ping">New order</span>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+        <p class="sl-note">Four tablets, four menus to keep up to date.</p>
+      </div>
+      <span class="sl-portal-arrow">
+        <Icon name="next" color="var(--ink)" size={18} />
+      </span>
+      <div>
+        <p class="sl-portal-label">With Onosys</p>
+        <div class="sl-printer"></div>
+        <div class="sl-printer-paper">
+          <div class="sl-pos-ticket sl-mono">
+            <p class="sl-strong">ELM STREET · POS</p>
+            <p>Today, 6:12 PM</p>
+            <hr />
+            {
+              POS_TICKET.map((line) => (
+                <p class="sl-ticket-line">
+                  <span>{line.number}</span>
+                  <span>{line.channel}</span>
+                  <span>{formatPrice(line.total)}</span>
+                </p>
+              ))
+            }
+            <hr />
+            <p class="sl-ticket-line sl-strong">
+              <span>{POS_TICKET.length} orders</span>
+              <span>{formatPrice(POS_TOTAL)}</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</Band>

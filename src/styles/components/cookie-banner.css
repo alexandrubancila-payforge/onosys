@@ -24,6 +24,22 @@
   .cookies[hidden] {
     display: none;
   }
+  /* After a choice it sinks away (CookieBanner sets data-leaving, then hidden once this has played). */
+  .cookies[data-leaving] {
+    pointer-events: none;
+    animation: cookies-out 180ms var(--ease-out) forwards;
+  }
+  @keyframes cookies-out {
+    to {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes cookies-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
   .cookies:focus {
     outline: none;
   }
@@ -72,6 +88,9 @@
   @media (prefers-reduced-motion: reduce) {
     .cookies {
       animation: fade 200ms ease backwards;
+    }
+    .cookies[data-leaving] {
+      animation: cookies-fade-out 180ms ease forwards;
     }
   }
 

@@ -1,0 +1,25 @@
+---
+import OrderingPhone from '../cards/OrderingPhone.astro'
+import ReadyCard from '../cards/ReadyCard.astro'
+import { HERO_GLOWS } from '../../data/solutions'
+import { stagger } from '../../lib/motion'
+import OrderingBrowser from './OrderingBrowser.astro'
+import SolutionHero from './SolutionHero.astro'
+---
+
+<SolutionHero
+  title="Online ordering in your own brand."
+  text="A mobile-first ordering site and app that look like your restaurant, not a template with your logo on top. Your menu, your guests, every location."
+  glows={HERO_GLOWS.ordering}
+  artClass="sl-oo-art"
+>
+  <span class="badge sl-tag sl-tag--butter sl-oo-tag-site" data-enter style={stagger(2)} aria-hidden="true">Your website</span>
+  <div class="sl-oo-window" data-enter style={stagger(1)} aria-hidden="true">
+    <OrderingBrowser />
+  </div>
+  <span class="badge sl-tag sl-tag--mint sl-oo-tag-app" data-enter style={stagger(4)} aria-hidden="true">Your app</span>
+  <div class="sl-oo-phone" data-enter="pop" style={stagger(3)} aria-hidden="true">
+    <OrderingPhone />
+  </div>
+  <ReadyCard class="sl-oo-sent" title="Sent to the POS" place="Order #487, $27.50" enter="pop" style={stagger(5)} />
+</SolutionHero>

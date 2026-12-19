@@ -32,16 +32,21 @@ import Grain from './Grain.astro'
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  for (const ground of document.querySelectorAll<HTMLElement>('[data-shader-ground]')) {
-    const target = ground.firstElementChild
-    if (!(target instanceof HTMLElement)) continue
-    try {
-      // Frame 4000 starts it mid-flow, and is the still frame under reduced motion. Rendered at 1x and at
-      // most 2.4 million pixels: a soft gradient needs no more.
-      new ShaderMount(target, meshGradientFragmentShader, UNIFORMS, undefined, still ? 0 : SPEED, 4000, 1, 2_400_000)
-      ground.classList.add('is-live')
-    } catch {
-      // No WebGL 2: the band keeps its flat colour and the still grain.
+  const mount = () => {
+    for (const ground of document.querySelectorAll<HTMLElement>('[data-shader-ground]')) {
+      const target = ground.firstElementChild
+      if (!(target instanceof HTMLElement)) continue
+      try {
+        // Frame 4000 starts it mid-flow, and is the still frame under reduced motion. Rendered at 1x and at
+        // most 2.4 million pixels: a soft gradient needs no more.
+        new ShaderMount(target, meshGradientFragmentShader, UNIFORMS, undefined, still ? 0 : SPEED, 4000, 1, 2_400_000)
+        ground.classList.add('is-live')
+      } catch {
+        // No WebGL 2: the band keeps its flat colour and the still grain.
+      }
     }
   }
+  // Started after the first frame: compiling the shader holds up the page's other scripts, and the ground fades
+  // in slowly anyway.
+  requestAnimationFrame(() => setTimeout(mount, 0))
 </script>

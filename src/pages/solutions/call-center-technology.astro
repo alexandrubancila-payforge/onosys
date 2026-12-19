@@ -1,0 +1,37 @@
+---
+import '../../styles/pages/solutions.css'
+import callCenterApp from '../../assets/images/screens/call-center-app.png'
+import DemoSection from '../../components/home/DemoSection.astro'
+import SiteFooter from '../../components/layout/SiteFooter.astro'
+import CallCenterHero from '../../components/solutions/CallCenterHero.astro'
+import CallCenterSection from '../../components/solutions/CallCenterSection.astro'
+import CallCenterVisual from '../../components/solutions/CallCenterVisual.astro'
+import FeatureGrid from '../../components/solutions/FeatureGrid.astro'
+import LiveSection from '../../components/solutions/LiveSection.astro'
+import UnansweredCalls from '../../components/solutions/UnansweredCalls.astro'
+import { CALL_CENTER_FEATURES } from '../../data/solutions'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Call center ordering for restaurants | Onosys"
+  description="A web app for staff and call center agents to take phone orders with the same menus, guest accounts and integrations as your Onosys online ordering."
+  breadcrumb="Call center"
+>
+  <CallCenterHero />
+  <main>
+    <CallCenterSection />
+    <FeatureGrid title="Built for the phone." features={CALL_CENTER_FEATURES} visual={CallCenterVisual} />
+    <LiveSection
+      tone="butter"
+      image={callCenterApp}
+      alt="The Onosys call center app, taking a phone order"
+      title="The screen your agents use."
+      text="Agents find the guest, build the order and send it to the right location, all in one screen."
+      caption="The Onosys call center app, taking a phone order."
+    />
+    <UnansweredCalls />
+    <DemoSection title="Streamline guest orders." />
+  </main>
+  <SiteFooter />
+</BaseLayout>

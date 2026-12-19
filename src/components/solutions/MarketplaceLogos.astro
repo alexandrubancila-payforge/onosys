@@ -1,0 +1,21 @@
+---
+import { MARKETPLACES } from '../../data/solutions'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+import LogoImage from '../ui/LogoImage.astro'
+---
+
+<Band tone="paper" class="sl-block">
+  <h2 class="sl-h3" data-reveal>On every marketplace your guests use.</h2>
+  <p class="lead sl-sub" data-reveal>Menus, prices and orders for all four, managed from one Onosys portal.</p>
+  <ul class="sl-markets">
+    {
+      MARKETPLACES.map((market, i) => (
+        <li data-reveal="pop" style={stagger(i)}>
+          <LogoImage src={market.logo} alt={market.name} maxWidth={160} maxHeight={160} />
+          <span class="status">Menu in sync</span>
+        </li>
+      ))
+    }
+  </ul>
+</Band>

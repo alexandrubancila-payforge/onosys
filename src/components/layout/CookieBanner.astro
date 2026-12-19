@@ -83,7 +83,13 @@ const live = SITE.indexable && import.meta.env.PUBLIC_NOINDEX !== 'true'
       }
     }
 
+    // As long as the way out in cookie-banner.css (.cookies[data-leaving]).
+    const LEAVE_MS = 180
+    let leaving = 0
+
     const open = (from: HTMLElement | null) => {
+      clearTimeout(leaving)
+      banner.removeAttribute('data-leaving')
       opener = from
       if (now) now.textContent = choice ? `Right now, cookies are ${choice}.` : ''
       banner.hidden = false
@@ -91,7 +97,11 @@ const live = SITE.indexable && import.meta.env.PUBLIC_NOINDEX !== 'true'
     }
 
     const close = () => {
-      banner.hidden = true
+      banner.setAttribute('data-leaving', '')
+      leaving = window.setTimeout(() => {
+        banner.hidden = true
+        banner.removeAttribute('data-leaving')
+      }, LEAVE_MS)
       opener?.focus()
       opener = null
     }

@@ -181,6 +181,12 @@
     background: transparent;
     color: var(--paper);
   }
+  /* The outline button on paper. */
+  .btn--outline-ink {
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+  }
   .btn--small {
     height: 44px;
     padding: 0 18px;
@@ -219,6 +225,10 @@
     .btn--outline:hover {
       background: var(--paper);
       color: var(--moss);
+    }
+    .btn--outline-ink:hover {
+      background: var(--ink);
+      color: var(--paper);
     }
     .text-link:hover {
       color: var(--bottle);
@@ -324,6 +334,15 @@
     animation-name: turn;
     animation-duration: 900ms;
   }
+  /* A first screen plays its entrance as soon as the page shows, without waiting for the scripts: data-enter
+     takes the same names and stagger as data-reveal. */
+  [data-enter] {
+    animation: rise 600ms var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * var(--stagger));
+  }
+  [data-enter='pop'] {
+    animation-name: pop;
+  }
 
   @keyframes rise {
     from {
@@ -408,7 +427,8 @@
     html {
       scroll-behavior: auto;
     }
-    [data-reveal].is-in {
+    [data-reveal].is-in,
+    [data-enter] {
       animation: fade 200ms ease backwards;
     }
     .btn:active {

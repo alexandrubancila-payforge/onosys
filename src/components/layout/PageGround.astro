@@ -1,0 +1,68 @@
+---
+import '../../styles/components/page-ground.css'
+
+/**
+ * The paper ground behind every page in the seamless look: a fine paper grain and a soft butter-and-mint light
+ * that drifts after the mouse. One fixed layer behind the page, so it shows where the paper shows and never on
+ * the dark islands or the cards. On touch screens and under reduced motion the light rests at the top right.
+ */
+---
+
+<div class="page-ground" aria-hidden="true">
+  <div class="page-ground-light" data-page-light></div>
+</div>
+
+<script>
+  const light = document.querySelector<HTMLElement>('[data-page-light]')
+  const follows = window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (light) {
+    // Where the mouse is (target) and where the light is (now), as 0 to 1 of the window. The light eases after
+    // the mouse over about a quarter of a second, and only runs frames while it is still moving.
+    const REST = { x: 0.78, y: 0.18 }
+    const FOLLOW_MS = 260
+    const target = { ...REST }
+    const now = { ...REST }
+    let frame = 0
+    let last = 0
+
+    const place = () => {
+      light.style.transform = `translate(${now.x * window.innerWidth}px, ${now.y * window.innerHeight}px) translate(-50%, -50%)`
+    }
+    const step = (time: number) => {
+      const dt = last ? Math.min(64, time - last) : 16
+      last = time
+      const k = 1 - Math.exp(-dt / FOLLOW_MS)
+      now.x += (target.x - now.x) * k
+      now.y += (target.y - now.y) * k
+      place()
+      if (Math.abs(target.x - now.x) + Math.abs(target.y - now.y) > 0.0005) frame = requestAnimationFrame(step)
+      else {
+        frame = 0
+        last = 0
+      }
+    }
+    const follow = () => {
+      if (!frame) frame = requestAnimationFrame(step)
+    }
+
+    place()
+    window.addEventListener('resize', place)
+    if (follows) {
+      window.addEventListener(
+        'pointermove',
+        (event) => {
+          if (event.pointerType !== 'mouse') return
+          target.x = event.clientX / window.innerWidth
+          target.y = event.clientY / window.innerHeight
+          follow()
+        },
+        { passive: true },
+      )
+      document.documentElement.addEventListener('pointerleave', () => {
+        Object.assign(target, REST)
+        follow()
+      })
+    }
+  }
+</script>

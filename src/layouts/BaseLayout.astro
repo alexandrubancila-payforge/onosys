@@ -5,12 +5,16 @@ import '@fontsource/ibm-plex-mono/500.css'
 import '@fontsource/ibm-plex-mono/600.css'
 import '../styles/tokens.css'
 import '../styles/base.css'
+import '../styles/seamless.css'
 import bricolageFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url'
 import instrumentFont from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url'
 import CookieBanner from '../components/layout/CookieBanner.astro'
-import { SITE } from '../config/site'
+import PageGround from '../components/layout/PageGround.astro'
+import VersionSwitcher from '../components/layout/VersionSwitcher.astro'
+import { HOME_VARIANTS, type HomeVariant, SITE, VERSION_STORAGE_KEY } from '../config/site'
 import { pagePath, withBase } from '../lib/paths'
 import { breadcrumbs, graph, organization, robotsContent, webPage, website } from '../lib/seo'
+import { lookOf } from '../lib/version'
 
 /**
  * Every page renders inside this layout. It writes the <head> (title, description, canonical, robots,
@@ -32,14 +36,18 @@ interface Props {
    * `fixed`: always the 1440 design, scaled to the window (previews without a phone layout).
    */
   layout?: 'responsive' | 'fixed'
+  /** The site version this homepage is (config/site.ts). Leave out on every other page: they take the version picked last. */
+  version?: HomeVariant
 }
 
-const { title, description, breadcrumb, pageType = 'WebPage', noindex = false, layout = 'responsive' } = Astro.props
+const { title, description, breadcrumb, pageType = 'WebPage', noindex = false, layout = 'responsive', version } = Astro.props
 
 const path = pagePath(Astro.url)
 const url = new URL(path, Astro.site).href
 const robots = robotsContent({ launched: SITE.indexable, noindex, previewCopy: import.meta.env.PUBLIC_NOINDEX === 'true' })
 const socialImage = new URL('/social-card.jpg', Astro.site).href
+// The looks the switcher can pick, for the script that sets the look before first paint.
+const switcherLooks = Object.fromEntries(HOME_VARIANTS.filter((variant) => variant.inSwitcher).map((variant) => [variant.id, variant.look]))
 
 // Pages kept out of search for good (404, previews) get no canonical and no structured data.
 const structuredData = noindex
@@ -58,7 +66,7 @@ const structuredData = noindex
 ---
 
 <!doctype html>
-<html lang="en" data-layout={layout}>
+<html lang="en" data-layout={layout} data-version={version} data-look={lookOf(version)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -85,7 +93,7 @@ const structuredData = noindex
 
     <!-- Cascade order for every stylesheet, whatever order the bundler emits them in: later layers win. -->
     <style is:inline>
-      @layer tokens, base, components, pages, preview;
+      @layer tokens, base, components, pages, look, preview;
     </style>
     <link rel="preload" href={bricolageFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={instrumentFont} as="font" type="font/woff2" crossorigin />
@@ -107,10 +115,28 @@ const structuredData = noindex
         new ResizeObserver(fit).observe(root)
       })()
     </script>
+    <!-- Before first paint: the site version. A homepage is its own version and remembers it; every other page
+         takes the version picked last, so it never shows the wrong look first. Without storage: the built look,
+         the default version's (D, seamless). -->
+    <script is:inline define:vars={{ looks: switcherLooks, key: VERSION_STORAGE_KEY }}>
+      const root = document.documentElement
+      try {
+        const own = root.dataset.version
+        const picked = own ?? localStorage.getItem(key)
+        if (own && Object.hasOwn(looks, own)) localStorage.setItem(key, own)
+        if (!own && picked && Object.hasOwn(looks, picked)) {
+          root.dataset.version = picked
+          root.dataset.look = looks[picked]
+        }
+      } catch {
+        // Storage blocked: the page keeps the look it was built with.
+      }
+    </script>
   </head>
   <body>
+    <PageGround />
     <div class="page"><slot /></div>
-    <slot name="overlay" />
+    <VersionSwitcher current={version} />
     <CookieBanner />
 
     <script>

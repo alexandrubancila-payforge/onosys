@@ -1,0 +1,39 @@
+---
+// The homepage's stylesheet for the feature-story pictures in "Everything a location needs".
+import '../../styles/pages/home.css'
+import '../../styles/pages/solutions.css'
+import giordanos from '../../assets/images/screens/giordanos-ordering-site.png'
+import DemoSection from '../../components/home/DemoSection.astro'
+import SiteFooter from '../../components/layout/SiteFooter.astro'
+import BrandReviews from '../../components/solutions/BrandReviews.astro'
+import BrandSection from '../../components/solutions/BrandSection.astro'
+import LiveSection from '../../components/solutions/LiveSection.astro'
+import NeedsSection from '../../components/solutions/NeedsSection.astro'
+import OrderingHero from '../../components/solutions/OrderingHero.astro'
+import PizzaPromo from '../../components/solutions/PizzaPromo.astro'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Online ordering for restaurant brands | Onosys"
+  description="Branded, mobile-first online ordering for restaurant brands with many locations: your own website and app, your menu and your guests, at every location."
+  breadcrumb="Online ordering"
+>
+  <OrderingHero />
+  <main>
+    <BrandSection />
+    <NeedsSection />
+    <LiveSection
+      tone="apricot"
+      image={giordanos}
+      alt="Giordano’s ordering site on a laptop and a phone"
+      title="Already running for real brands."
+      text="Brands with 10 to 1,500 locations take orders on Onosys every day, on their own website and app, in their own colors."
+      caption="Giordano’s ordering site, on a laptop and a phone."
+    />
+    <BrandReviews title="What brands say about ordering." brands={['Pizza Ranch', 'Winking Lizard Tavern']} label="Online ordering" />
+    <PizzaPromo />
+    <DemoSection />
+  </main>
+  <SiteFooter />
+</BaseLayout>

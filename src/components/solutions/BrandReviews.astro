@@ -1,0 +1,44 @@
+---
+import { REVIEWS } from '../../data/brands'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+import LogoImage from '../ui/LogoImage.astro'
+
+/**
+ * Reviews from onosys.com (reworded, in data/brands.ts) of the product the page is about: two cards side by
+ * side, or one wide card. `label` names the product beside each brand.
+ */
+interface Props {
+  title: string
+  brands: string[]
+  label: string
+}
+
+const { title, brands, label } = Astro.props
+const reviews = brands.map((brand) => {
+  const review = REVIEWS.find((item) => item.brand === brand)
+  if (!review) throw new Error(`No review from ${brand} in data/brands.ts`)
+  return review
+})
+const wide = reviews.length === 1
+---
+
+<Band tone="paper" class="sl-block">
+  <h2 class="display" data-reveal>{title}</h2>
+  <div class:list={['sl-reviews', { 'sl-reviews--wide': wide }]}>
+    {
+      reviews.map((review, i) => (
+        <figure class="sl-review" data-reveal style={stagger(i)}>
+          <div class="sl-review-logo">
+            <LogoImage src={review.logo} alt={review.brand} maxWidth={160} maxHeight={wide ? 56 : 64} />
+          </div>
+          <blockquote>“{review.text}”</blockquote>
+          <figcaption>
+            <strong>{review.brand}</strong>
+            <span>{label}</span>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</Band>

@@ -1,34 +1,19 @@
 ---
+/*
+ * The homepage, version D "seamless" (Daniel, 2026-12-19: the default when the site opens). Homepage A's sections
+ * in the seamless look (styles/seamless.css): one paper ground with no hard edges between sections, dark ones as
+ * rounded islands inset from the window, and the demo running into the footer (after mastercard.com). Solutions
+ * are a stack of wide cards. Every other page is built in the same look. Code only, not in Figma. Its phone
+ * layout is A's.
+ */
 import '../styles/pages/home.css'
-import DemoSection from '../components/home/DemoSection.astro'
-import FeaturesSection from '../components/home/FeaturesSection.astro'
-import HomeHero from '../components/home/HomeHero.astro'
-import NewsSection from '../components/home/NewsSection.astro'
-import PeopleSection from '../components/home/PeopleSection.astro'
-import PizzaBand from '../components/home/PizzaBand.astro'
-import ReviewsSection from '../components/home/ReviewsSection.astro'
-import SolutionsSection from '../components/home/SolutionsSection.astro'
-import TrustedBrands from '../components/home/TrustedBrands.astro'
-import HomeSwitcher from '../components/layout/HomeSwitcher.astro'
-import SiteFooter from '../components/layout/SiteFooter.astro'
+import HomeSections from '../components/home/HomeSections.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 ---
 
-<BaseLayout
+<BaseLayout version="d"
   title="Online ordering for multi-location restaurants | Onosys"
   description="Branded online ordering, marketplace management and a call center app for restaurant brands with 10 to 1,500 locations. See Onosys with your own menu."
 >
-  <HomeHero />
-  <main>
-    <TrustedBrands />
-    <SolutionsSection />
-    <PizzaBand />
-    <FeaturesSection />
-    <PeopleSection />
-    <ReviewsSection />
-    <NewsSection />
-    <DemoSection />
-  </main>
-  <SiteFooter />
-  <HomeSwitcher slot="overlay" current="a" />
+  <HomeSections solutionsLayout="stack" />
 </BaseLayout>

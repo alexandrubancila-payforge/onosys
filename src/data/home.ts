@@ -1,3 +1,4 @@
+import { SOLUTION_PAGES } from '../config/site'
 import type { IconName } from '../lib/icons'
 
 /** Homepage copy shared by the homepage (A) and the previews (B, C). */
@@ -56,21 +57,27 @@ export const MARKETPLACES_TODAY: { name: string; orders: number; status: string;
   { name: 'Skip the Dishes', orders: 3, status: 'Menu in sync' },
 ]
 
+// The homepage's three Solutions cards link to the first three Solutions pages.
+const [orderingPage, marketplacePage, callCenterPage] = SOLUTION_PAGES
+
 export const SOLUTIONS = [
   {
     title: 'Online ordering',
     text: 'Your own branded ordering on web and mobile. Not a generic template with your logo on top.',
     link: 'See online ordering',
+    path: orderingPage.path,
   },
   {
     title: 'Marketplace management',
     text: 'Menus, orders and reports for DoorDash, Uber Eats, Grubhub and Skip the Dishes, in one place.',
     link: 'See marketplaces',
+    path: marketplacePage.path,
   },
   {
     title: 'Call center',
     text: 'A web app for agents. Order history, favorites and saved cards, so a phone order takes a minute.',
     link: 'See the call center',
+    path: callCenterPage.path,
   },
 ]
 

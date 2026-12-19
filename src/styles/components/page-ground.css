@@ -1,0 +1,46 @@
+/* The paper ground of the seamless look (PageGround.astro): a fine grain and a soft light that follows the
+   mouse. One fixed layer behind the page: it stays put while the page scrolls over it and shows through the
+   transparent paper sections. Dark islands and cards cover it. The classic look keeps plain bands. */
+
+@layer components {
+  .page-ground {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    display: none;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  [data-look='seamless'] .page-ground {
+    display: block;
+  }
+
+  /* The grain from the dark islands, much quieter. */
+  .page-ground::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('../../assets/images/textures/grain.webp') 0 0 / 512px 512px;
+    opacity: 0.22;
+  }
+
+  /* Butter and mint, blurred: moved with transform only, so the browser just slides the layer. */
+  .page-ground-light {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 900px;
+    height: 900px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 42% 44%, color-mix(in srgb, var(--butter) 26%, transparent), transparent 58%),
+      radial-gradient(circle at 60% 58%, color-mix(in srgb, var(--mint) 42%, transparent), transparent 62%);
+    filter: blur(40px);
+  }
+  /* Its own layer only where it follows the mouse; on touch screens and under reduced motion it never moves. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .page-ground-light {
+      will-change: transform;
+    }
+  }
+}

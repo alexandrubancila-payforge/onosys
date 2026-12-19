@@ -1,0 +1,2080 @@
+/* The six Solutions pages (/solutions/...). Figma section 273:57260, drawn in the seamless look (D), 1440 wide. */
+
+@layer pages {
+  /* ---------- First screen: moss, soft lights under the grain, headline left, product right ---------- */
+
+  .sl-hero .wrap {
+    height: 760px;
+  }
+  .sl-glows,
+  .sl-glows > span {
+    position: absolute;
+    pointer-events: none;
+  }
+  .sl-glows {
+    inset: 0;
+    z-index: -1;
+  }
+  .sl-copy {
+    left: 96px;
+    top: 196px;
+    width: 600px;
+  }
+  /* With .display and .lead (base.css), on the dark ground. */
+  .sl-title {
+    font-size: 72px;
+  }
+  .sl-lead {
+    width: 520px;
+    margin-top: 24px;
+    color: var(--paper);
+  }
+  .sl-actions {
+    gap: 16px;
+    margin-top: 40px;
+  }
+
+  /* Small tag over a picture: whose screen it is. A .badge (base.css), placed. */
+  .sl-tag {
+    position: absolute;
+    color: var(--ink);
+  }
+  /* The picture follows the words, as on the homepage: its main window at 0.2 s, then each piece 0.14 s after
+     the one before (the order of their stagger), the result card last. */
+  .sl-hero .art [data-enter] {
+    animation-delay: calc(200ms + (var(--i, 1) - 1) * 140ms);
+  }
+  .sl-tag--butter {
+    background: var(--butter);
+  }
+  .sl-tag--mint {
+    background: var(--mint);
+  }
+  /* A status line on the dark first screen. */
+  .sl-hero-status {
+    position: absolute;
+    font: 600 15px/22px var(--font-text);
+    color: var(--paper);
+    white-space: nowrap;
+  }
+
+  /* A browser window, drawn at real size and shrunk by the box that holds it. */
+  .sl-browser {
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--white);
+    box-shadow: 0 24px 60px color-mix(in srgb, var(--deep) 35%, transparent);
+    color: var(--ink);
+    transform-origin: 0 0;
+  }
+  .sl-browser-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    background: var(--paper);
+  }
+  .sl-browser-bar i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--rule);
+  }
+  .sl-browser-bar span {
+    margin-left: 16px;
+    padding: 4px 14px;
+    border-radius: 8px;
+    background: var(--white);
+    font: 500 13px/18px var(--font-text);
+    color: var(--slate);
+  }
+
+  /* ---------- Blocks on the paper ground ---------- */
+
+  .sl-block .wrap {
+    padding: 64px 96px;
+  }
+  main > .sl-block:first-child .wrap {
+    padding-top: 128px;
+  }
+  main > .sl-block:has(+ .band--moss) .wrap {
+    padding-bottom: 104px;
+  }
+
+  /* Two halves: the right one starts at x 744 in every block, so text lines up from block to block. The split,
+     the reviews, the feature tabs and the pizza intro all use them. */
+  :is(.sl-split, .sl-reviews, .sl-needs-row, .sl-pz-intro) {
+    display: grid;
+    grid-template-columns: 600px 600px;
+    gap: 48px;
+  }
+  .sl-split {
+    align-items: center;
+  }
+  .sl-side > .display {
+    max-width: 560px;
+  }
+  .sl-body {
+    max-width: 520px;
+    margin-top: 20px;
+    font: 400 18px/27px var(--font-text);
+    color: var(--slate);
+  }
+  .sl-caption {
+    max-width: 520px;
+    margin-top: 12px;
+    font: 400 14px/20px var(--font-text);
+    color: var(--slate);
+  }
+  .sl-cta {
+    margin-top: 32px;
+  }
+
+  /* A picture drawn at fixed positions in its half. */
+  .sl-pic {
+    position: relative;
+    height: 560px;
+  }
+  .sl-pic > * {
+    position: absolute;
+  }
+  .sl-disc {
+    border-radius: 50%;
+  }
+  .sl-disc--mint {
+    background: var(--mint);
+  }
+  .sl-disc--butter {
+    background: var(--butter);
+  }
+
+  .sl-checks {
+    display: grid;
+    gap: 12px;
+    margin-top: 28px;
+    padding: 0;
+    list-style: none;
+  }
+  .sl-checks--2 {
+    grid-template-columns: 260px 260px;
+  }
+  .sl-checks li {
+    position: relative;
+    padding-left: 26px;
+    font: 500 19px/28px var(--font-text);
+    color: var(--ink);
+  }
+  .sl-checks li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--moss);
+  }
+
+  /* "Live on Onosys": a real screen in a colour tray. */
+  .sl-tray {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 480px;
+    padding: 24px;
+    border-radius: 40px;
+  }
+  .sl-tray--apricot {
+    background: var(--apricot);
+  }
+  .sl-tray--mint {
+    background: var(--mint);
+  }
+  .sl-tray--butter {
+    background: var(--butter);
+  }
+  .sl-screen {
+    display: block;
+    width: 100%;
+  }
+  .sl-screen img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .sl-screen--framed img {
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Six white cards with a small product picture on top. */
+  .sl-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 48px;
+  }
+  /* Grid items may shrink below their content, so a wide picture never widens the column on phones. */
+  :is(.sl-grid, .sl-split, .sl-reviews, .sl-needs-row, .sl-pz-intro) > * {
+    min-width: 0;
+  }
+  .sl-feature {
+    padding: 20px 20px 36px;
+    border-radius: 32px;
+    background: var(--white);
+    transition: box-shadow 300ms var(--ease-out);
+  }
+  /* FeatureGrid's script leans the card toward the pointer; a soft shadow lifts it off the page meanwhile. */
+  @media (hover: hover) and (pointer: fine) {
+    .sl-feature[data-tilt]:hover {
+      box-shadow: 0 24px 48px rgb(10 42 32 / 0.12);
+    }
+  }
+  .sl-feature > h3 {
+    margin: 28px 24px 0;
+    font: 700 24px/30px var(--font-head);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .sl-grid--steps .sl-feature > h3 {
+    font-size: 20px;
+  }
+  .sl-feature > p {
+    margin: 8px 24px 0;
+    font: 400 16px/24px var(--font-text);
+    color: var(--slate);
+  }
+  .sl-visual {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    height: 188px;
+    padding: 18px 24px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--paper);
+    font: 400 14px/20px var(--font-text);
+    color: var(--ink);
+  }
+
+  /* Pieces of the small product pictures */
+  .sl-card {
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+  }
+  .sl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 36px;
+    border-bottom: 1px solid var(--oat);
+  }
+  .sl-row:last-child {
+    border-bottom: 0;
+  }
+  .sl-strong {
+    font-weight: 600;
+  }
+  .sl-note {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--slate);
+  }
+  .sl-mini-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 8px;
+    background: var(--moss);
+    font: 600 14px/20px var(--font-text);
+    color: var(--paper);
+  }
+  .sl-mini-btn--butter {
+    background: var(--butter);
+    color: var(--ink);
+  }
+  .sl-avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--butter);
+    font: 700 14px/20px var(--font-text);
+    color: var(--ink);
+  }
+  .sl-avatar--mint {
+    background: var(--mint);
+  }
+  .sl-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    background: var(--oat);
+    font: 500 13px/18px var(--font-text);
+  }
+  .sl-mono {
+    font: 500 13px/20px var(--font-ticket);
+  }
+  .sl-radio {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sl-radio::before {
+    content: '';
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--rule);
+    border-radius: 50%;
+  }
+  .sl-radio.is-on::before {
+    border: 5px solid var(--moss);
+  }
+
+  /* Reviews of the product the page is about, in the two halves, so the second starts at x 744 like the text over it. */
+  .sl-reviews {
+    margin-top: 48px;
+  }
+  .sl-review {
+    display: flex;
+    flex-direction: column;
+    min-height: 376px;
+    margin: 0;
+    padding: 44px;
+    border-radius: 32px;
+    background: var(--white);
+  }
+  .sl-review-logo {
+    display: flex;
+    align-items: center;
+    height: 64px;
+  }
+  .sl-review blockquote {
+    margin: 32px 0 0;
+    font: 400 20px/30px var(--font-text);
+    color: var(--ink);
+  }
+  .sl-review figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: auto;
+    padding-top: 24px;
+    font: 400 15px/22px var(--font-text);
+    color: var(--slate);
+  }
+  .sl-review figcaption strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .sl-reviews--wide {
+    grid-template-columns: 1fr;
+  }
+  .sl-reviews--wide .sl-review {
+    display: grid;
+    grid-template-columns: 248px 1fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 56px;
+    min-height: 276px;
+    padding: 56px;
+  }
+  .sl-reviews--wide .sl-review-logo {
+    height: 56px;
+  }
+  .sl-reviews--wide blockquote {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+  .sl-reviews--wide figcaption {
+    grid-column: 1;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 64px;
+    padding-top: 0;
+  }
+
+  /* ---------- Online ordering ---------- */
+
+  .sl-oo-window {
+    position: absolute;
+    left: 680px;
+    top: 196px;
+    width: 570px;
+    height: 372px;
+  }
+  .sl-oo-browser {
+    width: 920px;
+    height: 600px;
+    scale: 0.62;
+  }
+  .sl-oo-site {
+    padding: 18px 32px;
+  }
+  .sl-oo-top {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    height: 48px;
+    font: 500 15px/20px var(--font-text);
+  }
+  .sl-oo-top strong {
+    margin-right: 12px;
+    font: 700 24px/30px var(--font-head);
+    color: var(--tomato);
+  }
+  .sl-oo-top em {
+    margin-left: auto;
+    font-style: normal;
+    color: var(--slate);
+  }
+  .sl-oo-top b,
+  .sl-oo-banner b {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 10px;
+    background: var(--moss);
+    font: 600 15px/20px var(--font-text);
+    color: var(--paper);
+  }
+  .sl-oo-banner {
+    display: flex;
+    justify-content: space-between;
+    height: 184px;
+    margin-top: 10px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--butter);
+  }
+  .sl-oo-banner > div:first-child {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 32px;
+  }
+  .sl-oo-banner strong {
+    font: 800 34px/36px var(--font-head);
+    letter-spacing: -0.02em;
+  }
+  .sl-oo-banner span {
+    font: 400 15px/20px var(--font-text);
+  }
+  .sl-oo-banner b {
+    margin-top: 6px;
+  }
+  .sl-oo-banner-photo {
+    width: 456px;
+    background-position: 50% 55%;
+    background-size: cover;
+  }
+  .sl-oo-chips {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .sl-oo-chips span {
+    padding: 7px 16px;
+    border-radius: 18px;
+    background: var(--oat);
+    font: 600 14px/20px var(--font-text);
+  }
+  .sl-oo-chips .is-on {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .sl-oo-items {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 19px;
+    margin-top: 18px;
+  }
+  .sl-oo-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    height: 211px;
+    padding-bottom: 12px;
+    overflow: hidden;
+    border: 1px solid var(--oat);
+    border-radius: 16px;
+    font: 400 13px/18px var(--font-text);
+    color: var(--slate);
+  }
+  .sl-oo-item-photo {
+    height: 108px;
+    margin-bottom: 8px;
+    background-size: cover;
+  }
+  .sl-oo-item strong {
+    padding: 0 14px;
+    font: 600 15px/20px var(--font-text);
+    color: var(--ink);
+  }
+  .sl-oo-item > span {
+    padding: 0 14px;
+  }
+  .sl-oo-item > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+  }
+  .sl-oo-item > div strong {
+    padding-right: 0;
+  }
+  .sl-oo-item b {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin-right: 14px;
+    border-radius: 50%;
+    background: var(--moss);
+    color: var(--paper);
+  }
+  .sl-oo-phone {
+    position: absolute;
+    left: 1083px;
+    top: 150px;
+    width: 261px;
+    height: 530px;
+  }
+  .sl-oo-phone > * {
+    transform-origin: 0 0;
+    scale: 0.68;
+  }
+  .sl-oo-tag-site {
+    left: 680px;
+    top: 156px;
+  }
+  .sl-oo-tag-app {
+    left: 1099px;
+    top: 110px;
+  }
+  .sl-oo-sent {
+    left: 644px;
+    top: 512px;
+  }
+
+  .sl-oo-disc {
+    left: -24px;
+    top: 120px;
+    width: 460px;
+    height: 460px;
+  }
+  .sl-oo-pic > div:nth-child(2) {
+    left: 36px;
+    top: 0;
+  }
+  .sl-oo-arch {
+    display: block;
+    width: 400px;
+    height: 540px;
+    border-radius: 200px 200px 32px 32px;
+    object-fit: cover;
+  }
+  /* Top right, over the wall: her face and the phone stay clear */
+  .sl-oo-order {
+    left: 350px;
+    top: 40px;
+    width: max-content;
+  }
+  .sl-oo-usual {
+    left: -32px;
+    top: 404px;
+  }
+
+  /* Everything a location needs: tabs left, the open one's picture right. */
+  .sl-needs-row {
+    margin-top: 48px;
+  }
+  .sl-need-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  /* The open tab unfolds in 0.3 s and the one closing folds in 0.2 s (DESIGN.md: folds open in about 0.3 s and
+     close quicker). Its text sits in a second row, folded to nothing until the tab opens. The title changes
+     typeface at once: a typeface can't be animated. */
+  .sl-need {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    grid-template-rows: auto 0fr;
+    column-gap: 16px;
+    align-items: center;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--white);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      grid-template-columns 200ms var(--ease-out),
+      grid-template-rows 200ms var(--ease-out),
+      padding 200ms var(--ease-out),
+      border-radius 200ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+  .sl-need:not([aria-selected='true']):active {
+    transform: scale(0.98);
+  }
+  /* The highlight leaves a tab at once and fades in on the next, so two are never half-lit (DESIGN.md). */
+  .sl-need-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--moss);
+    color: var(--paper);
+    transition:
+      background-color 0s,
+      color 0s,
+      width 200ms var(--ease-out),
+      height 200ms var(--ease-out);
+  }
+  .sl-need-title {
+    font: 600 18px/26px var(--font-text);
+    color: var(--ink);
+  }
+  /* Hidden as well as folded, so a closed tab's name stays its title alone. */
+  .sl-need-text {
+    grid-column: 2;
+    align-self: stretch;
+    min-height: 0;
+    overflow: hidden;
+    font: 400 16px/24px var(--font-text);
+    color: var(--slate);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 120ms ease,
+      visibility 0s 200ms;
+  }
+  .sl-need-text > span {
+    display: block;
+    padding-top: 8px;
+  }
+  .sl-need[aria-selected='true'] {
+    grid-template-columns: 48px 1fr;
+    grid-template-rows: auto 1fr;
+    padding: 28px 32px 32px 24px;
+    border-radius: 28px;
+    cursor: default;
+    transition:
+      grid-template-columns 300ms var(--ease-out),
+      grid-template-rows 300ms var(--ease-out),
+      padding 300ms var(--ease-out),
+      border-radius 300ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+  .sl-need[aria-selected='true'] .sl-need-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--mint);
+    color: var(--moss);
+    transition:
+      background-color 120ms var(--ease-out),
+      color 120ms var(--ease-out),
+      width 300ms var(--ease-out),
+      height 300ms var(--ease-out);
+  }
+  .sl-need[aria-selected='true'] .sl-need-title {
+    font: 700 24px/30px var(--font-head);
+    letter-spacing: -0.01em;
+  }
+  .sl-need[aria-selected='true'] .sl-need-text {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 250ms var(--ease-out) 100ms,
+      visibility 0s;
+  }
+  .sl-need:focus-visible {
+    outline-color: var(--moss);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sl-need:not([aria-selected='true']):hover .sl-need-icon {
+      background: var(--bottle);
+      transition-duration: 120ms;
+    }
+  }
+  /* Without movement the tabs open and close at once; only the colours and the text still fade. */
+  @media (prefers-reduced-motion: reduce) {
+    .sl-need,
+    .sl-need[aria-selected='true'] {
+      transition: none;
+    }
+    .sl-need:not([aria-selected='true']):active {
+      transform: none;
+    }
+    .sl-need-icon {
+      transition:
+        background-color 0s,
+        color 0s;
+    }
+    .sl-need[aria-selected='true'] .sl-need-icon {
+      transition:
+        background-color 120ms var(--ease-out),
+        color 120ms var(--ease-out);
+    }
+  }
+  .sl-need-panels {
+    display: grid;
+  }
+  /* As on the homepage: the open picture waits until the panel is seen, then plays its entrance from the start,
+     instead of showing finished and replaying. */
+  .js [data-needs]:not([data-seen]) .story-stage {
+    opacity: 0;
+  }
+  .sl-needs .sl-need-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    grid-template-columns: none;
+    min-height: 0;
+    height: 570px;
+    padding: 0;
+  }
+  .sl-needs .sl-need-panel .story-art {
+    zoom: 0.96;
+  }
+
+  .sl-hub {
+    position: relative;
+    width: 600px;
+    height: 570px;
+    font: 600 15px/20px var(--font-text);
+    color: var(--ink);
+  }
+  .sl-hub-links {
+    position: absolute;
+    inset: 0;
+  }
+  .sl-hub-links line {
+    stroke: color-mix(in srgb, var(--moss) 20%, transparent);
+    stroke-width: 2;
+    stroke-dasharray: 4 4;
+  }
+  /* Each line arrives with its tile (the same --d and timing as .story-pop in home.css), so the integrations
+     connect to Onosys one by one instead of pointing at empty places first. */
+  [data-seen] .story[data-active] .sl-hub-link {
+    animation: fade 480ms var(--ease-out) calc(var(--d) * 240ms + 200ms) both;
+  }
+  .sl-hub-tile,
+  .sl-hub-core {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+  }
+  .sl-hub-tile {
+    gap: 8px;
+    padding: 14px 18px;
+    border-radius: 16px;
+    white-space: nowrap;
+  }
+  .sl-hub-tile::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+  }
+  .sl-hub-core {
+    left: 209px;
+    top: 247px;
+    justify-content: center;
+    gap: 6px;
+    width: 181px;
+    height: 77px;
+    border-radius: 24px;
+    font: 800 26px/1 var(--font-head);
+    letter-spacing: -0.02em;
+    color: var(--moss);
+  }
+
+  /* Built for pizza, too: a butter card with the pizza off its top edge. */
+  .sl-pizza-promo {
+    position: relative;
+    height: 380px;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 40px;
+    background: var(--butter);
+  }
+  .sl-pizza-ring,
+  .sl-pizza-photo {
+    position: absolute;
+    border-radius: 50%;
+  }
+  .sl-pizza-ring {
+    left: 760px;
+    top: -80px;
+    width: 540px;
+    height: 540px;
+    border: 3px solid var(--moss);
+  }
+  .sl-pizza-photo {
+    left: 800px;
+    top: -40px;
+    width: 460px;
+    height: 460px;
+    object-fit: cover;
+  }
+  .sl-pizza-copy {
+    position: relative;
+    width: 560px;
+    padding: 72px 0 0 64px;
+  }
+  .sl-pizza-copy p {
+    margin: 24px 0 32px;
+    font: 400 18px/27px var(--font-text);
+    color: var(--ink);
+  }
+  .sl-pizza-order {
+    left: 690px;
+    top: 220px;
+  }
+
+  /* Pieces shared by the small pictures */
+  .sl-rows {
+    display: flex;
+    flex-direction: column;
+  }
+  .sl-row-name {
+    flex: none;
+    width: 112px;
+  }
+  .sl-ticket-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sl-text {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .sl-gap {
+    margin-top: 12px;
+  }
+  .sl-total {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--oat);
+  }
+  .sl-person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sl-chips {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .sl-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-block: 8px;
+    color: var(--slate);
+  }
+  .sl-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--oat);
+  }
+  .sl-switch {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+    background: var(--moss);
+  }
+  .sl-switch::after {
+    content: '';
+    position: absolute;
+    right: 3px;
+    top: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--white);
+  }
+  .sl-counts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .sl-counts strong {
+    display: block;
+    font: 800 56px/1 var(--font-head);
+    color: var(--ink);
+  }
+  .sl-counts .is-moss {
+    color: var(--moss);
+  }
+  .sl-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sl-bar-row {
+    display: grid;
+    grid-template-columns: 108px 1fr 24px;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .sl-bar-row i {
+    height: 10px;
+    border-radius: 5px;
+    background: var(--apricot);
+  }
+  .sl-bar-row i.is-own,
+  .sl-week-bars i.is-own {
+    background: var(--moss);
+  }
+  .sl-weeks {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    align-items: end;
+    gap: 16px;
+    height: 100%;
+  }
+  .sl-week-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 140px;
+  }
+  .sl-week-bars > span {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    height: 100%;
+  }
+  .sl-week-bars i {
+    width: 100%;
+    max-height: calc(100% - 22px);
+    border-radius: 8px 8px 4px 4px;
+    background: var(--apricot);
+  }
+
+  /* ---------- Marketplace ---------- */
+
+  .sl-mp-laptop {
+    position: absolute;
+    left: 738px;
+    top: 196px;
+    width: 606px;
+    height: 359px;
+  }
+  .sl-mp-laptop > * {
+    transform-origin: 0 0;
+    scale: 0.929;
+  }
+  .sl-mp-tag {
+    left: 778px;
+    top: 156px;
+  }
+  .sl-mp-pos {
+    left: 698px;
+    top: 435px;
+  }
+  .sl-mp-status {
+    left: 778px;
+    top: 579px;
+  }
+  .sl-h3 {
+    font: 800 34px/36px var(--font-head);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .sl-sub {
+    margin-top: 14px;
+  }
+  .sl-markets {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    margin: 40px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sl-markets li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 0 22px;
+    border-radius: 32px;
+    background: var(--white);
+    /* Softer than --shadow-card: four tiles in a row on paper, so the shade is spread thin over several layers */
+    box-shadow:
+      0 1px 2px rgb(10 42 32 / 0.03),
+      0 6px 16px rgb(10 42 32 / 0.04),
+      0 20px 48px rgb(10 42 32 / 0.07);
+    font: 400 15px/22px var(--font-text);
+    color: var(--ink);
+  }
+  .sl-markets li .status {
+    flex: none;
+  }
+  .sl-portal {
+    display: grid;
+    grid-template-columns: 236px 244px;
+    align-items: start;
+    gap: 40px;
+    height: 400px;
+    padding: 40px;
+  }
+  .sl-portal-label {
+    margin-bottom: 16px;
+    font: 600 15px/20px var(--font-text);
+    color: var(--bottle);
+  }
+  /* Four tablets left on the counter, each a little askew and each pinging with its own new order. */
+  .sl-tablets {
+    display: grid;
+    grid-template-columns: 112px 112px;
+    gap: 14px 12px;
+  }
+  .sl-tablet {
+    height: 84px;
+    padding: 6px;
+    border-radius: 16px;
+    background: var(--ink);
+    box-shadow: 0 10px 20px rgb(10 42 32 / 0.16);
+  }
+  .sl-tablet:nth-child(1) {
+    rotate: -4deg;
+  }
+  .sl-tablet:nth-child(2) {
+    rotate: 3deg;
+    translate: 0 6px;
+  }
+  .sl-tablet:nth-child(3) {
+    rotate: 2deg;
+    translate: 4px 0;
+  }
+  .sl-tablet:nth-child(4) {
+    rotate: -3deg;
+    translate: 0 4px;
+  }
+  .sl-tablet-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 11px;
+    background: var(--white);
+  }
+  .sl-tablet-ping {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font: 600 10px/12px var(--font-text);
+    color: var(--ink);
+  }
+  .sl-tablet-ping::before,
+  .sl-tablet-ping::after {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--honey);
+    content: '';
+  }
+  /* The ping: a copy of the dot that grows and fades, so only transform and opacity animate. */
+  .sl-tablet-ping::after {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    margin-top: -3px;
+    opacity: 0;
+  }
+  /* One line: it may run on into the gap, which is empty at this height */
+  .sl-portal-before .sl-note {
+    margin-top: 26px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  /* Between the two: a butter circle with an arrow, in the gap at the tablets' middle. */
+  .sl-portal-arrow {
+    position: absolute;
+    left: 280px;
+    top: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--butter);
+  }
+  /* With Onosys: one ticket coming out of the POS printer, its lower edge cut round. */
+  .sl-printer {
+    position: relative;
+    z-index: 1;
+    height: 22px;
+    border-radius: 11px;
+    background: var(--bottle);
+  }
+  .sl-printer::after {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 6px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--deep);
+    content: '';
+  }
+  .sl-printer-paper {
+    margin: -8px 12px 0;
+    overflow: hidden;
+    filter: drop-shadow(0 14px 22px rgb(10 42 32 / 0.14));
+  }
+  .sl-pos-ticket {
+    padding: 22px 16px 26px;
+    background: var(--white);
+    color: var(--ink);
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat,
+      radial-gradient(circle at 50% 0, #000 7px, transparent 7.5px) bottom / 14px 7px repeat-x;
+  }
+  .sl-pos-ticket hr {
+    margin: 10px 0;
+    border: 0;
+    border-top: 1px dashed var(--rule);
+  }
+  .sl-pos-ticket .sl-ticket-line span:nth-child(2):not(:last-child) {
+    flex: 1;
+  }
+
+  /* Once the tray is in view: the tablets ping one after another, then the ticket prints. */
+  .sl-portal.is-in .sl-tablet-ping::after {
+    animation: sl-ping 1400ms ease-out 3 backwards;
+    animation-delay: calc(300ms + var(--i, 0) * 220ms);
+  }
+  .sl-portal.is-in .sl-pos-ticket {
+    animation: sl-print 1200ms cubic-bezier(0.3, 0.7, 0.2, 1) 700ms backwards;
+  }
+  /* From the 6 px dot to a 20 px disc, as the old 7 px shadow spread did. */
+  @keyframes sl-ping {
+    0% {
+      opacity: 0.5;
+      transform: scale(1);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(3.33);
+    }
+  }
+  @keyframes sl-print {
+    from {
+      translate: 0 -100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sl-portal.is-in .sl-tablet-ping::after,
+    .sl-portal.is-in .sl-pos-ticket {
+      animation: none;
+    }
+  }
+
+  /* ---------- Call center ---------- */
+
+  .sl-cc-window {
+    position: absolute;
+    left: 694px;
+    top: 226px;
+    width: 650px;
+    height: 397px;
+  }
+  .sl-cc-window > * {
+    transform-origin: 0 0;
+    scale: 1.204;
+  }
+  .sl-cc-tag {
+    left: 718px;
+    top: 186px;
+  }
+  .sl-cc-call {
+    left: 611px;
+    top: 594px;
+  }
+  .sl-cc-pic {
+    height: 520px;
+  }
+  .sl-cc-disc {
+    left: 0;
+    top: 10px;
+    width: 500px;
+    height: 500px;
+  }
+  .sl-cc-pic > div:nth-child(2) {
+    left: 30px;
+    top: 40px;
+  }
+  .sl-cc-photo {
+    display: block;
+    width: 440px;
+    height: 440px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .sl-cc-guest {
+    left: 284px;
+    top: 400px;
+  }
+  .sl-stat {
+    display: flex;
+    justify-content: space-between;
+    height: 400px;
+    padding: 64px;
+    border-radius: 40px;
+    background: var(--mint);
+  }
+  .sl-stat-figure {
+    font: 800 128px/133px var(--font-head);
+    letter-spacing: -0.04em;
+    color: var(--bottle);
+  }
+  .sl-stat-text {
+    width: 560px;
+    margin-top: 20px;
+    font: 400 20px/30px var(--font-text);
+    color: var(--ink);
+  }
+  .sl-queue {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 424px;
+    height: 272px;
+    padding: 28px;
+    border-radius: 28px;
+    background: var(--bottle);
+    font: 500 16px/22px var(--font-text);
+    color: var(--paper);
+  }
+  .sl-queue-title {
+    font-weight: 600;
+    color: var(--butter);
+  }
+  .sl-queue-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sl-queue-row .sl-mono {
+    margin-left: auto;
+    color: var(--mint);
+  }
+  .sl-queue-foot {
+    margin-top: auto;
+    color: var(--mint);
+  }
+
+  /* ---------- Catering ---------- */
+
+  .sl-ca-window {
+    position: absolute;
+    left: 728px;
+    top: 210px;
+    width: 616px;
+    height: 420px;
+  }
+  .sl-ca-browser {
+    width: 880px;
+    height: 600px;
+    scale: 0.7;
+  }
+  /* The photo sits 18 from the bar, the window's right edge and its bottom edge alike (520 = 600 - 44 - 18 - 18). */
+  .sl-ca-site {
+    display: flex;
+    justify-content: space-between;
+    padding: 18px 18px 0 36px;
+    font: 400 15px/22px var(--font-text);
+  }
+  .sl-ca-order {
+    display: flex;
+    flex-direction: column;
+    width: 420px;
+  }
+  .sl-ca-brand {
+    font: 700 24px/30px var(--font-head);
+    color: var(--tomato);
+  }
+  .sl-ca-title {
+    margin-top: 12px;
+    font: 800 34px/38px var(--font-head);
+    letter-spacing: -0.02em;
+  }
+  .sl-ca-details {
+    display: grid;
+    gap: 4px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--slate);
+  }
+  .sl-ca-details li::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 10px;
+    border-radius: 50%;
+    background: var(--moss);
+  }
+  .sl-ca-lines {
+    display: grid;
+    gap: 6px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--oat);
+  }
+  .sl-ca-lines .sl-strong {
+    padding-top: 8px;
+    border-top: 1px solid var(--oat);
+  }
+  .sl-ca-button {
+    align-self: flex-start;
+    height: 48px;
+    margin-top: 18px;
+    padding: 0 22px;
+    font-size: 16px;
+  }
+  .sl-ca-photo {
+    flex: none;
+    width: 340px;
+    height: 520px;
+    border-radius: 16px;
+    background-position: 50% 50%;
+    background-size: cover;
+  }
+  .sl-ca-tag {
+    left: 752px;
+    top: 170px;
+  }
+  .sl-ca-confirmed {
+    left: 655px;
+    top: 610px;
+  }
+  .sl-ca-status {
+    left: 1084px;
+    top: 654px;
+  }
+  .sl-ca-pic {
+    height: 520px;
+  }
+  .sl-ca-pic > div:first-child {
+    inset: 0;
+  }
+  .sl-ca-bags {
+    display: block;
+    width: 600px;
+    height: 520px;
+    border-radius: 40px;
+    object-fit: cover;
+  }
+  .sl-ca-settings {
+    left: -64px;
+    top: 250px;
+    width: 340px;
+    padding: 20px 24px 8px;
+    font: 400 14px/20px var(--font-text);
+  }
+  .sl-ca-settings-title {
+    margin-bottom: 6px;
+    font: 600 16px/24px var(--font-text);
+  }
+
+  /* ---------- Delivery ---------- */
+
+  .sl-de-phone {
+    position: absolute;
+    left: 1040px;
+    top: 136px;
+    width: 280px;
+    height: 572px;
+    padding: 8px;
+    border-radius: 44px;
+    background: var(--ink);
+    box-shadow: 0 24px 60px color-mix(in srgb, var(--deep) 35%, transparent);
+  }
+  .sl-de-screen {
+    position: relative;
+    height: 100%;
+    padding: 14px 12px;
+    border-radius: 36px;
+    background: var(--paper);
+    font: 400 14px/20px var(--font-text);
+    color: var(--ink);
+  }
+  .sl-de-clock {
+    margin-bottom: 10px;
+    font: 600 12px/16px var(--font-text);
+    text-align: center;
+  }
+  .sl-de-screen > .sl-strong {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .sl-de-map {
+    position: absolute;
+    left: 12px;
+    top: 100px;
+    width: 240px;
+    height: 250px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--mint);
+  }
+  .sl-de-map > * {
+    position: absolute;
+  }
+  .sl-de-road {
+    background: var(--white);
+  }
+  .sl-de-road--h1,
+  .sl-de-road--h2 {
+    left: 0;
+    right: 0;
+    height: 14px;
+  }
+  .sl-de-road--h1 {
+    top: 56px;
+  }
+  .sl-de-road--h2 {
+    top: 168px;
+  }
+  .sl-de-road--v1,
+  .sl-de-road--v2 {
+    top: 0;
+    bottom: 0;
+    width: 14px;
+  }
+  .sl-de-road--v1 {
+    left: 64px;
+  }
+  .sl-de-road--v2 {
+    left: 168px;
+  }
+  .sl-de-route {
+    left: 69px;
+    top: 22px;
+    fill: none;
+    stroke: var(--moss);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sl-de-store,
+  .sl-de-guest,
+  .sl-de-driver {
+    border-radius: 50%;
+  }
+  .sl-de-store {
+    left: 61px;
+    top: 220px;
+    width: 20px;
+    height: 20px;
+    background: var(--moss);
+  }
+  .sl-de-guest {
+    left: 163px;
+    top: 12px;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--ink);
+    background: var(--butter);
+  }
+  .sl-de-driver {
+    left: 122px;
+    top: 52px;
+    width: 22px;
+    height: 22px;
+    background: var(--ink);
+  }
+  .sl-de-driver::after {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: var(--butter);
+  }
+  .sl-de-status {
+    position: absolute;
+    left: 12px;
+    top: 364px;
+    width: 240px;
+    height: 112px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: var(--white);
+  }
+  .sl-de-status .sl-person {
+    margin-top: 8px;
+  }
+  .sl-de-status .sl-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+  .sl-de-total {
+    position: absolute;
+    left: 12px;
+    top: 490px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 240px;
+    height: 48px;
+    padding: 0 16px;
+    border-radius: 14px;
+    background: var(--moss);
+    font: 500 13px/18px var(--font-text);
+    color: var(--paper);
+  }
+  .sl-de-total strong {
+    font-size: 16px;
+  }
+  .sl-de-tag {
+    left: 1064px;
+    top: 96px;
+  }
+  .sl-de-dispatch {
+    position: absolute;
+    left: 746px;
+    top: 240px;
+    width: 330px;
+    padding: 20px 22px 10px;
+    border-radius: 20px;
+    font: 400 14px/20px var(--font-text);
+    color: var(--ink);
+  }
+  .sl-de-dispatch > .sl-strong {
+    margin-bottom: 6px;
+    font-size: 16px;
+  }
+  .sl-de-fee {
+    left: 760px;
+    top: 486px;
+  }
+  .sl-de-tray {
+    flex-direction: column;
+    gap: 24px;
+    height: 572px;
+    padding: 40px;
+  }
+  .sl-de-tray .sl-card {
+    width: 100%;
+    padding: 20px 24px;
+    font: 400 15px/22px var(--font-text);
+  }
+  .sl-de-tray .sl-card > .sl-strong {
+    margin-bottom: 6px;
+    font-size: 16px;
+  }
+  .sl-de-partners .sl-row {
+    min-height: 50px;
+  }
+  .sl-de-partners .status {
+    flex: none;
+  }
+
+  /* ---------- Pizza ---------- */
+
+  .sl-pz-ring,
+  .sl-pz-oven {
+    position: absolute;
+    border-radius: 50%;
+  }
+  .sl-pz-ring {
+    left: 776px;
+    top: 140px;
+    width: 560px;
+    height: 560px;
+    border: 3px solid var(--butter);
+  }
+  .sl-pz-oven {
+    left: 816px;
+    top: 180px;
+    width: 480px;
+    height: 480px;
+    overflow: hidden;
+  }
+  .sl-pz-photo {
+    display: block;
+    width: 480px;
+    height: 480px;
+    object-fit: cover;
+  }
+  .sl-pz-order {
+    left: 736px;
+    top: 500px;
+  }
+  .sl-pz-ready {
+    left: 1126px;
+    top: 190px;
+  }
+  .sl-pz-intro {
+    align-items: start;
+  }
+  .sl-pz-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-top: 64px;
+  }
+  .sl-pz-card {
+    position: relative;
+    height: 420px;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 40px;
+  }
+  .sl-pz-card--mint {
+    background: var(--mint);
+  }
+  .sl-pz-card--butter {
+    background: var(--butter);
+  }
+  .sl-pz-card--apricot {
+    background: var(--apricot);
+  }
+  .sl-pz-copy {
+    width: 480px;
+    padding: 64px 0 0 64px;
+  }
+  .sl-pz-copy h3 {
+    font: 800 36px/40px var(--font-head);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  /* The photo sits inside the card, 36 from its right edge; the product card overlaps its left side. */
+  .sl-pz-card-photo {
+    position: absolute;
+    left: 856px;
+    top: 30px;
+    width: 360px;
+    height: 360px;
+  }
+  .sl-pz-card-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 40px;
+    object-fit: cover;
+  }
+  /* The slices are a round pizza, so their photo is nearly a circle (Figma). */
+  .sl-pz-card-photo--toppings img {
+    border-radius: 160px;
+  }
+  /* The product card covers the left half of the photo, so the person is framed into the right half. The courier
+     rides on the left of the original, so the photo is mirrored to bring them into view. */
+  .sl-pz-card-photo--delivery img {
+    object-position: 30% 50%;
+    transform: scaleX(-1);
+  }
+  .sl-pz-card-photo--callCenter img {
+    object-position: 20% 50%;
+  }
+  /* A screenshot sits on a white tile, like a screen, instead of being cut by the tile's round corners. It is
+     zoomed a little inside its own rounded window, which trims the grey frame and margin of the capture. */
+  .sl-pz-card-photo--marketplaces {
+    padding: 10px;
+    border-radius: 40px;
+    background: var(--white);
+    box-shadow: 0 16px 40px color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+  .sl-pz-screen {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 30px;
+  }
+  .sl-pz-card-photo .sl-pz-screen img {
+    border-radius: 0;
+    scale: 1.06;
+  }
+  .sl-pz-product {
+    position: absolute;
+    left: 600px;
+    top: 81px;
+    font: 400 14px/20px var(--font-text);
+    color: var(--ink);
+  }
+  .sl-pz-builder,
+  .sl-pz-markets {
+    width: 413px;
+    padding: 18px 22px;
+  }
+  .sl-pz-builder > .sl-strong,
+  .sl-pz-zones > .sl-strong,
+  .sl-pz-markets > .sl-strong {
+    margin-bottom: 4px;
+    font-size: 16px;
+  }
+  .sl-pz-total {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 10px;
+  }
+  .sl-pz-zones {
+    width: 447px;
+    padding: 18px 22px;
+  }
+  .sl-pz-zone {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 14px 14px;
+    border-radius: 12px;
+    background: var(--paper);
+  }
+  .sl-pz-coupons {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sl-pz-coupon {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    column-gap: 12px;
+    width: 413px;
+    padding: 14px 21px;
+  }
+  .sl-pz-coupon:nth-child(2) {
+    margin-left: 20px;
+  }
+  .sl-pz-coupon .sl-mono {
+    grid-column: 1 / -1;
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--moss);
+  }
+  .sl-pz-window {
+    width: 416px;
+  }
+  .sl-pz-window > * {
+    transform-origin: 0 0;
+    scale: 0.77;
+  }
+  .sl-pz-card:nth-child(4) .sl-pz-product {
+    top: 85px;
+  }
+
+  /* ---------- Phones and small tablets: the page is fluid below 1024 (see .page in base.css) ---------- */
+  @container page (max-width: 1023px) {
+    .sl-hero .wrap {
+      height: auto;
+    }
+    .sl-copy {
+      left: auto;
+      top: auto;
+      width: auto;
+    }
+    .sl-title {
+      font-size: 44px;
+      line-height: 48px;
+    }
+    .sl-lead {
+      width: auto;
+      margin-top: 20px;
+    }
+    .sl-actions {
+      margin-top: 28px;
+    }
+    .sl-actions .btn {
+      flex: 1 1 200px;
+      justify-content: center;
+    }
+    .sl-oo-art {
+      --art-x: 620px;
+      --art-y: 100px;
+      --art-w: 720px;
+      --art-h: 600px;
+    }
+    .sl-mp-art {
+      --art-x: 660px;
+      --art-y: 140px;
+      --art-w: 700px;
+      --art-h: 480px;
+    }
+    .sl-cc-art {
+      --art-x: 600px;
+      --art-y: 170px;
+      --art-w: 750px;
+      --art-h: 520px;
+    }
+    .sl-ca-art {
+      --art-x: 640px;
+      --art-y: 160px;
+      --art-w: 710px;
+      --art-h: 540px;
+    }
+    .sl-de-art {
+      --art-x: 720px;
+      --art-y: 86px;
+      --art-w: 620px;
+      --art-h: 640px;
+    }
+    .sl-pz-art {
+      --art-x: 700px;
+      --art-y: 120px;
+      --art-w: 650px;
+      --art-h: 600px;
+    }
+    .sl-hero-status {
+      font-size: 17px;
+    }
+
+    .sl-block .wrap,
+    main > .sl-block:first-child .wrap,
+    main > .sl-block:has(+ .band--moss) .wrap {
+      padding: 40px 20px;
+    }
+    main > .sl-block:first-child .wrap {
+      padding-top: 56px;
+    }
+    main > .sl-block:has(+ .band--moss) .wrap {
+      padding-bottom: 56px;
+    }
+    :is(.sl-split, .sl-reviews, .sl-needs-row, .sl-pz-intro) {
+      grid-template-columns: 1fr;
+    }
+    .sl-split,
+    .sl-needs-row {
+      gap: 32px;
+    }
+    .sl-split--flip > :first-child {
+      order: 1;
+    }
+    .sl-body {
+      font-size: 17px;
+      line-height: 26px;
+    }
+    .sl-checks--2 {
+      grid-template-columns: 1fr;
+    }
+    .sl-checks li {
+      font-size: 17px;
+      line-height: 26px;
+    }
+    .sl-pic {
+      width: 600px;
+      max-width: none;
+      margin: 0 auto;
+      zoom: min(1, calc(var(--art-scale) * 1.2));
+    }
+    .sl-tray {
+      border-radius: 28px;
+    }
+    /* The portal and dispatch trays keep their desktop size: they are zoomed as a whole instead. */
+    .sl-tray:not(.sl-portal, .sl-de-tray) {
+      height: auto;
+      padding: 20px;
+    }
+    .sl-grid,
+    .sl-reviews {
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 32px;
+    }
+    .sl-feature > h3,
+    .sl-feature > p {
+      margin-inline: 8px;
+    }
+    .sl-review,
+    .sl-reviews--wide .sl-review {
+      display: flex;
+      min-height: 0;
+      padding: 28px 24px;
+    }
+    .sl-review blockquote {
+      font-size: 17px;
+      line-height: 27px;
+    }
+    .sl-reviews--wide blockquote {
+      margin-top: 24px;
+    }
+    .sl-reviews--wide figcaption {
+      flex-direction: row;
+      margin-top: 0;
+      padding-top: 24px;
+    }
+
+    .sl-need-panels {
+      zoom: min(1, calc(var(--art-scale) * 1.2));
+      justify-self: center;
+      width: 600px;
+    }
+    .sl-pizza-promo {
+      height: auto;
+      padding-bottom: 300px;
+    }
+    .sl-pizza-copy {
+      width: auto;
+      padding: 40px 24px 0;
+    }
+    .sl-pizza-ring {
+      left: auto;
+      right: -140px;
+      top: auto;
+      bottom: -300px;
+    }
+    .sl-pizza-photo {
+      left: auto;
+      right: -100px;
+      top: auto;
+      bottom: -260px;
+    }
+    .sl-pizza-order {
+      left: 24px;
+      top: auto;
+      bottom: 32px;
+    }
+
+    .sl-markets {
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .sl-markets li {
+      zoom: 0.8;
+    }
+    .sl-portal,
+    .sl-de-tray {
+      zoom: min(1, calc(var(--art-scale) * 1.2));
+      width: 600px;
+      justify-self: center;
+    }
+    .sl-ca-settings {
+      left: 20px;
+      top: 300px;
+    }
+    .sl-stat {
+      flex-direction: column;
+      gap: 32px;
+      height: auto;
+      padding: 32px 24px;
+      border-radius: 28px;
+    }
+    .sl-stat-figure {
+      font-size: 80px;
+      line-height: 84px;
+    }
+    .sl-stat-text {
+      width: auto;
+      font-size: 18px;
+      line-height: 27px;
+    }
+    .sl-queue {
+      width: 100%;
+      max-width: 424px;
+    }
+    .sl-pz-intro {
+      gap: 20px;
+    }
+    .sl-pz-cards {
+      gap: 16px;
+      margin-top: 40px;
+    }
+    .sl-pz-card {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      border-radius: 28px;
+    }
+    .sl-pz-copy {
+      width: auto;
+      padding: 32px 24px 0;
+    }
+    .sl-pz-copy h3 {
+      font-size: 28px;
+      line-height: 32px;
+    }
+    .sl-pz-product,
+    .sl-pz-card:nth-child(4) .sl-pz-product {
+      position: relative;
+      left: auto;
+      top: auto;
+      align-self: center;
+      margin: 28px 0 0;
+      zoom: min(1, calc(var(--art-scale) * 1.6));
+    }
+    .sl-pz-card-photo {
+      position: relative;
+      left: auto;
+      top: auto;
+      order: 1;
+      width: auto;
+      height: 220px;
+      margin: 24px;
+    }
+    .sl-pz-card-photo img,
+    .sl-pz-card-photo--toppings img {
+      border-radius: 24px;
+    }
+    .sl-pz-card-photo--marketplaces {
+      padding: 8px;
+      border-radius: 24px;
+    }
+    .sl-pz-screen {
+      border-radius: 16px;
+    }
+    .sl-pz-card-photo .sl-pz-screen img {
+      object-position: 50% 30%;
+    }
+  }
+  @container page (min-width: 640px) and (max-width: 1023px) {
+    .sl-grid,
+    .sl-checks--2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}

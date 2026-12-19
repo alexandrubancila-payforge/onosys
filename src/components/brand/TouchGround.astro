@@ -1,0 +1,1232 @@
+---
+import '../../styles/components/touch-ground.css'
+
+/**
+ * A WebGL ground that answers the pointer, on the footer island of every page: a fine grid of round dots on
+ * springs. They part around the pointer, wobble back and warm up near it; a click sends a wave through them.
+ * SiteFooter renders it. Where a dark section runs into the footer (the demo, a closing band), it moves into
+ * that section and spans both, drawn over their gradient and under their grain; elsewhere it fills the footer.
+ *
+ * Three other versions were tried and are kept for now, reachable only by adding `?ground=` to the address
+ * (not shown, not remembered): `stir` (a fluid with butter, apricot and mint swirls), `green` (the same fluid,
+ * greens only), `pins` (a pattern of small bitten pins that lean and light up), and `off` (the island as it
+ * was). Delete them once the dots are confirmed.
+ *
+ * Nothing is drawn without WebGL 2 or under reduced motion: the gradient and the grain stay as they are.
+ */
+---
+
+<div class="touch-ground" aria-hidden="true" data-touch-ground>
+  <canvas></canvas>
+</div>
+
+<script>
+  import { PIN_CUTS, PIN_DOT, PIN_PATH } from '../../lib/pin'
+
+  type Variant = 'stir' | 'green' | 'dots' | 'pins' | 'off'
+  type Rgb = [number, number, number]
+
+  const VARIANTS: Variant[] = ['stir', 'green', 'dots', 'pins', 'off']
+  // The loop stops this long after the pointer last did something, once everything has settled.
+  const IDLE_MS = 6000
+  // The canvas is drawn at most at 1.5x and 2.4 million pixels, like the shader ground.
+  const MAX_RATIO = 1.5
+  const MAX_PIXELS = 2_400_000
+
+  const BUTTER: Rgb = [1, 0.875, 0.416]
+  const APRICOT: Rgb = [1, 0.725, 0.549]
+  const MINT: Rgb = [0.812, 0.91, 0.855]
+
+  /** The pointer in layout px of the ground (the 1440 frame), and its speed in px per second. */
+  interface Pointer {
+    x: number
+    y: number
+    vx: number
+    vy: number
+    inside: boolean
+    moved: boolean
+  }
+  interface Zone {
+    x0: number
+    y0: number
+    x1: number
+    y1: number
+  }
+  /** How lit something at this box may get: a little under text, fully elsewhere. */
+  const capAt = (zones: Zone[], x0: number, y0: number, x1: number, y1: number) =>
+    zones.some((zone) => x1 > zone.x0 && x0 < zone.x1 && y1 > zone.y0 && y0 < zone.y1) ? 0.25 : 1
+  interface Context {
+    gl: WebGL2RenderingContext
+    canvas: HTMLCanvasElement
+    size: { w: number; h: number; scale: number }
+    pointer: Pointer
+    calm: () => number
+    triangle: WebGLVertexArrayObject
+    /** Where text sits, in layout px. Dots and pins there stir but never light up, so the text stays legible. */
+    zones: Zone[]
+  }
+  interface Engine {
+    resize(): void
+    /** Moves on by dt seconds and draws. Returns whether anything is still moving. */
+    frame(dt: number): boolean
+    tap(x: number, y: number): void
+    draw(): void
+    dispose(): void
+  }
+
+  class Program {
+    readonly handle: WebGLProgram
+    private readonly gl: WebGL2RenderingContext
+    private readonly locations = new Map<string, WebGLUniformLocation | null>()
+
+    /** `attributes` are bound to locations 0, 1, 2... in that order. */
+    constructor(gl: WebGL2RenderingContext, vertex: string, fragment: string, attributes = ['a_pos', 'a_energy']) {
+      this.gl = gl
+      const handle = gl.createProgram()
+      if (!handle) throw new Error('No program')
+      for (const [type, source] of [
+        [gl.VERTEX_SHADER, vertex],
+        [gl.FRAGMENT_SHADER, fragment],
+      ] as const) {
+        const shader = gl.createShader(type)
+        if (!shader) throw new Error('No shader')
+        gl.shaderSource(shader, source)
+        gl.compileShader(shader)
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) ?? 'Shader')
+        gl.attachShader(handle, shader)
+      }
+      attributes.forEach((name, location) => gl.bindAttribLocation(handle, location, name))
+      gl.linkProgram(handle)
+      if (!gl.getProgramParameter(handle, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(handle) ?? 'Link')
+      this.handle = handle
+    }
+
+    use() {
+      this.gl.useProgram(this.handle)
+      return this
+    }
+
+    u(name: string) {
+      if (!this.locations.has(name)) this.locations.set(name, this.gl.getUniformLocation(this.handle, name))
+      return this.locations.get(name) ?? null
+    }
+  }
+
+  const HEAD = `#version 300 es
+    precision highp float;
+    precision highp sampler2D;
+  `
+
+  // ---------- The fluid: a small Navier-Stokes solver on the GPU (after Pavel Dobryakov's WebGL fluid) ----------
+
+  const FLUID_VERTEX = `${HEAD}
+    in vec2 a_pos;
+    uniform vec2 u_texel;
+    out vec2 vUv;
+    out vec2 vL;
+    out vec2 vR;
+    out vec2 vT;
+    out vec2 vB;
+    void main() {
+      vUv = a_pos * 0.5 + 0.5;
+      vL = vUv - vec2(u_texel.x, 0.0);
+      vR = vUv + vec2(u_texel.x, 0.0);
+      vT = vUv + vec2(0.0, u_texel.y);
+      vB = vUv - vec2(0.0, u_texel.y);
+      gl_Position = vec4(a_pos, 0.0, 1.0);
+    }
+  `
+  const FLUID_IN = `${HEAD}
+    in vec2 vUv;
+    in vec2 vL;
+    in vec2 vR;
+    in vec2 vT;
+    in vec2 vB;
+    out vec4 o;
+  `
+  const SPLAT = `${FLUID_IN}
+    uniform sampler2D u_target;
+    uniform float u_aspect;
+    uniform vec3 u_color;
+    uniform vec2 u_point;
+    uniform float u_radius;
+    void main() {
+      vec2 p = vUv - u_point;
+      p.x *= u_aspect;
+      o = vec4(texture(u_target, vUv).xyz + exp(-dot(p, p) / u_radius) * u_color, 1.0);
+    }
+  `
+  const ADVECT = `${FLUID_IN}
+    uniform sampler2D u_velocity;
+    uniform sampler2D u_source;
+    uniform vec2 u_step;
+    uniform float u_dt;
+    uniform float u_dissipation;
+    void main() {
+      vec2 coord = vUv - u_dt * texture(u_velocity, vUv).xy * u_step;
+      o = vec4(texture(u_source, coord).xyz * u_dissipation, 1.0);
+    }
+  `
+  const DIVERGENCE = `${FLUID_IN}
+    uniform sampler2D u_velocity;
+    void main() {
+      vec2 c = texture(u_velocity, vUv).xy;
+      float l = vL.x < 0.0 ? -c.x : texture(u_velocity, vL).x;
+      float r = vR.x > 1.0 ? -c.x : texture(u_velocity, vR).x;
+      float t = vT.y > 1.0 ? -c.y : texture(u_velocity, vT).y;
+      float b = vB.y < 0.0 ? -c.y : texture(u_velocity, vB).y;
+      o = vec4(0.5 * (r - l + t - b), 0.0, 0.0, 1.0);
+    }
+  `
+  const CURL = `${FLUID_IN}
+    uniform sampler2D u_velocity;
+    void main() {
+      float l = texture(u_velocity, vL).y;
+      float r = texture(u_velocity, vR).y;
+      float t = texture(u_velocity, vT).x;
+      float b = texture(u_velocity, vB).x;
+      o = vec4(0.5 * (r - l - t + b), 0.0, 0.0, 1.0);
+    }
+  `
+  const VORTICITY = `${FLUID_IN}
+    uniform sampler2D u_velocity;
+    uniform sampler2D u_curl;
+    uniform float u_strength;
+    uniform float u_dt;
+    void main() {
+      float l = texture(u_curl, vL).x;
+      float r = texture(u_curl, vR).x;
+      float t = texture(u_curl, vT).x;
+      float b = texture(u_curl, vB).x;
+      float c = texture(u_curl, vUv).x;
+      vec2 force = 0.5 * vec2(abs(t) - abs(b), abs(r) - abs(l));
+      force /= length(force) + 0.0001;
+      force *= u_strength * c;
+      force.y *= -1.0;
+      vec2 v = texture(u_velocity, vUv).xy + force * u_dt;
+      o = vec4(clamp(v, vec2(-1000.0), vec2(1000.0)), 0.0, 1.0);
+    }
+  `
+  const PRESSURE = `${FLUID_IN}
+    uniform sampler2D u_pressure;
+    uniform sampler2D u_divergence;
+    void main() {
+      float l = texture(u_pressure, vL).x;
+      float r = texture(u_pressure, vR).x;
+      float t = texture(u_pressure, vT).x;
+      float b = texture(u_pressure, vB).x;
+      o = vec4((l + r + b + t - texture(u_divergence, vUv).x) * 0.25, 0.0, 0.0, 1.0);
+    }
+  `
+  const GRADIENT = `${FLUID_IN}
+    uniform sampler2D u_pressure;
+    uniform sampler2D u_velocity;
+    void main() {
+      float l = texture(u_pressure, vL).x;
+      float r = texture(u_pressure, vR).x;
+      float t = texture(u_pressure, vT).x;
+      float b = texture(u_pressure, vB).x;
+      o = vec4(texture(u_velocity, vUv).xy - vec2(r - l, t - b), 0.0, 1.0);
+    }
+  `
+  const FADE = `${FLUID_IN}
+    uniform sampler2D u_target;
+    uniform float u_value;
+    void main() {
+      o = vec4(texture(u_target, vUv).xyz * u_value, 1.0);
+    }
+  `
+  // Both looks light the fluid from its own slopes (top left), so the swirls read as a glossy liquid.
+  const LIGHTING = `
+    uniform sampler2D u_dye;
+    uniform vec2 u_texel;
+    uniform float u_calm;
+    const vec3 MINT = vec3(0.812, 0.910, 0.855);
+    const vec3 LIGHT_DIR = vec3(-0.45, 0.6, 0.66);
+    float hash(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+    vec2 shade(float dx, float dy) {
+      vec3 n = normalize(vec3(dx, dy, length(u_texel)));
+      float diffuse = clamp(dot(n, normalize(LIGHT_DIR)) + 0.55, 0.65, 1.25);
+      float specular = pow(max(dot(reflect(-normalize(LIGHT_DIR), n), vec3(0.0, 0.0, 1.0)), 0.0), 28.0);
+      return vec2(diffuse, specular);
+    }
+  `
+  const DISPLAY_STIR = `${FLUID_IN}${LIGHTING}
+    float amount(vec2 uv) {
+      vec3 c = texture(u_dye, uv).rgb;
+      return max(c.r, max(c.g, c.b));
+    }
+    void main() {
+      vec3 c = texture(u_dye, vUv).rgb;
+      float a = max(c.r, max(c.g, c.b));
+      vec2 s = shade(amount(vR) - amount(vL), amount(vT) - amount(vB));
+      c = c * s.x + MINT * s.y * a * 0.7;
+      a = clamp(a * s.x + s.y * a * 0.7, 0.0, 0.72);
+      c = min(c, vec3(a)) * (1.0 - 0.5 * u_calm);
+      a *= 1.0 - 0.5 * u_calm;
+      float d = (hash(gl_FragCoord.xy) - 0.5) / 255.0;
+      o = vec4(c + d, a + d);
+    }
+  `
+  const DISPLAY_GREEN = `${FLUID_IN}${LIGHTING}
+    const vec3 SHEEN = vec3(0.33, 0.60, 0.47);
+    const vec3 DEEP = vec3(0.039, 0.165, 0.125);
+    float height(vec2 uv) {
+      vec2 s = texture(u_dye, uv).rg;
+      return s.r - s.g;
+    }
+    void main() {
+      vec2 lightDark = clamp(texture(u_dye, vUv).rg, 0.0, 1.0);
+      vec2 s = shade(height(vR) - height(vL), height(vT) - height(vB));
+      float aL = lightDark.x * 0.5;
+      float aD = lightDark.y * 0.45;
+      float gloss = s.y * 0.35 * (aL + aD);
+      vec3 c = SHEEN * aL * s.x + DEEP * aD + MINT * gloss;
+      float a = clamp(aL + aD + gloss, 0.0, 0.85);
+      c = min(c, vec3(a)) * (1.0 - 0.5 * u_calm);
+      a *= 1.0 - 0.5 * u_calm;
+      float d = (hash(gl_FragCoord.xy) - 0.5) / 255.0;
+      o = vec4(c + d, a + d);
+    }
+  `
+
+  interface Target {
+    tex: WebGLTexture
+    fbo: WebGLFramebuffer
+    w: number
+    h: number
+  }
+  interface Double {
+    read: Target
+    write: Target
+    swap(): void
+  }
+
+  const fluid = (ctx: Context, look: 'stir' | 'green'): Engine => {
+    const { gl, canvas, size, pointer, triangle } = ctx
+    if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error('No float targets')
+    gl.getExtension('OES_texture_float_linear')
+
+    const programs = {
+      splat: new Program(gl, FLUID_VERTEX, SPLAT),
+      advect: new Program(gl, FLUID_VERTEX, ADVECT),
+      divergence: new Program(gl, FLUID_VERTEX, DIVERGENCE),
+      curl: new Program(gl, FLUID_VERTEX, CURL),
+      vorticity: new Program(gl, FLUID_VERTEX, VORTICITY),
+      pressure: new Program(gl, FLUID_VERTEX, PRESSURE),
+      gradient: new Program(gl, FLUID_VERTEX, GRADIENT),
+      fade: new Program(gl, FLUID_VERTEX, FADE),
+      display: new Program(gl, FLUID_VERTEX, look === 'stir' ? DISPLAY_STIR : DISPLAY_GREEN),
+    }
+    // How the liquid behaves: how fast motion and colour die away (per second), how hard it curls.
+    const VELOCITY_FADE = 0.25
+    const DYE_FADE = look === 'stir' ? 0.9 : 0.7
+    const CURL_STRENGTH = look === 'stir' ? 26 : 18
+    const PRESSURE_STEPS = 20
+    // Splat sizes in layout px.
+    const PUSH_RADIUS = 38
+    const DYE_RADIUS = look === 'stir' ? 46 : 60
+
+    const targets: Target[] = []
+    const target = (w: number, h: number): Target => {
+      const tex = gl.createTexture()
+      const fbo = gl.createFramebuffer()
+      if (!tex || !fbo) throw new Error('No texture')
+      gl.bindTexture(gl.TEXTURE_2D, tex)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0)
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('Incomplete target')
+      gl.viewport(0, 0, w, h)
+      gl.clearColor(0, 0, 0, 1)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      const made = { tex, fbo, w, h }
+      targets.push(made)
+      return made
+    }
+    const double = (w: number, h: number): Double => {
+      let a = target(w, h)
+      let b = target(w, h)
+      return {
+        get read() {
+          return a
+        },
+        get write() {
+          return b
+        },
+        swap() {
+          ;[a, b] = [b, a]
+        },
+      }
+    }
+    const free = () => {
+      for (const made of targets.splice(0)) {
+        gl.deleteTexture(made.tex)
+        gl.deleteFramebuffer(made.fbo)
+      }
+    }
+
+    let simW = 1
+    let simH = 1
+    let dyeW = 1
+    let dyeH = 1
+    let velocity: Double
+    let dye: Double
+    let pressure: Double
+    let divergence: Target
+    let curl: Target
+
+    // The grids keep the island's shape: 128 cells across its short side for motion, 512 for colour.
+    const grid = (short: number, cap: number) => {
+      const aspect = size.w / size.h
+      let w = aspect >= 1 ? Math.round(short * aspect) : short
+      let h = aspect >= 1 ? short : Math.round(short / aspect)
+      if (w * h > cap) {
+        const k = Math.sqrt(cap / (w * h))
+        w = Math.round(w * k)
+        h = Math.round(h * k)
+      }
+      return [Math.max(2, w), Math.max(2, h)] as const
+    }
+
+    const blit = (to: Target | null) => {
+      if (to) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, to.fbo)
+        gl.viewport(0, 0, to.w, to.h)
+      } else {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+        gl.viewport(0, 0, canvas.width, canvas.height)
+      }
+      gl.bindVertexArray(triangle)
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+    }
+    const bind = (unit: number, made: Target) => {
+      gl.activeTexture(gl.TEXTURE0 + unit)
+      gl.bindTexture(gl.TEXTURE_2D, made.tex)
+      return unit
+    }
+
+    const splatInto = (field: Double, x: number, y: number, value: Rgb, radius: number) => {
+      const p = programs.splat.use()
+      gl.uniform1i(p.u('u_target'), bind(0, field.read))
+      gl.uniform1f(p.u('u_aspect'), size.w / size.h)
+      gl.uniform2f(p.u('u_point'), x / size.w, 1 - y / size.h)
+      gl.uniform3f(p.u('u_color'), ...value)
+      gl.uniform1f(p.u('u_radius'), (radius / size.h) ** 2)
+      blit(field.write)
+      field.swap()
+    }
+    // A push of the liquid, in layout px per second.
+    const push = (x: number, y: number, vx: number, vy: number, radius = PUSH_RADIUS) => {
+      const k = simW / size.w
+      splatInto(velocity, x, y, [vx * k, -vy * k, 0], radius)
+    }
+
+    // Stir pours a new colour every 0.7 s of movement. Green flow lays light on the leading edge and shadow
+    // behind it, so the stroke reads as a fold in the green.
+    const COLORS = [BUTTER, MINT, APRICOT]
+    let colorIndex = 0
+    let colorTime = 0
+    let lastPour = -Infinity
+    const pour = (x: number, y: number, vx: number, vy: number, strength: number) => {
+      lastPour = performance.now()
+      if (look === 'stir') {
+        const [r, g, b] = COLORS[colorIndex]
+        splatInto(dye, x, y, [r * strength, g * strength, b * strength], DYE_RADIUS)
+      } else {
+        const speed = Math.hypot(vx, vy) || 1
+        splatInto(dye, x + (vx / speed) * 10, y + (vy / speed) * 10, [strength * 1.3, 0, 0], DYE_RADIUS)
+        splatInto(dye, x - (vx / speed) * 26, y - (vy / speed) * 26, [0, strength * 1.1, 0], DYE_RADIUS * 0.9)
+      }
+    }
+
+    const step = (dt: number) => {
+      gl.disable(gl.BLEND)
+      const texel = [1 / simW, 1 / simH] as const
+      let p = programs.curl.use()
+      gl.uniform2f(p.u('u_texel'), ...texel)
+      gl.uniform1i(p.u('u_velocity'), bind(0, velocity.read))
+      blit(curl)
+
+      p = programs.vorticity.use()
+      gl.uniform2f(p.u('u_texel'), ...texel)
+      gl.uniform1i(p.u('u_velocity'), bind(0, velocity.read))
+      gl.uniform1i(p.u('u_curl'), bind(1, curl))
+      gl.uniform1f(p.u('u_strength'), CURL_STRENGTH)
+      gl.uniform1f(p.u('u_dt'), dt)
+      blit(velocity.write)
+      velocity.swap()
+
+      p = programs.divergence.use()
+      gl.uniform2f(p.u('u_texel'), ...texel)
+      gl.uniform1i(p.u('u_velocity'), bind(0, velocity.read))
+      blit(divergence)
+
+      p = programs.fade.use()
+      gl.uniform1i(p.u('u_target'), bind(0, pressure.read))
+      gl.uniform1f(p.u('u_value'), 0.8)
+      blit(pressure.write)
+      pressure.swap()
+
+      p = programs.pressure.use()
+      gl.uniform2f(p.u('u_texel'), ...texel)
+      gl.uniform1i(p.u('u_divergence'), bind(0, divergence))
+      for (let i = 0; i < PRESSURE_STEPS; i++) {
+        gl.uniform1i(p.u('u_pressure'), bind(1, pressure.read))
+        blit(pressure.write)
+        pressure.swap()
+      }
+
+      p = programs.gradient.use()
+      gl.uniform2f(p.u('u_texel'), ...texel)
+      gl.uniform1i(p.u('u_pressure'), bind(0, pressure.read))
+      gl.uniform1i(p.u('u_velocity'), bind(1, velocity.read))
+      blit(velocity.write)
+      velocity.swap()
+
+      p = programs.advect.use()
+      gl.uniform2f(p.u('u_step'), ...texel)
+      gl.uniform1f(p.u('u_dt'), dt)
+      gl.uniform1i(p.u('u_velocity'), bind(0, velocity.read))
+      gl.uniform1i(p.u('u_source'), bind(0, velocity.read))
+      gl.uniform1f(p.u('u_dissipation'), 1 / (1 + dt * VELOCITY_FADE))
+      blit(velocity.write)
+      velocity.swap()
+
+      gl.uniform1i(p.u('u_velocity'), bind(0, velocity.read))
+      gl.uniform1i(p.u('u_source'), bind(1, dye.read))
+      gl.uniform1f(p.u('u_dissipation'), 1 / (1 + dt * DYE_FADE))
+      blit(dye.write)
+      dye.swap()
+    }
+
+    const draw = () => {
+      const p = programs.display.use()
+      gl.disable(gl.BLEND)
+      gl.uniform2f(p.u('u_texel'), 1 / dyeW, 1 / dyeH)
+      gl.uniform1i(p.u('u_dye'), bind(0, dye.read))
+      gl.uniform1f(p.u('u_calm'), ctx.calm())
+      blit(null)
+    }
+
+    return {
+      resize() {
+        free()
+        ;[simW, simH] = grid(128, 160_000)
+        ;[dyeW, dyeH] = grid(512, 1_000_000)
+        velocity = double(simW, simH)
+        pressure = double(simW, simH)
+        divergence = target(simW, simH)
+        curl = target(simW, simH)
+        dye = double(dyeW, dyeH)
+      },
+      frame(dt) {
+        if (pointer.moved && pointer.inside) {
+          const speed = Math.hypot(pointer.vx, pointer.vy)
+          // Splats add up every frame: scale them so a 120 Hz screen pours as much as a 60 Hz one.
+          const quiet = (1 - 0.6 * ctx.calm()) * Math.min(2, dt * 60)
+          colorTime += dt
+          if (colorTime > 0.7) {
+            colorTime = 0
+            colorIndex = (colorIndex + 1) % COLORS.length
+          }
+          push(pointer.x, pointer.y, pointer.vx * 0.8 * quiet, pointer.vy * 0.8 * quiet)
+          pour(pointer.x, pointer.y, pointer.vx, pointer.vy, Math.min(1, speed / 1100) * 0.16 * quiet)
+        }
+        step(dt)
+        draw()
+        return performance.now() - lastPour < IDLE_MS
+      },
+      tap(x, y) {
+        // A drop: the liquid opens outwards from the point, with a little colour in its middle.
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2
+          push(x + Math.cos(a) * 18, y + Math.sin(a) * 18, Math.cos(a) * 520, Math.sin(a) * 520, 26)
+        }
+        colorIndex = (colorIndex + 1) % COLORS.length
+        pour(x, y, 1, 0, 0.45)
+      },
+      draw,
+      dispose() {
+        free()
+        for (const program of Object.values(programs)) gl.deleteProgram(program.handle)
+      },
+    }
+  }
+
+  // ---------- Dots on springs ----------
+
+  const DOTS_VERTEX = `${HEAD}
+    in vec2 a_pos;
+    in float a_energy;
+    uniform vec2 u_size;
+    uniform float u_scale;
+    out float vEnergy;
+    out float vRadius;
+    void main() {
+      vec2 clip = a_pos / u_size * 2.0 - 1.0;
+      gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+      vEnergy = clamp(a_energy, 0.0, 1.0);
+      vRadius = mix(1.4, 3.6, vEnergy) * u_scale;
+      gl_PointSize = vRadius * 2.0 + 2.0;
+    }
+  `
+  const DOTS_FRAGMENT = `${HEAD}
+    in float vEnergy;
+    in float vRadius;
+    uniform float u_calm;
+    out vec4 o;
+    const vec3 MINT = vec3(0.812, 0.910, 0.855);
+    const vec3 BUTTER = vec3(1.0, 0.875, 0.416);
+    void main() {
+      float d = length((gl_PointCoord - 0.5) * (vRadius * 2.0 + 2.0));
+      float shape = 1.0 - smoothstep(vRadius - 0.7, vRadius + 0.7, d);
+      vec3 color = mix(MINT, BUTTER, smoothstep(0.15, 0.8, vEnergy));
+      float a = shape * mix(0.2, 0.95, vEnergy) * (1.0 - 0.4 * u_calm);
+      o = vec4(color * a, a);
+    }
+  `
+
+  const dots = (ctx: Context): Engine => {
+    const { gl, canvas, size, pointer } = ctx
+    const program = new Program(gl, DOTS_VERTEX, DOTS_FRAGMENT)
+    const vao = gl.createVertexArray()
+    const buffer = gl.createBuffer()
+    if (!vao || !buffer) throw new Error('No buffer')
+    gl.bindVertexArray(vao)
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+    gl.enableVertexAttribArray(0)
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 12, 0)
+    gl.enableVertexAttribArray(1)
+    gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 12, 8)
+    gl.bindVertexArray(null)
+
+    // In layout px and seconds. The springs are a little under-damped, so a dot overshoots once on its way home.
+    const SPACING = 20
+    const STIFFNESS = 95
+    const DAMPING = 10
+    const REACH = 170
+    // How fast a lit dot cools once the pointer has gone, per second.
+    const COOL = 1.6
+    const WAVE_SPEED = 620
+    const WAVE_WIDTH = 45
+    const WAVE_LIFE = 0.9
+
+    let count = 0
+    let home = new Float32Array(0)
+    let place = new Float32Array(0)
+    let speed = new Float32Array(0)
+    let glow = new Float32Array(0)
+    let cap = new Float32Array(0)
+    let out = new Float32Array(0)
+    const waves: { x: number; y: number; born: number }[] = []
+
+    const draw = () => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.enable(gl.BLEND)
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+      program.use()
+      gl.uniform2f(program.u('u_size'), size.w, size.h)
+      gl.uniform1f(program.u('u_scale'), size.scale)
+      gl.uniform1f(program.u('u_calm'), ctx.calm())
+      gl.bindVertexArray(vao)
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, out)
+      gl.drawArrays(gl.POINTS, 0, count)
+    }
+
+    return {
+      resize() {
+        // A staggered grid: every other row shifted by half a step.
+        const row = SPACING * 0.866
+        const cols = Math.ceil(size.w / SPACING) + 1
+        const rows = Math.ceil(size.h / row) + 1
+        count = cols * rows
+        home = new Float32Array(count * 2)
+        speed = new Float32Array(count * 2)
+        glow = new Float32Array(count)
+        cap = new Float32Array(count)
+        out = new Float32Array(count * 3)
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const i = r * cols + c
+            home[i * 2] = c * SPACING + (r % 2) * (SPACING / 2)
+            home[i * 2 + 1] = r * row + SPACING / 2
+            cap[i] = capAt(ctx.zones, home[i * 2] - 3, home[i * 2 + 1] - 3, home[i * 2] + 3, home[i * 2 + 1] + 3)
+          }
+        }
+        place = home.slice()
+        for (let i = 0; i < count; i++) {
+          out[i * 3] = home[i * 2]
+          out[i * 3 + 1] = home[i * 2 + 1]
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+        gl.bufferData(gl.ARRAY_BUFFER, out.byteLength, gl.DYNAMIC_DRAW)
+      },
+      frame(dt) {
+        const now = performance.now() / 1000
+        while (waves.length && now - waves[0].born > WAVE_LIFE) waves.shift()
+        const quiet = 1 - 0.7 * ctx.calm()
+        const pointerSpeed = Math.min(2500, Math.hypot(pointer.vx, pointer.vy))
+        // Near the pointer the dots are pushed away, harder the faster it moves, and a little along with it.
+        const shove = pointer.inside ? (900 + pointerSpeed * 2.2) * quiet : 0
+        const drag = pointer.inside ? 3 * quiet : 0
+        const cool = Math.exp(-dt * COOL)
+        let moving = false
+        for (let i = 0; i < count; i++) {
+          const ix = i * 2
+          const x = place[ix]
+          const y = place[ix + 1]
+          // Dots near the pointer light up and stay warm for a moment after it moves on: a trail.
+          let lit = glow[i] * cool
+          let ax = STIFFNESS * (home[ix] - x) - DAMPING * speed[ix]
+          let ay = STIFFNESS * (home[ix + 1] - y) - DAMPING * speed[ix + 1]
+          if (shove) {
+            const dx = x - pointer.x
+            const dy = y - pointer.y
+            const d2 = dx * dx + dy * dy
+            if (d2 < REACH * REACH) {
+              const d = Math.sqrt(d2) + 0.001
+              const fall = (1 - d / REACH) ** 2
+              ax += (dx / d) * fall * shove + pointer.vx * fall * drag
+              ay += (dy / d) * fall * shove + pointer.vy * fall * drag
+              lit = Math.max(lit, Math.min(1, fall * 1.6) * quiet)
+            }
+          }
+          for (const wave of waves) {
+            const dx = x - wave.x
+            const dy = y - wave.y
+            const d = Math.sqrt(dx * dx + dy * dy) + 0.001
+            const off = Math.abs(d - (now - wave.born) * WAVE_SPEED)
+            if (off < WAVE_WIDTH) {
+              const strength = (1 - off / WAVE_WIDTH) * (1 - (now - wave.born) / WAVE_LIFE)
+              const kick = strength * 3500 * quiet
+              ax += (dx / d) * kick
+              ay += (dy / d) * kick
+              lit = Math.max(lit, strength * quiet)
+            }
+          }
+          speed[ix] += ax * dt
+          speed[ix + 1] += ay * dt
+          place[ix] = x + speed[ix] * dt
+          place[ix + 1] = y + speed[ix + 1] * dt
+          // A dot held lit under a resting pointer is not moving: only a glow that changes keeps the loop running.
+          if ((lit > 0.02 && Math.abs(lit - glow[i]) > 1e-4) || Math.abs(speed[ix]) + Math.abs(speed[ix + 1]) > 0.6) moving = true
+          glow[i] = lit
+          out[i * 3] = place[ix]
+          out[i * 3 + 1] = place[ix + 1]
+          out[i * 3 + 2] = Math.min(cap[i], Math.max(lit, Math.hypot(place[ix] - home[ix], place[ix + 1] - home[ix + 1]) / 12))
+        }
+        draw()
+        return moving || waves.length > 0
+      },
+      tap(x, y) {
+        waves.push({ x, y, born: performance.now() / 1000 })
+      },
+      draw,
+      dispose() {
+        gl.deleteProgram(program.handle)
+        gl.deleteBuffer(buffer)
+        gl.deleteVertexArray(vao)
+      },
+    }
+  }
+
+  // ---------- Pins: the logo as a pattern ----------
+
+  const PINS_VERTEX = `${HEAD}
+    in vec2 a_corner;
+    in vec2 a_place;
+    in vec3 a_state;
+    uniform vec2 u_size;
+    uniform vec2 u_pin;
+    uniform vec2 u_pivot;
+    out vec2 vUv;
+    out float vLit;
+    void main() {
+      // a_state: how lit the pin is, its lean in radians, its scale. It turns and grows around its tip.
+      vec2 local = (a_corner - u_pivot) * u_pin * a_state.z;
+      float c = cos(a_state.y);
+      float s = sin(a_state.y);
+      vec2 p = a_place + vec2(c * local.x - s * local.y, s * local.x + c * local.y);
+      vec2 clip = p / u_size * 2.0 - 1.0;
+      gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+      vUv = a_corner;
+      vLit = a_state.x;
+    }
+  `
+  const PINS_FRAGMENT = `${HEAD}
+    in vec2 vUv;
+    in float vLit;
+    uniform sampler2D u_shape;
+    uniform sampler2D u_lit;
+    uniform float u_calm;
+    out vec4 o;
+    // A leaf green rather than mint, so the pattern reads as a deeper green of the ground, not a grey film.
+    const vec3 LEAF = vec3(0.40, 0.76, 0.57);
+    void main() {
+      float shape = texture(u_shape, vUv).a;
+      vec4 quiet = vec4(LEAF, 1.0) * shape * mix(0.13, 0.26, clamp(vLit * 2.5, 0.0, 1.0));
+      vec4 lit = texture(u_lit, vUv) * 0.92;
+      // A pin switches on rather than fading through grey: the change happens over a narrow band of glow.
+      o = mix(quiet, lit, smoothstep(0.4, 0.58, vLit)) * (1.0 - 0.45 * u_calm);
+    }
+  `
+
+  /** The pin drawn into a texture, from the logo's own path and cuts, 2x the size it is shown at its largest. */
+  const pinTexture = (gl: WebGL2RenderingContext, box: { x: number; y: number; w: number; h: number }, body: string, dot?: string) => {
+    const RES = 2.2
+    const paint = document.createElement('canvas')
+    paint.width = Math.round(box.w * RES)
+    paint.height = Math.round(box.h * RES)
+    const pen = paint.getContext('2d')
+    if (!pen) throw new Error('No 2D canvas')
+    pen.scale(RES, RES)
+    pen.translate(-box.x, -box.y)
+    pen.fillStyle = body
+    pen.fill(new Path2D(PIN_PATH))
+    pen.globalCompositeOperation = 'destination-out'
+    for (const cut of PIN_CUTS) {
+      pen.beginPath()
+      pen.arc(cut.cx, cut.cy, cut.r, 0, Math.PI * 2)
+      pen.fill()
+    }
+    if (dot) {
+      pen.globalCompositeOperation = 'source-over'
+      pen.fillStyle = dot
+      pen.beginPath()
+      pen.arc(PIN_DOT.cx, PIN_DOT.cy, PIN_DOT.r, 0, Math.PI * 2)
+      pen.fill()
+    }
+    const texture = gl.createTexture()
+    if (!texture) throw new Error('No texture')
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paint)
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    return texture
+  }
+
+  const pins = (ctx: Context): Engine => {
+    const { gl, canvas, size, pointer } = ctx
+    const program = new Program(gl, PINS_VERTEX, PINS_FRAGMENT, ['a_corner', 'a_place', 'a_state'])
+    // The box around the pin in the logo's units (the bite pokes out of it, and is cut anyway), and its tip.
+    const BOX = { x: 44.75, y: 48, w: 84, h: 108 }
+    const TIP = { x: 0.5, y: (153.7 - BOX.y) / BOX.h }
+    const shape = pinTexture(gl, BOX, '#fff')
+    // Lit, a pin turns a light green with the butter dot: coloured, softer than the paper logo.
+    const litPin = pinTexture(gl, BOX, '#74c69a', '#ffdf6a')
+
+    const vao = gl.createVertexArray()
+    const corners = gl.createBuffer()
+    const instances = gl.createBuffer()
+    if (!vao || !corners || !instances) throw new Error('No buffer')
+    gl.bindVertexArray(vao)
+    gl.bindBuffer(gl.ARRAY_BUFFER, corners)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW)
+    gl.enableVertexAttribArray(0)
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+    gl.bindBuffer(gl.ARRAY_BUFFER, instances)
+    gl.enableVertexAttribArray(1)
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 0)
+    gl.vertexAttribDivisor(1, 1)
+    gl.enableVertexAttribArray(2)
+    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 20, 8)
+    gl.vertexAttribDivisor(2, 1)
+    gl.bindVertexArray(null)
+
+    // In layout px and seconds. A pin is 18 px tall, on a 40 x 38 grid.
+    const PIN_H = 18
+    const PIN_W = (PIN_H * BOX.w) / BOX.h
+    const STEP_X = 40
+    const STEP_Y = 38
+    const REACH = 120
+    const COOL = 1.3
+    const WAVE_SPEED = 560
+    const WAVE_WIDTH = 60
+    const WAVE_LIFE = 1.1
+    // The pop of a pin that lights up overshoots a little; its lean settles more softly.
+    const SCALE_STIFFNESS = 260
+    const SCALE_DAMPING = 16
+    const LEAN_STIFFNESS = 120
+    const LEAN_DAMPING = 14
+
+    let count = 0
+    let home = new Float32Array(0)
+    let glow = new Float32Array(0)
+    let lean = new Float32Array(0)
+    let leanSpeed = new Float32Array(0)
+    let grow = new Float32Array(0)
+    let growSpeed = new Float32Array(0)
+    let cap = new Float32Array(0)
+    let out = new Float32Array(0)
+    const waves: { x: number; y: number; born: number }[] = []
+
+    const draw = () => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.enable(gl.BLEND)
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+      program.use()
+      gl.uniform2f(program.u('u_size'), size.w, size.h)
+      gl.uniform2f(program.u('u_pin'), PIN_W, PIN_H)
+      gl.uniform2f(program.u('u_pivot'), TIP.x, TIP.y)
+      gl.uniform1f(program.u('u_calm'), ctx.calm())
+      gl.activeTexture(gl.TEXTURE0)
+      gl.bindTexture(gl.TEXTURE_2D, shape)
+      gl.uniform1i(program.u('u_shape'), 0)
+      gl.activeTexture(gl.TEXTURE1)
+      gl.bindTexture(gl.TEXTURE_2D, litPin)
+      gl.uniform1i(program.u('u_lit'), 1)
+      gl.bindVertexArray(vao)
+      gl.bindBuffer(gl.ARRAY_BUFFER, instances)
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, out)
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count)
+      gl.bindVertexArray(null)
+    }
+
+    return {
+      resize() {
+        // A straight grid, centred in the island. `home` is each pin's tip.
+        const cols = Math.max(1, Math.floor(size.w / STEP_X))
+        const rows = Math.max(1, Math.floor(size.h / STEP_Y))
+        const left = (size.w - (cols - 1) * STEP_X) / 2
+        const top = (size.h - (rows - 1) * STEP_Y) / 2 + PIN_H / 2
+        count = cols * rows
+        home = new Float32Array(count * 2)
+        glow = new Float32Array(count)
+        lean = new Float32Array(count)
+        leanSpeed = new Float32Array(count)
+        grow = new Float32Array(count).fill(1)
+        growSpeed = new Float32Array(count)
+        cap = new Float32Array(count)
+        out = new Float32Array(count * 5)
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const i = r * cols + c
+            home[i * 2] = left + c * STEP_X
+            home[i * 2 + 1] = top + r * STEP_Y
+            out.set([home[i * 2], home[i * 2 + 1], 0, 0, 1], i * 5)
+            cap[i] = capAt(ctx.zones, home[i * 2] - PIN_W / 2, home[i * 2 + 1] - PIN_H, home[i * 2] + PIN_W / 2, home[i * 2 + 1])
+          }
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, instances)
+        gl.bufferData(gl.ARRAY_BUFFER, out.byteLength, gl.DYNAMIC_DRAW)
+      },
+      frame(dt) {
+        const now = performance.now() / 1000
+        while (waves.length && now - waves[0].born > WAVE_LIFE) waves.shift()
+        const quiet = 1 - 0.7 * ctx.calm()
+        const cool = Math.exp(-dt * COOL)
+        let moving = false
+        for (let i = 0; i < count; i++) {
+          const x = home[i * 2]
+          // Distances are measured from the pin's head, not its tip.
+          const y = home[i * 2 + 1] - PIN_H * 0.6
+          let lit = glow[i] * cool
+          let leanTarget = 0
+          let pop = 0
+          if (pointer.inside) {
+            const dx = pointer.x - x
+            const dy = pointer.y - y
+            const d = Math.sqrt(dx * dx + dy * dy)
+            if (d < REACH) {
+              const fall = (1 - d / REACH) ** 2
+              lit = Math.max(lit, Math.min(1, fall * 1.8) * quiet)
+              // The head turns toward the pointer.
+              leanTarget = Math.max(-1, Math.min(1, dx / (REACH * 0.4))) * fall * 0.6 * quiet
+            }
+          }
+          for (const wave of waves) {
+            const d = Math.hypot(x - wave.x, y - wave.y)
+            const off = Math.abs(d - (now - wave.born) * WAVE_SPEED)
+            if (off < WAVE_WIDTH) {
+              const strength = (1 - off / WAVE_WIDTH) * (1 - (now - wave.born) / WAVE_LIFE) * quiet
+              lit = Math.max(lit, strength)
+              pop = Math.max(pop, strength)
+            }
+          }
+          const fading = lit > 0.01 && Math.abs(lit - glow[i]) > 1e-4
+          glow[i] = lit
+          lit = Math.min(cap[i], lit)
+          pop = Math.min(cap[i], pop)
+          const growTarget = 1 + 0.45 * lit + 0.35 * pop
+          growSpeed[i] += (SCALE_STIFFNESS * (growTarget - grow[i]) - SCALE_DAMPING * growSpeed[i]) * dt
+          grow[i] += growSpeed[i] * dt
+          leanSpeed[i] += (LEAN_STIFFNESS * (leanTarget - lean[i]) - LEAN_DAMPING * leanSpeed[i]) * dt
+          lean[i] += leanSpeed[i] * dt
+          if (fading || Math.abs(growSpeed[i]) + Math.abs(leanSpeed[i]) > 0.01 || Math.abs(lean[i]) > 0.002 || Math.abs(grow[i] - 1) > 0.002) moving = true
+          out[i * 5 + 2] = lit
+          out[i * 5 + 3] = lean[i]
+          out[i * 5 + 4] = grow[i]
+        }
+        draw()
+        return moving || waves.length > 0
+      },
+      tap(x, y) {
+        waves.push({ x, y, born: performance.now() / 1000 })
+      },
+      draw,
+      dispose() {
+        gl.deleteProgram(program.handle)
+        gl.deleteBuffer(corners)
+        gl.deleteBuffer(instances)
+        gl.deleteVertexArray(vao)
+        gl.deleteTexture(shape)
+        gl.deleteTexture(litPin)
+      },
+    }
+  }
+
+  // ---------- The ground: one canvas over the island, the pointer ----------
+
+  /** The dots, unless the address asks for one of the other versions (`?ground=pins`). */
+  const askedVariant = (): Variant => {
+    const asked = new URLSearchParams(location.search).get('ground')
+    return VARIANTS.includes(asked as Variant) ? (asked as Variant) : 'dots'
+  }
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  // Set up after the first paint, so creating the GL context and compiling the shaders never holds back the
+  // page's first screen or its entrance script.
+  const mount = () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-touch-ground]')) {
+      const canvas = root.querySelector('canvas')
+      const gl = !still && canvas ? canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false }) : null
+      const host = root.closest<HTMLElement>('.footer')
+      if (!host || !canvas || !gl) continue
+
+      // The ground is rendered in the footer. When a dark section runs into the footer as one island (the
+      // demo, a closing band, the 404), it moves up into that section, under its grain, and spans both.
+      const before = host.previousElementSibling
+      const last = before?.matches('main') ? before.lastElementChild : before
+      const joined = last instanceof HTMLElement && last.matches('.band--moss, .band--bottle') ? last : null
+      if (joined) {
+        const grain = joined.querySelector(':scope > .grain, :scope > .wrap > .grain')
+        if (grain) grain.before(root)
+        else joined.prepend(root)
+      }
+      const band = joined ?? host
+      const footer = joined ? host : null
+      const island = footer ? [band, footer] : [band]
+
+      const triangle = gl.createVertexArray()
+      const corners = gl.createBuffer()
+      if (!triangle || !corners) continue
+      gl.bindVertexArray(triangle)
+      gl.bindBuffer(gl.ARRAY_BUFFER, corners)
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+      gl.enableVertexAttribArray(0)
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+      gl.bindVertexArray(null)
+
+      const pointer: Pointer = { x: 0, y: 0, vx: 0, vy: 0, inside: false, moved: false }
+      const size = { w: 1, h: 1, scale: 1 }
+      let calm = 0
+      let calmTarget = 0
+      const ctx: Context = { gl, canvas, size, pointer, calm: () => calm, triangle, zones: [] }
+
+      const variant = askedVariant()
+      let engine: Engine | null = null
+      const start = (next: Variant) => {
+        if (next === 'off') return
+        try {
+          engine = next === 'dots' ? dots(ctx) : next === 'pins' ? pins(ctx) : fluid(ctx, next)
+          engine.resize()
+          engine.draw()
+        } catch {
+          // This browser can't draw it (no float render targets for the fluid, say): the island stays as today.
+          engine = null
+        }
+      }
+
+      // Where the pointer is now, in layout px; the frame turns the change since the last frame into a speed.
+      const raw = { x: 0, y: 0, fresh: false, known: false }
+      let visible = false
+      let frame = 0
+      let lastFrame = 0
+      let moving = false
+      // A stroke plays once when the island first comes into view, to show it can be touched.
+      let introAt = -1
+      let introDone = false
+
+      const tick = (time: number) => {
+        frame = 0
+        const dt = lastFrame ? Math.min(1 / 30, (time - lastFrame) / 1000) : 1 / 60
+        lastFrame = time
+        if (introAt >= 0) {
+          const t = (performance.now() - introAt) / 1400
+          if (t >= 1) {
+            introAt = -1
+            pointer.inside = false
+            raw.known = false
+          } else {
+            pointer.inside = true
+            // Along the empty strip under the form, where no text is.
+            raw.x = size.w * (0.06 + 0.6 * t)
+            raw.y = band.offsetHeight - 80 + Math.sin(t * Math.PI * 2) * 28
+            raw.fresh = true
+          }
+        }
+        if (raw.fresh) {
+          const vx = raw.known ? (raw.x - pointer.x) / dt : 0
+          const vy = raw.known ? (raw.y - pointer.y) / dt : 0
+          pointer.vx = pointer.vx * 0.4 + vx * 0.6
+          pointer.vy = pointer.vy * 0.4 + vy * 0.6
+          pointer.x = raw.x
+          pointer.y = raw.y
+          pointer.moved = raw.known
+          raw.known = true
+          raw.fresh = false
+        } else {
+          pointer.moved = false
+          pointer.vx *= Math.exp(-dt * 10)
+          pointer.vy *= Math.exp(-dt * 10)
+        }
+        calm += (calmTarget - calm) * (1 - Math.exp(-dt * 4))
+        moving = engine ? engine.frame(dt) : false
+        // Frames run only while something changes: dots settling, the intro stroke, the ground dimming for the form.
+        const busy = moving || introAt >= 0 || Math.abs(calmTarget - calm) > 0.005
+        if (visible && !document.hidden && busy) frame = requestAnimationFrame(tick)
+        else lastFrame = 0
+      }
+      const wake = () => {
+        if (!frame && visible && !document.hidden) frame = requestAnimationFrame(tick)
+      }
+
+      // The canvas covers the band and the footer below it, as wide as the island (the band's .wrap is 1440 wide).
+      const resize = () => {
+        // Reads first, then writes, so the layout is worked out once.
+        const islandWidth = band.offsetWidth
+        const below = footer ? footer.offsetHeight - 1 : 0
+        root.style.setProperty('--island-w', `${islandWidth}px`)
+        root.style.setProperty('--below', `${below}px`)
+        const box = canvas.getBoundingClientRect()
+        let ratio = Math.min(devicePixelRatio || 1, MAX_RATIO)
+        const area = box.width * box.height * ratio * ratio
+        if (area > MAX_PIXELS) ratio *= Math.sqrt(MAX_PIXELS / area)
+        const width = Math.max(1, Math.round(box.width * ratio))
+        const height = Math.max(1, Math.round(box.height * ratio))
+        const changed = width !== canvas.width || height !== canvas.height || size.w !== root.offsetWidth || size.h !== root.offsetHeight
+        canvas.width = width
+        canvas.height = height
+        size.w = Math.max(1, root.offsetWidth)
+        size.h = Math.max(1, root.offsetHeight)
+        size.scale = width / size.w
+        // The text in the island (not in the form, whose card covers the ground anyway), 10 px around it.
+        const zones = [...island.flatMap((el) => [...el.querySelectorAll('h1, h2, h3, p, a, li, address')])]
+          .filter((el) => !el.closest('form'))
+          .map((el) => el.getBoundingClientRect())
+          .filter((rect) => rect.width > 0 && rect.height > 0)
+          .map((rect) => ({
+            x0: ((rect.left - box.left) / box.width) * size.w - 10,
+            y0: ((rect.top - box.top) / box.height) * size.h - 10,
+            x1: ((rect.right - box.left) / box.width) * size.w + 10,
+            y1: ((rect.bottom - box.top) / box.height) * size.h + 10,
+          }))
+        const moved = JSON.stringify(zones) !== JSON.stringify(ctx.zones)
+        ctx.zones = zones
+        if ((changed || moved) && engine) {
+          engine.resize()
+          engine.draw()
+        }
+      }
+
+      const place = (event: PointerEvent) => {
+        const box = canvas.getBoundingClientRect()
+        raw.x = ((event.clientX - box.left) / box.width) * size.w
+        raw.y = ((event.clientY - box.top) / box.height) * size.h
+        raw.fresh = true
+      }
+      const real = () => {
+        if (introAt >= 0) {
+          introAt = -1
+          raw.known = false
+        }
+      }
+      const inIsland = (node: EventTarget | null) => node instanceof Node && island.some((el) => el.contains(node))
+      for (const el of island) {
+        el.addEventListener('pointermove', (event) => {
+          if (!event.isPrimary) return
+          real()
+          place(event)
+          pointer.inside = true
+          wake()
+        })
+        el.addEventListener('pointerdown', (event) => {
+          if (!event.isPrimary) return
+          real()
+          place(event)
+          pointer.inside = true
+          // No splash when someone clicks into the form to type.
+          const typing = event.target instanceof Element && event.target.closest('input, textarea, select, label')
+          if (!typing) engine?.tap(raw.x, raw.y)
+          wake()
+        })
+        el.addEventListener('pointerleave', (event) => {
+          if (inIsland(event.relatedTarget)) return
+          pointer.inside = false
+          raw.known = false
+          wake()
+        })
+      }
+      // While someone types in the demo form, the ground steps back.
+      band.addEventListener('focusin', (event) => {
+        if (!(event.target instanceof Element && event.target.matches('input, textarea, select'))) return
+        calmTarget = 1
+        wake()
+      })
+      band.addEventListener('focusout', () => {
+        calmTarget = 0
+        wake()
+      })
+
+      new IntersectionObserver(
+        ([entry]) => {
+          visible = entry.isIntersecting
+          if (!visible) return
+          engine?.draw()
+          if (!introDone && entry.intersectionRatio >= 0.3 && variant !== 'off') {
+            introDone = true
+            introAt = performance.now()
+            raw.known = false
+            wake()
+          }
+        },
+        { threshold: [0, 0.3] },
+      ).observe(root)
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && (moving || introAt >= 0)) wake()
+      })
+      // One observer for both, so a window resize measures once.
+      const resizing = new ResizeObserver(() => resize())
+      resizing.observe(band)
+      if (footer) resizing.observe(footer)
+      canvas.addEventListener('webglcontextlost', () => root.classList.remove('is-live'))
+
+      resize()
+      start(variant)
+      root.classList.toggle('is-live', engine !== null)
+    }
+  }
+  requestAnimationFrame(() => setTimeout(mount, 0))
+</script>

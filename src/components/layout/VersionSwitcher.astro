@@ -1,0 +1,95 @@
+---
+import '../../styles/components/version-switcher.css'
+import { HOME_VARIANTS, type HomeVariant } from '../../config/site'
+import { withBase } from '../../lib/paths'
+import type { SiteVersion } from '../../lib/version'
+
+/**
+ * Prototype control on every page: pick the site version (A, B, D), named for its homepage. A version is a
+ * homepage and the look of every other page (config/site.ts). On a homepage the options go to the other
+ * homepages; on any other page they change the look in place. Not part of the design.
+ */
+interface Props {
+  /** The homepage this page is. Leave out on every other page. */
+  current?: HomeVariant
+}
+
+const { current } = Astro.props
+// A hidden version still shows on its own homepage, so the switcher always marks where you are.
+const variants = HOME_VARIANTS.filter((variant) => variant.inSwitcher || variant.id === current)
+const label = (variant: SiteVersion) => `Version ${variant.id.toUpperCase()}, ${variant.name}`
+// Links on a homepage (to the other homepages), buttons elsewhere (they change the look in place).
+const Option = current ? 'a' : 'button'
+---
+
+<div class="switcher" role="group" aria-label="Site version" data-version-switcher>
+  <div class="switcher-track">
+    <span class="switcher-mark" aria-hidden="true"></span>
+    {
+      variants.map((variant) => (
+        <Option class="switcher-option" data-version={variant.id} aria-label={label(variant)} title={variant.name} {...(current ? { href: withBase(variant.path), 'aria-current': variant.id === current ? 'page' : undefined } : { type: 'button', 'aria-pressed': 'false' })}>
+          {variant.id.toUpperCase()}
+        </Option>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { VERSION_STORAGE_KEY } from '../../config/site'
+  import { findVersion, isHomeLink, versionHref, versionOrDefault } from '../../lib/version'
+
+  const root = document.documentElement
+  const current = () => versionOrDefault(root.dataset.version)
+
+  // Links to the homepage at / follow the version: on A, "Solutions" and the logo go to homepage A. Each link
+  // keeps the address it was built with, so switching back restores it. Only links to the homepage are kept.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.page a[href]')].map((link) => ({ link, built: link.getAttribute('href') ?? '' })).filter(({ built }) => isHomeLink(built))
+  const followVersion = () => {
+    for (const { link, built } of links) link.setAttribute('href', versionHref(built, current()))
+  }
+  followVersion()
+
+  const switcher = document.querySelector<HTMLElement>('[data-version-switcher]')
+  const mark = switcher?.querySelector<HTMLElement>('.switcher-mark')
+  const options = [...(switcher?.querySelectorAll<HTMLElement>('.switcher-option') ?? [])]
+
+  // The butter mark sits under the current option, placed by its index in CSS (the options have a fixed size),
+  // so nothing is measured. On pages other than homepages the options are buttons, pressed for the version in use.
+  const show = () => {
+    const option = options.find((item) => item.dataset.version === current().id)
+    for (const item of options) if (item instanceof HTMLButtonElement) item.setAttribute('aria-pressed', String(item === option))
+    if (!mark) return
+    mark.hidden = !option
+    if (option) mark.style.setProperty('--at', String(options.indexOf(option)))
+  }
+
+  if (switcher) {
+    show()
+    // Two frames later the mark has been drawn in place: from then on it slides.
+    requestAnimationFrame(() => requestAnimationFrame(() => switcher.classList.add('is-ready')))
+
+    for (const option of options) {
+      if (!(option instanceof HTMLButtonElement)) continue
+      option.addEventListener('click', () => {
+        const version = findVersion(option.dataset.version)
+        if (!version || version.id === current().id) return
+        try {
+          localStorage.setItem(VERSION_STORAGE_KEY, version.id)
+        } catch {
+          // Storage blocked: the look still changes on this page.
+        }
+        const apply = () => {
+          root.dataset.version = version.id
+          root.dataset.look = version.look
+          followVersion()
+          show()
+        }
+        // The page crossfades from one look to the other; the switcher stays live above it (version-switcher.css).
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        if (document.startViewTransition && !still) document.startViewTransition(apply)
+        else apply()
+      })
+    }
+  }
+</script>

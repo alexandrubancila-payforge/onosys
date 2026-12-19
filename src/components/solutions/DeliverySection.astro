@@ -1,0 +1,59 @@
+---
+import deliverthat from '../../assets/images/logos/delivery/deliverthat.png'
+import doordashDrive from '../../assets/images/logos/delivery/doordash-drive.png'
+import postmates from '../../assets/images/logos/delivery/postmates.png'
+import uberDirect from '../../assets/images/logos/delivery/uber-direct.png'
+import { DELIVERY_POINTS, FEE_OPTIONS } from '../../data/solutions'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+import LogoImage from '../ui/LogoImage.astro'
+import Checklist from './Checklist.astro'
+import InActionLink from './InActionLink.astro'
+
+// The live site's logo files, not official brand files.
+const PARTNERS = [
+  { name: 'DoorDash Drive', logo: doordashDrive, height: 21 },
+  { name: 'Uber Direct', logo: uberDirect, height: 40 },
+  { name: 'Postmates', logo: postmates, height: 40 },
+  { name: 'deliverthat', logo: deliverthat, height: 40 },
+]
+---
+
+<Band tone="paper" class="sl-block">
+  <div class="sl-split sl-split--flip">
+    <div class="sl-side">
+      <h2 class="display" data-reveal>Their drivers. Your guests.</h2>
+      <p class="sl-body" data-reveal>Take orders on your own branded site and let a third-party provider do the drive. You keep the guest, the order history and the relationship.</p>
+      <div data-reveal>
+        <Checklist items={DELIVERY_POINTS} />
+      </div>
+      <div class="sl-cta" data-reveal>
+        <InActionLink />
+      </div>
+    </div>
+    <div class="sl-tray sl-tray--mint sl-de-tray" data-reveal="pop">
+      <div class="sl-card sl-de-fees" aria-hidden="true">
+        <p class="sl-strong">Who pays for delivery?</p>
+        {
+          FEE_OPTIONS.map((option, i) => (
+            <div class="sl-row">
+              <span class:list={['sl-radio', { 'is-on': i === 0 }]}>{option.label}</span>
+              <span class="sl-strong">{option.value}</span>
+            </div>
+          ))
+        }
+      </div>
+      <div class="sl-card sl-de-partners">
+        <p class="sl-strong">Delivery partners</p>
+        {
+          PARTNERS.map((partner, i) => (
+            <div class="sl-row" style={stagger(i)}>
+              <LogoImage src={partner.logo} alt={partner.name} maxWidth={210} maxHeight={partner.height} />
+              <span class="status">Connected</span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</Band>

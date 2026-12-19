@@ -3,21 +3,26 @@ import '../../styles/components/cards.css'
 import pepperoni from '../../assets/images/food/pepperoni-pizza.jpg'
 import Food from '../ui/Food.astro'
 
-/** One-item order card (sample brand Nonna Pia). Decorative, so hidden from screen readers. */
+/** One-item order card, with a pepperoni pizza (sample brands Nonna Pia, Fennel & Fire). Decorative, so hidden from screen readers. */
 interface Props {
+  brand?: string
+  item?: string
+  price?: string
   class?: string
   style?: Record<string, string> | string
   reveal?: string
+  /** For a first screen: the entrance plays on load (data-enter), not on scroll. */
+  enter?: string
 }
 
-const { class: className, style, reveal } = Astro.props
+const { brand = 'Nonna Pia', item = 'Large pepperoni', price = '$18.00', class: className, style, reveal, enter } = Astro.props
 ---
 
-<div class:list={['float-card', 'float-card--order', className]} aria-hidden="true" style={style} data-reveal={reveal}>
+<div class:list={['float-card', 'float-card--order', className]} aria-hidden="true" style={style} data-reveal={reveal} data-enter={enter}>
   <Food image={pepperoni} position="47% 50%" zoom="122%" />
   <div>
-    <div class="order-brand">Nonna Pia</div>
-    <div>Large pepperoni</div>
-    <div class="order-price">$18.00</div>
+    <div class="order-brand">{brand}</div>
+    <div>{item}</div>
+    <div class="order-price">{price}</div>
   </div>
 </div>

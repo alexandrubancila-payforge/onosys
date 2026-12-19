@@ -1,0 +1,54 @@
+---
+import '../../styles/components/first-screen.css'
+import type { Glow } from '../../data/solutions'
+import { stagger } from '../../lib/motion'
+import { withBase } from '../../lib/paths'
+import Grain from '../brand/Grain.astro'
+import SiteHeader from '../layout/SiteHeader.astro'
+import Band from '../ui/Band.astro'
+
+/**
+ * First screen of a Solutions page: a moss band with soft lights under the grain, the headline on the left and
+ * the product picture (the slot) drawn at fixed positions in the 1440 frame.
+ */
+interface Props {
+  title: string
+  text: string
+  glows: Glow[]
+  /** The class that places the picture on phones (`--art-x`, `--art-y`, `--art-w`, `--art-h`). */
+  artClass: string
+}
+
+const { title, text, glows, artClass } = Astro.props
+const glowStyle = (glow: Glow) => {
+  const light = `var(--${glow.tone})`
+  return {
+    left: `${glow.x}px`,
+    top: `${glow.y}px`,
+    width: `${glow.w}px`,
+    height: `${glow.h}px`,
+    background: `radial-gradient(closest-side, color-mix(in srgb, ${light} ${glow.a0 * 100}%, transparent), color-mix(in srgb, ${light} ${Math.round(glow.a0 * 55)}%, transparent) 45%, transparent)`,
+  }
+}
+---
+
+<Band tone="moss" class="first sl-hero">
+  <div class="sl-glows" aria-hidden="true">
+    {glows.map((glow) => <span style={glowStyle(glow)} />)}
+  </div>
+  <Grain />
+  <SiteHeader />
+  <div class:list={['art', artClass]}>
+    <div class="art-frame">
+      <slot />
+    </div>
+  </div>
+  <div class="first-copy sl-copy">
+    <h1 class="display on-dark sl-title" data-enter>{title}</h1>
+    <p class="lead sl-lead" data-enter style={stagger(1)}>{text}</p>
+    <div class="actions sl-actions" data-enter style={stagger(2)}>
+      <a class="btn btn--butter" href="#demo">Schedule a demo</a>
+      <a class="btn btn--outline" href={withBase('/onosys-in-action')}>See Onosys in action</a>
+    </div>
+  </div>
+</Band>

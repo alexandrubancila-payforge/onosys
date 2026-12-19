@@ -34,19 +34,40 @@ newer, or 26.3 or newer: Astro and the linters need those (`engines` in `package
 
 | URL | File | Notes |
 |---|---|---|
-| `/` | `src/pages/index.astro` | Homepage A, "Product first" (Figma `202:3`, iteration 2 `241:1710`) |
+| `/` | `src/pages/index.astro` | Homepage D "Seamless", the default version (see Site versions): homepage A's sections in the seamless look, Solutions as a stack of wide cards (`SolutionsSection layout="stack"`). Code only, phone layout from A |
 | `/about-us` | `src/pages/about-us.astro` | Figma `202:2027` |
 | `/onosys-in-action` | `src/pages/onosys-in-action.astro` | Figma `202:2289` |
 | `/careers` | `src/pages/careers.astro` | Figma `202:2520` |
 | `/contact-us` | `src/pages/contact-us.astro` | Figma `202:2853` |
+| `/solutions/ordering`, `/solutions/marketplace`, `/solutions/call-center-technology`, `/solutions/catering-service-management`, `/solutions/delivery`, `/solutions/pizza` | `src/pages/solutions/` | Figma section `273:57260` (drawn in the seamless look). Built from `components/solutions/` and `data/solutions.ts`, styles in `pages/solutions.css`. Listed in `SOLUTION_PAGES`, the header's Solutions menu |
 | `/privacy-policy`, `/terms-and-conditions-of-use`, `/cookie-policy` | `src/pages/` | Not in Figma. The text is Markdown in `src/data/legal/`: Privacy and Terms copied from the live onosys.com, the Cookie Policy written for this site |
+| `/preview/home-a` | `src/pages/preview/home-a.astro` | Homepage A, "Product first" (Figma `202:3`, iteration 2 `241:1710`), in the classic look. The homepage until 2026-12-19. Design preview: `noindex`, not in the sitemap |
 | `/preview/home-b`, `/preview/home-c` | `src/pages/preview/` | Homepages B "Bento" (`202:541`) and C "Editorial" (`202:1099`). Design previews: `noindex`, not in the sitemap, no phone layout. C is not offered in the switcher |
-| `/preview/home-d` | `src/pages/preview/home-d.astro` | Homepage D "Seamless": A's sections on one ground, dark sections as rounded islands, Solutions as a stack of wide cards (`SolutionsSection layout="stack"`). Code only. `noindex`, phone layout from A |
 | 404 | `src/pages/404.astro` | `noindex` |
 | `/robots.txt` | `src/pages/robots.txt.ts` | Generated |
 | `/sitemap-index.xml` | `@astrojs/sitemap` | Generated at build, leaves out `/preview/` and the 404 |
 
 The URLs match the live onosys.com, so existing links keep working after launch. Keep it that way.
+
+### Site versions
+
+The switcher at the bottom left of every page (`VersionSwitcher`) picks a site version, named for its homepage:
+A, B or D (`HOME_VARIANTS` in `src/config/site.ts`). A version is a homepage and the look of every other page.
+D is the default (`DEFAULT_VERSION`): its homepage is at `/`, and a visitor who has picked nothing sees its look.
+
+- `classic` (A, B, C): the coloured bands of the Figma pages.
+- `seamless` (D): one paper ground with no hard edge between sections. Light bands lose their colour, dark ones
+  become rounded islands inset from the window, and the last dark band runs into the footer. All of it is in
+  `src/styles/seamless.css`, keyed on `<html data-look="seamless">`, and it works from the band tones
+  (`band--moss`, `band--paper`...), so a new page gets it without rules of its own. Behind it all sits `PageGround`:
+  a fine paper grain and a soft butter-and-mint light that drifts after the mouse (resting on touch screens and
+  under reduced motion).
+
+A homepage is built with its own version on `<html>` and remembers it in local storage. Every other page is
+built in the default look (seamless), and a script in `BaseLayout` applies the picked version before first
+paint. On a homepage the switcher's options go to the other homepages; on other pages they change the look in
+place. Links to the homepage at `/` (the logo, Solutions, Resources) follow the version (`src/lib/version.ts`).
+Without JavaScript every page is seamless.
 
 ## Folder structure
 
@@ -57,24 +78,32 @@ src/
     BaseLayout.astro  Every page: <head> and SEO, fonts, base styles, page scaling, entrance animations.
   components/
     <page>/           Sections used by one page: home/, about/, in-action/, careers/, contact/, legal/.
-    layout/           Site chrome: SiteHeader, CompanyMenu, SiteFooter, HomeSwitcher, CookieBanner.
+    layout/           Site chrome: SiteHeader, NavMenu (the Solutions and Company menus), SiteFooter,
+                      VersionSwitcher, CookieBanner,
+                      PageGround (the seamless look's paper: fine grain and a soft light that follows the mouse).
     sections/         Whole sections shared by pages: ClosingBand.
     cards/            Product cards drawn in the design: MenuCard, Ticket, OrderCard, ReadyCard...
     forms/            DemoForm.
-    brand/            Logo, Pin, Grain, ShaderGround (the moving mesh gradient, Paper Shaders).
+    brand/            Logo, Pin, Grain, ShaderGround (the moving mesh gradient, Paper Shaders),
+                      TouchGround (the dots on every page's footer island, WebGL; SiteFooter renders it).
     ui/               Small building blocks: Band, Icon, Badge, Food, LogoImage, Photo.
-  data/               Content lists, typed: brands.ts (logos, reviews), home.ts (features, news...).
+  data/               Content lists, typed: brands.ts (logos, reviews), home.ts (features, news...),
+                      solutions.ts (the Solutions pages, with their hero lights in HERO_GLOWS).
                       legal/: the Privacy Policy, the Terms and the Cookie Policy, in Markdown.
   config/site.ts      Site-wide facts: URL, the company's legal name, the launch switch, phone, emails, nav pages, homepage paths,
                       the analytics IDs.
   lib/                Helpers: seo.ts (structured data), images.ts (photo formats and quality), style.ts,
-                      paths.ts, motion.ts (stagger, step), icons.ts.
+                      paths.ts, motion.ts (stagger, step), icons.ts, money.ts (prices and totals),
+                      pin.ts (the logo's shape, shared by Pin and TouchGround), version.ts (site versions),
+                      ids.ts (ids unique on the page, for SVG masks).
   styles/
     tokens.css        Brand tokens: colours, fonts, easing, shadows.
     base.css          Reset, layout, type, buttons, entrance motion, phone scaling helpers.
+    seamless.css      The seamless look of site version D, on every page (see Site versions).
     components/       One stylesheet per shared component that needs one.
     pages/            One stylesheet per page.
-  assets/images/      Pictures, optimised at build: food/, people/, team/, cases/, logos/, textures/.
+  assets/images/      Pictures, optimised at build: food/, people/, team/, cases/, logos/ (trusted/, reviews/,
+                      marketplaces/, delivery/), screens/ (the live onosys.com's screens), textures/.
 public/               Files served as they are, at fixed URLs: favicon, touch icon, logo.png, social card.
 tests/                Vitest: lib/, components/, pages, conventions, data, hooks (see Tests).
 .github/              The pull request template, dependabot.yml, and the workflows: pages.yml (GitHub
@@ -107,8 +136,9 @@ Where a new piece goes:
 
 Never name a file after its position or a guess (`img_1.jpg`, `g_burger.jpg`, `action_2.jpg`, `Section3`).
 
-Class prefixes: homepage A and shared components have none. About `.ab-`, In action `.ia-`, Careers `.cr-`,
-Contact `.ct-`, the legal pages `.lg-`, 404 `.nf-`, preview B `.hb-`, preview C `.hc-`, preview D `.hd-`. A new
+Class prefixes: homepages A and D and shared components have none. About `.ab-`, In action `.ia-`, Careers `.cr-`,
+Contact `.ct-`, the Solutions pages `.sl-`, the legal pages `.lg-`, 404 `.nf-`, preview B `.hb-`, preview C `.hc-`. Homepage D has no
+stylesheet of its own (it is A's sections in `seamless.css`). A new
 page gets a new two-letter prefix.
 
 ## How a page is put together
@@ -136,8 +166,8 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 - A section is one visual band. Most use `<Band tone="paper">`, which gives the coloured ground and the
   1440 `.wrap`.
 - Components declare `interface Props` at the top, with a short doc comment on anything that isn't obvious.
-- The header sits inside the first band (`<SiteHeader ground="var(--moss)" />`), because it is drawn on
-  that band's colour.
+- The header sits inside the first band (`<SiteHeader />`, or `<SiteHeader light />` on a paper band),
+  because it is drawn on that band's colour.
 
 To add a page:
 
@@ -152,8 +182,9 @@ To add a page:
 
 - **Plain global CSS.** The component or page that owns a stylesheet imports it in its frontmatter. Don't
   use `<style>` blocks in components: one file per owner keeps the prefixes easy to search.
-- **Cascade layers.** Every stylesheet wraps its rules in one layer: `tokens`, `base`, `components`, `pages`
-  or `preview`. BaseLayout declares that order, and a later layer wins whatever order the files load in.
+- **Cascade layers.** Every stylesheet wraps its rules in one layer: `tokens`, `base`, `components`, `pages`,
+  `look` (only `seamless.css`, a site version's look over every page) or `preview` (the design previews B and C).
+  BaseLayout declares that order, and a later layer wins whatever order the files load in.
   A rule left outside a layer beats every layer, so always put new rules inside the file's layer block.
 - **Tokens.** Colours, fonts, easing and shadows come from `src/styles/tokens.css` (`var(--moss)`,
   `var(--font-head)`...). A few one-off tints from Figma are written out where they are used.
@@ -163,7 +194,7 @@ To add a page:
   - optionally `@container page (min-width: 640px) and (max-width: 1023px)` where two columns fit.
 
   Use container queries on `page`, not media queries: `.page` is scaled with `zoom`, and the container query
-  sees its real width. Media queries are only for things outside `.page`, such as the homepage switcher.
+  sees its real width. Media queries are only for things outside `.page`, such as the version switcher.
 - **Pictures drawn at fixed positions** (first-screen art, the pizza band): wrap them in
   `<div class="art x-art"><div class="art-frame">...</div></div>`. On desktop this changes nothing. In the
   phone block, set the window into the 1440 frame with `--art-x`, `--art-y`, `--art-w` and `--art-h`
@@ -197,11 +228,13 @@ SSIM 0.99 or more against the original, so the loss can't be seen. Don't lower t
 
 - **Scripts.** Interactive behaviour is a `<script>` in the component that needs it, in TypeScript. Astro
   bundles it and runs it once per page, so it must find every copy of the component by its `data-`
-  attribute. See `SiteHeader` (phone menu), `CompanyMenu`, `RoleCard` and `DemoForm`.
+  attribute. See `SiteHeader` (phone menu), `NavMenu`, `RoleCard` and `DemoForm`.
 - **Entrances.** Put `data-reveal` on an element (or `data-reveal="pop"`, `"turn"`, `"drop"`,
   `"surface"`), plus `style={stagger(i)}` for its place in a stagger. BaseLayout adds `.is-in` when it
   scrolls into view. Elements are only hidden once `.js` is on `<html>`, so the page reads without
-  JavaScript. `prefers-reduced-motion` turns the movement off.
+  JavaScript. `prefers-reduced-motion` turns the movement off. On a first screen use `data-enter` instead
+  (same names and stagger): it plays as soon as the page shows, without waiting for the scripts
+  (`HomeHero`, `SolutionHero`; cards take an `enter` prop).
 - **Cookies.** The site sets no cookies of its own. `CookieBanner` (on every page, from BaseLayout) asks
   once and keeps the answer in local storage (`src/lib/consent.ts`); "Change your cookie choice" in the
   Cookie Policy opens it again. Google Tag Manager and HubSpot (`TRACKING` in `src/config/site.ts`) load only after Accept, and
@@ -439,10 +472,15 @@ typing them.
     Policy" to `/cookie-policy`.
 - Before launch the cookie banner keeps the choice but loads nothing: no analytics run until
   `SITE.indexable` is `true`.
+- The Solutions pages are code from Figma, not checked with the `design-check` agent yet. Their "Live on Onosys"
+  screens, the Pizza page's five pizza photos and the marketplace and delivery logos are the live onosys.com's
+  files, not official brand files. The 15 to 20% marketplace cut on Catering and Pizza is Onosys's own claim, from
+  the live site.
 - Sample content: the brand "Fennel & Fire" (with every number in the homepage's app screens, devices and
   feature stories), two of the three Careers roles, and the reworded reviews.
 - Homepage A's first screen (the app window and the guest's phone) and its six feature stories are code
-  only: Figma `241:1710` still shows the earlier first screen and feature cards. Preview D is code only too.
+  only: Figma `241:1710` still shows the earlier first screen and feature cards. Homepage D, and the seamless look
+  of the other pages, are code only too.
 - Previews B and C have no phone layout. They show the 1440 design scaled down.
 - Link previews (Slack, LinkedIn) show no picture yet: the social card's address is on www.onosys.com,
   which still serves the Webflow site.

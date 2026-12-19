@@ -10,12 +10,14 @@ interface Props {
   class?: string
   style?: Record<string, string> | string
   reveal?: string
+  /** For a first screen: the entrance plays on load (data-enter), not on scroll. */
+  enter?: string
 }
 
-const { time, title, place, class: className, style, reveal } = Astro.props
+const { time, title, place, class: className, style, reveal, enter } = Astro.props
 ---
 
-<div class:list={['float-card', className]} aria-hidden="true" style={style} data-reveal={reveal}>
+<div class:list={['float-card', className]} aria-hidden="true" style={style} data-reveal={reveal} data-enter={enter}>
   <div class="float-title">{title ?? `Ready at ${time}`}</div>
   <div class="body">{place}</div>
 </div>

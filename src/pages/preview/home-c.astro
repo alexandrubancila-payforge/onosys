@@ -20,7 +20,6 @@ import ReadyCard from '../../components/cards/ReadyCard.astro'
 import DemoForm from '../../components/forms/DemoForm.astro'
 import ContactLinks from '../../components/home/ContactLinks.astro'
 import ReviewsSection from '../../components/home/ReviewsSection.astro'
-import HomeSwitcher from '../../components/layout/HomeSwitcher.astro'
 import SiteFooter from '../../components/layout/SiteFooter.astro'
 import SiteHeader from '../../components/layout/SiteHeader.astro'
 import LogoImage from '../../components/ui/LogoImage.astro'
@@ -80,7 +79,7 @@ const DISCS: Record<number, { left: number; top: number; width: number; tone: st
 }
 ---
 
-<BaseLayout
+<BaseLayout version="c"
   title="Homepage C, Editorial (preview) | Onosys"
   description="Design preview of the Onosys homepage, editorial version."
   noindex
@@ -88,7 +87,7 @@ const DISCS: Record<number, { left: number; top: number; width: number; tone: st
 >
   <section class="band band--bottle hc-hero" id="top">
     <div class="wrap">
-      <SiteHeader ground="var(--bottle)" />
+      <SiteHeader />
       <div class="hc-hero-body">
         <h1 class="hc-hero-title" aria-label="More than a vendor. Your ally in ordering.">
           <span class="hc-line" data-reveal>
@@ -103,7 +102,7 @@ const DISCS: Record<number, { left: number; top: number; width: number; tone: st
           <span class="hc-line hc-line--last" data-reveal style={stagger(2)}>
             <span class="hc-word hc-butter">ally in ordering.</span>
             <span class="hc-pin" data-reveal="pop" style={stagger(6)} aria-hidden="true">
-              <Pin size={132} color="var(--butter)" ground="var(--bottle)" dot="var(--butter)" />
+              <Pin size={132} color="var(--butter)" dot="var(--butter)" />
             </span>
           </span>
         </h1>
@@ -258,7 +257,7 @@ const DISCS: Record<number, { left: number; top: number; width: number; tone: st
                     <div class="hc-locations">
                       <div class="hc-pins">
                         {LOCATION_PINS.map((tone) => (
-                          <Pin size={58} color={`var(--${tone})`} ground="var(--bottle)" dot={`var(--${tone})`} />
+                          <Pin size={58} color={`var(--${tone})`} dot={`var(--${tone})`} />
                         ))}
                       </div>
                       <p>New prices live at 86 locations</p>
@@ -347,5 +346,4 @@ const DISCS: Record<number, { left: number; top: number; width: number; tone: st
     </section>
   </main>
   <SiteFooter />
-  <HomeSwitcher slot="overlay" current="c" />
 </BaseLayout>

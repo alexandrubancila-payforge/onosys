@@ -9,10 +9,16 @@ import Careers from '../src/pages/careers.astro'
 import ContactUs from '../src/pages/contact-us.astro'
 import Home from '../src/pages/index.astro'
 import InAction from '../src/pages/onosys-in-action.astro'
+import HomeA from '../src/pages/preview/home-a.astro'
 import HomeB from '../src/pages/preview/home-b.astro'
 import HomeC from '../src/pages/preview/home-c.astro'
-import HomeD from '../src/pages/preview/home-d.astro'
 import PrivacyPolicy from '../src/pages/privacy-policy.astro'
+import SolutionsCallCenter from '../src/pages/solutions/call-center-technology.astro'
+import SolutionsCatering from '../src/pages/solutions/catering-service-management.astro'
+import SolutionsDelivery from '../src/pages/solutions/delivery.astro'
+import SolutionsMarketplace from '../src/pages/solutions/marketplace.astro'
+import SolutionsOrdering from '../src/pages/solutions/ordering.astro'
+import SolutionsPizza from '../src/pages/solutions/pizza.astro'
 import Terms from '../src/pages/terms-and-conditions-of-use.astro'
 import { renderPage } from './render'
 
@@ -27,9 +33,15 @@ const PAGES: { path: string; page: AstroComponentFactory; indexable: boolean }[]
   { path: '/privacy-policy', page: PrivacyPolicy, indexable: true },
   { path: '/terms-and-conditions-of-use', page: Terms, indexable: true },
   { path: '/cookie-policy', page: CookiePolicy, indexable: true },
+  { path: '/solutions/ordering', page: SolutionsOrdering, indexable: true },
+  { path: '/solutions/marketplace', page: SolutionsMarketplace, indexable: true },
+  { path: '/solutions/call-center-technology', page: SolutionsCallCenter, indexable: true },
+  { path: '/solutions/catering-service-management', page: SolutionsCatering, indexable: true },
+  { path: '/solutions/delivery', page: SolutionsDelivery, indexable: true },
+  { path: '/solutions/pizza', page: SolutionsPizza, indexable: true },
+  { path: '/preview/home-a', page: HomeA, indexable: false },
   { path: '/preview/home-b', page: HomeB, indexable: false },
   { path: '/preview/home-c', page: HomeC, indexable: false },
-  { path: '/preview/home-d', page: HomeD, indexable: false },
   { path: '/404', page: NotFound, indexable: false },
 ]
 
@@ -235,3 +247,24 @@ describe('cookie banner', () => {
   })
 })
 
+
+describe('site version', () => {
+  const HOMEPAGES: Record<string, { version: string; look: string }> = {
+    '/': { version: 'd', look: 'seamless' },
+    '/preview/home-a': { version: 'a', look: 'classic' },
+    '/preview/home-b': { version: 'b', look: 'classic' },
+    '/preview/home-c': { version: 'c', look: 'classic' },
+  }
+
+  test('a homepage is built as its own version and look, every other page in the default look (D, seamless)', () => {
+    for (const [path, html] of rendered) {
+      const root = html.querySelector('html')!
+      expect(root.getAttribute('data-version'), path).toBe(HOMEPAGES[path]?.version)
+      expect(root.getAttribute('data-look'), path).toBe(HOMEPAGES[path]?.look ?? 'seamless')
+    }
+  })
+
+  test('every page has the version switcher', () => {
+    for (const [path, html] of rendered) expect(html.querySelectorAll('[data-version-switcher]').length, path).toBe(1)
+  })
+})

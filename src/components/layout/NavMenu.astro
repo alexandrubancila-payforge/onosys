@@ -1,17 +1,29 @@
 ---
-import { COMPANY_PAGES } from '../../config/site'
+import type { MenuPage } from '../../config/site'
 import { pagePath, withBase } from '../../lib/paths'
+import Icon from '../ui/Icon.astro'
 
-/** "Company" in the header: a small menu of the inner pages. Opens on hover for a mouse, on click otherwise. */
+/** A menu in the header ("Solutions", "Company"): a short list of pages. Opens on hover for a mouse, on click otherwise. */
+interface Props {
+  label: string
+  pages: MenuPage[]
+  /** The list's id, for the button's aria-controls. */
+  id: string
+}
+
+const { label, pages, id } = Astro.props
 const path = pagePath(Astro.url)
 ---
 
-<div class="company" data-company-menu>
-  <button class="company-button" type="button" aria-expanded="false" aria-controls="company-menu">Company</button>
-  <div class="company-menu" id="company-menu">
+<div class="nav-menu" data-nav-menu>
+  <button class="nav-menu-button" type="button" aria-expanded="false" aria-controls={id}>{label}</button>
+  <div class="nav-menu-list" id={id}>
     {
-      COMPANY_PAGES.map((page) => (
+      pages.map((page) => (
         <a href={withBase(page.path)} aria-current={page.path === path ? 'page' : undefined} tabindex="-1">
+          <span class="nav-menu-icon">
+            <Icon name={page.icon} size={18} />
+          </span>
           {page.label}
         </a>
       ))
@@ -20,9 +32,9 @@ const path = pagePath(Astro.url)
 </div>
 
 <script>
-  for (const box of document.querySelectorAll<HTMLElement>('[data-company-menu]')) {
+  for (const box of document.querySelectorAll<HTMLElement>('[data-nav-menu]')) {
     const button = box.querySelector('button')
-    const menu = box.querySelector('.company-menu')
+    const menu = box.querySelector('.nav-menu-list')
     if (!button || !menu) continue
     const links = menu.querySelectorAll('a')
 
@@ -38,6 +50,10 @@ const path = pagePath(Astro.url)
     box.addEventListener('pointerenter', (event) => event.pointerType === 'mouse' && setOpen(true))
     box.addEventListener('pointerleave', (event) => event.pointerType === 'mouse' && setOpen(false))
     links.forEach((link) => link.addEventListener('click', () => setOpen(false)))
+    // Focus moving out (Tab past the last link, or on to the other menu) closes it, so two menus never stack.
+    box.addEventListener('focusout', (event) => {
+      if (isOpen() && !box.contains(event.relatedTarget as Node | null)) setOpen(false)
+    })
     document.addEventListener('pointerdown', (event) => {
       if (isOpen() && !box.contains(event.target as Node)) setOpen(false)
     })

@@ -1,35 +1,41 @@
 ---
 import '../../styles/components/site-header.css'
-import { COMPANY_PAGES, HOME_PATHS } from '../../config/site'
+import { COMPANY_PAGES, SOLUTION_PAGES, demoHref, isHomePath } from '../../config/site'
 import { stagger } from '../../lib/motion'
 import { pagePath, withBase } from '../../lib/paths'
 import Logo from '../brand/Logo.astro'
-import CompanyMenu from './CompanyMenu.astro'
+import Icon from '../ui/Icon.astro'
+import NavMenu from './NavMenu.astro'
 
-/** Site header. `ground` is the band colour behind it; `light` is the paper version (Contact us, Home B). */
+/** Site header, drawn on its band's colour. `light` is the paper version (Home B). */
 interface Props {
-  ground: string
   light?: boolean
 }
 
-const { ground, light = false } = Astro.props
+const { light = false } = Astro.props
 const path = pagePath(Astro.url)
-const onHome = HOME_PATHS.includes(path)
 // Section links land on the homepage being shown, so the previews keep their own sections.
-const home = onHome ? path : '/'
-const demoHref = onHome ? `${home}#demo` : '/contact-us'
+const home = isHomePath(path) ? path : '/'
+const demo = withBase(demoHref(path))
+const MENUS = [
+  { label: 'Solutions', pages: SOLUTION_PAGES, id: 'solutions-menu' },
+  { label: 'Company', pages: COMPANY_PAGES, id: 'company-menu' },
+]
+// The phone menu, row by row: Resources, then each menu's label and pages, then the demo button. Each row keeps
+// its place in the entrance stagger.
+const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages.map((page) => ({ page }))])
 ---
 
 <header class:list={['header', { 'header--light': light }]}>
-  <Logo ground={ground} light={light} />
+  <Logo light={light} />
   <nav class="nav" aria-label="Main">
-    <a href={withBase(`${home}#solutions`)}>Solutions</a>
+    <NavMenu {...MENUS[0]} />
     <a href={withBase(`${home}#news`)}>Resources</a>
-    <CompanyMenu />
-    <a class:list={['btn btn--small', light ? 'btn--moss' : 'btn--butter']} href={withBase(demoHref)}>
-      Schedule a demo
-    </a>
+    <NavMenu {...MENUS[1]} />
   </nav>
+  <a class:list={['btn btn--small header-demo', light ? 'btn--moss' : 'btn--butter']} href={demo}>
+    Schedule a demo
+  </a>
   <!-- Phones: the links above fold into this menu. Its three lines turn into a cross while it is open. -->
   <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menu" data-nav-toggle>
     <svg class="nav-toggle-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
@@ -39,16 +45,24 @@ const demoHref = onHome ? `${home}#demo` : '/contact-us'
     </svg>
   </button>
   <nav class="site-menu" id="site-menu" aria-label="Menu" hidden>
-    <a href={withBase(`${home}#solutions`)} style={stagger(0)}>Solutions</a>
-    <a href={withBase(`${home}#news`)} style={stagger(1)}>Resources</a>
+    <a href={withBase(`${home}#news`)} style={stagger(0)}>Resources</a>
     {
-      COMPANY_PAGES.map((page, i) => (
-        <a href={withBase(page.path)} aria-current={page.path === path ? 'page' : undefined} style={stagger(i + 2)}>
-          {page.label}
-        </a>
-      ))
+      PHONE_ROWS.map((row, i) =>
+        'page' in row ? (
+          <a href={withBase(row.page.path)} aria-current={row.page.path === path ? 'page' : undefined} style={stagger(i + 1)}>
+            <span class="nav-menu-icon">
+              <Icon name={row.page.icon} size={18} />
+            </span>
+            {row.page.label}
+          </a>
+        ) : (
+          <span class="site-menu-label" style={stagger(i + 1)}>
+            {row.label}
+          </span>
+        ),
+      )
     }
-    <a class="btn btn--moss" href={withBase(demoHref)} style={stagger(COMPANY_PAGES.length + 2)}>Schedule a demo</a>
+    <a class="btn btn--moss" href={demo} style={stagger(PHONE_ROWS.length + 1)}>Schedule a demo</a>
   </nav>
 </header>
 
@@ -59,19 +73,37 @@ const demoHref = onHome ? `${home}#demo` : '/contact-us'
   for (const toggle of document.querySelectorAll<HTMLButtonElement>('[data-nav-toggle]')) {
     const menu = toggle.parentElement?.querySelector<HTMLElement>('.site-menu')
     if (!menu) continue
+    const header = toggle.closest<HTMLElement>('.header')
     let hideTimer = 0
     const isOpen = () => menu.classList.contains('is-open')
+    // The menu is fixed to the window (site-header.css): place it on the header, and keep it there as the page
+    // scrolls. The header is measured on open and resize; scrolling only moves the menu's top, with no measuring.
+    let headerTop = 0
+    const follow = () => menu.style.setProperty('--menu-top', `${headerTop - window.scrollY + 64}px`)
+    const place = () => {
+      if (!header) return
+      const box = header.getBoundingClientRect()
+      headerTop = box.top + window.scrollY
+      menu.style.setProperty('--menu-left', `${box.left + 12}px`)
+      menu.style.setProperty('--menu-right', `${document.documentElement.clientWidth - box.right + 12}px`)
+      follow()
+    }
     const setOpen = (open: boolean) => {
       toggle.setAttribute('aria-expanded', String(open))
       window.clearTimeout(hideTimer)
       // Inert while it closes, so its links can't take focus or clicks on the way out.
       menu.inert = !open
       if (open) {
+        place()
+        window.addEventListener('scroll', follow, { passive: true })
+        window.addEventListener('resize', place)
         menu.hidden = false
         // Reading the layout applies the closed look first, so the change to .is-open animates.
         menu.getBoundingClientRect()
         menu.classList.add('is-open')
       } else {
+        window.removeEventListener('scroll', follow)
+        window.removeEventListener('resize', place)
         menu.classList.remove('is-open')
         // Hidden after it has played, so its links leave the tab order and screen readers.
         hideTimer = window.setTimeout(() => {

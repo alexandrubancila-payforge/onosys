@@ -1,0 +1,95 @@
+---
+import { CATERING_ORDER, CATERING_TOTAL } from '../../data/solutions'
+import { formatPrice } from '../../lib/money'
+
+/** The small product picture on each Catering feature card. Sample data; the four weeks add up to $19,400.00. */
+interface Props {
+  id: string
+}
+
+const { id } = Astro.props
+const SLOTS = [
+  { time: '11:00 AM', state: 'Full', busy: true },
+  { time: '12:00 PM', state: '3 of 4 booked', busy: true },
+  { time: '1:00 PM', state: 'Open', busy: false },
+]
+const PARTNERS = ['DoorDash Drive', 'First Delivery', 'Nash']
+// $4,600 + $5,560 + $4,120 + $5,120 = $19,400; bar heights follow.
+const WEEKS = [67, 81, 60, 100]
+---
+
+{
+  id === 'accounts' && (
+    <div class="sl-card">
+      <p class="sl-strong">Lena O.</p>
+      <p class="sl-note">Last order: Office lunch for 24</p>
+      <p class="sl-note">Visa ending 4242</p>
+      <span class="sl-mini-btn sl-gap">Reorder, {formatPrice(CATERING_TOTAL)}</span>
+    </div>
+  )
+}
+{
+  id === 'upsell' && (
+    <div class="sl-card">
+      <p class="sl-strong">Add a dessert tray for 20?</p>
+      <p class="sl-note">Brownies and cookies, $40.00</p>
+      <span class="sl-mini-btn sl-mini-btn--butter sl-gap">Add to order</span>
+    </div>
+  )
+}
+{
+  id === 'capacity' && (
+    <div class="sl-card sl-rows">
+      <p class="sl-note">Thursday, May 28</p>
+      {SLOTS.map((slot) => (
+        <div class="sl-row">
+          <span class="sl-strong">{slot.time}</span>
+          <span class:list={['status', { 'is-honey': slot.busy }]}>{slot.state}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+{
+  id === 'pos' && (
+    <div class="sl-card sl-mono">
+      <p class="sl-strong">CATERING #C-118</p>
+      <p>Thu 12:00 PM · Delivery</p>
+      <p class="sl-ticket-line sl-strong">
+        <span>{CATERING_ORDER.length} items</span>
+        <span>{formatPrice(CATERING_TOTAL)}</span>
+      </p>
+      <span class="status sl-text">In the POS</span>
+    </div>
+  )
+}
+{
+  id === 'delivery' && (
+    <div class="sl-card sl-rows">
+      {PARTNERS.map((partner, i) => (
+        <div class="sl-row">
+          <span class:list={['sl-radio', { 'is-on': i === 0 }]}>{partner}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+{
+  id === 'reports' && (
+    <div class="sl-weeks">
+      <p>
+        <span class="sl-note">May catering sales</span>
+        <br />
+        <span class="sl-strong">$19,400.00</span>
+      </p>
+      <div class="sl-week-bars">
+        {WEEKS.map((height, i) => (
+          <span>
+            <i class:list={{ 'is-own': i === WEEKS.length - 1 }} style={{ height: `${height}%` }} />
+            <span class="sl-note">Wk {i + 1}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}

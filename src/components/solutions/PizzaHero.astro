@@ -1,0 +1,24 @@
+---
+import woodOven from '../../assets/images/food/wood-oven-pizza.jpg'
+import OrderCard from '../cards/OrderCard.astro'
+import ReadyCard from '../cards/ReadyCard.astro'
+import { HERO_GLOWS, PIZZA_TOTAL } from '../../data/solutions'
+import { formatPrice } from '../../lib/money'
+import { stagger } from '../../lib/motion'
+import Photo from '../ui/Photo.astro'
+import SolutionHero from './SolutionHero.astro'
+---
+
+<SolutionHero
+  title="Onosys slices better."
+  text="Pizza ordering built for toppings by the half, sizes and crusts, delivery zones and deals, all on one platform."
+  glows={HERO_GLOWS.pizza}
+  artClass="sl-pz-art"
+>
+  <div class="sl-pz-ring" data-enter="pop" aria-hidden="true"></div>
+  <div class="sl-pz-oven" data-enter="pop" style={stagger(1)}>
+    <Photo class="sl-pz-photo" src={woodOven} alt="A pizza coming out of a wood oven" widths={[480, 960]} sizes="480px" loading="eager" />
+  </div>
+  <OrderCard class="sl-pz-order" brand="Fennel & Fire" item="Half and half, 16 in" price={formatPrice(PIZZA_TOTAL)} enter="pop" style={stagger(3)} />
+  <ReadyCard class="sl-pz-ready" time="6:35 PM" place="Pickup, Downtown" enter="pop" style={stagger(4)} />
+</SolutionHero>

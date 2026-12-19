@@ -1,0 +1,20 @@
+---
+import CallCenterWindow from '../cards/CallCenterWindow.astro'
+import ReadyCard from '../cards/ReadyCard.astro'
+import { HERO_GLOWS } from '../../data/solutions'
+import { stagger } from '../../lib/motion'
+import SolutionHero from './SolutionHero.astro'
+---
+
+<SolutionHero
+  title="Phone orders, made digital."
+  text="A web app for your staff or call center agents to place orders for guests, with the same menus, guest accounts and integrations as your online ordering."
+  glows={HERO_GLOWS.callCenter}
+  artClass="sl-cc-art"
+>
+  <span class="badge sl-tag sl-tag--mint sl-cc-tag" data-enter style={stagger(2)} aria-hidden="true">Your agents, on Onosys</span>
+  <div class="sl-cc-window" data-enter style={stagger(1)} aria-hidden="true">
+    <CallCenterWindow />
+  </div>
+  <ReadyCard class="sl-cc-call" title="Incoming call" place="Lena O., returning guest" enter="pop" style={stagger(4)} />
+</SolutionHero>

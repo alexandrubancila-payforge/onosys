@@ -46,24 +46,24 @@ export const REVIEWS: Review[] = [
     brand: 'Pizza Ranch',
     logo: pizzaRanchReview,
     logoHeight: 60,
-    text: 'A record share of out-the-door orders came through online ordering on the first weekend.',
+    text: 'We can already see what a smoother ordering experience does for us. This past weekend, a record share of our out-the-door orders came through online ordering, the highest we have ever had.',
   },
   {
     brand: 'Chop Stop',
     logo: chopStopReview,
     logoHeight: 40,
-    text: 'Marketplace setup was trouble free. Menu and price changes are quick, and orders reach the POS at every location.',
+    text: 'Setting up marketplaces with Onosys was trouble free from start to finish. We manage our menus and prices in one place, and every order flows straight into the POS at all of our locations. The Onosys team has been supportive and dedicated the whole way through.',
   },
   {
     brand: 'Winking Lizard Tavern',
     logo: winkingLizardReview,
     logoHeight: 76,
-    text: 'More guests order online instead of calling, and the restaurants get fewer calls about orders.',
+    text: 'The new online ordering platform is making a real difference. More of our guests now order online instead of calling, which makes service run more smoothly for our teams. I also get far fewer calls from our restaurants about problems with online orders.',
   },
   {
     brand: 'Beggars Pizza',
     logo: beggarsReview,
     logoHeight: 52,
-    text: 'Moving from the old platform went smoothly, thanks to clear communication and personal attention.',
+    text: 'Leaving one platform and starting on another can be painful. This time it was not. The Onosys team communicated clearly, paid attention to every detail, answered quickly and truly cared about getting it right for us. The move was a pleasure and a refreshing change.',
   },
 ]

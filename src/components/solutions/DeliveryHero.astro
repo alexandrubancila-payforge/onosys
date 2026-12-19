@@ -1,0 +1,63 @@
+---
+import ReadyCard from '../cards/ReadyCard.astro'
+import { DELIVERY_FEE, DELIVERY_ORDER, DELIVERY_TOTAL, HERO_GLOWS } from '../../data/solutions'
+import { formatPrice } from '../../lib/money'
+import { stagger } from '../../lib/motion'
+import SolutionHero from './SolutionHero.astro'
+
+const DISPATCH = [
+  { name: 'DoorDash Drive', note: 'Driver in 8 min' },
+  { name: 'Uber Direct', note: 'Driver in 11 min' },
+  { name: 'Your own drivers', note: 'Driver in 15 min' },
+]
+---
+
+<SolutionHero
+  title="Delivery from your own site."
+  text="Take the order on your branded site, then send it to a delivery partner or your own drivers. The guest stays yours."
+  glows={HERO_GLOWS.delivery}
+  artClass="sl-de-art"
+>
+  <span class="badge sl-tag sl-tag--butter sl-de-tag" data-enter style={stagger(3)} aria-hidden="true">Your guest</span>
+  <div class="sl-de-phone" data-enter="pop" style={stagger(1)} aria-hidden="true">
+    <div class="sl-de-screen">
+      <p class="sl-de-clock">9:41</p>
+      <p class="sl-strong">Fennel &amp; Fire</p>
+      <p class="sl-note">Order #512</p>
+      <div class="sl-de-map">
+        <i class="sl-de-road sl-de-road--h1"></i>
+        <i class="sl-de-road sl-de-road--h2"></i>
+        <i class="sl-de-road sl-de-road--v1"></i>
+        <i class="sl-de-road sl-de-road--v2"></i>
+        <svg class="sl-de-route" width="108" height="210" viewBox="-2 -2 108 210"><path d="M 0 206 L 0 39 L 104 39 L 104 0"></path></svg>
+        <i class="sl-de-store"></i>
+        <i class="sl-de-guest"></i>
+        <i class="sl-de-driver"></i>
+      </div>
+      <div class="sl-de-status">
+        <p class="sl-strong">On the way</p>
+        <p class="sl-note">Arriving at 6:42 PM</p>
+        <div class="sl-person">
+          <span class="sl-avatar">MR</span>
+          <span>Marco, 4 min away</span>
+        </div>
+      </div>
+      <div class="sl-de-total">
+        <span>Paid, {DELIVERY_ORDER.length - 1} items + delivery</span>
+        <strong>{formatPrice(DELIVERY_TOTAL)}</strong>
+      </div>
+    </div>
+  </div>
+  <div class="sl-card sl-de-dispatch" data-enter style={stagger(2)} aria-hidden="true">
+    <p class="sl-strong">Dispatch order #512</p>
+    {
+      DISPATCH.map((option, i) => (
+        <div class="sl-row">
+          <span class:list={['sl-radio', { 'is-on': i === 0 }]}>{option.name}</span>
+          <span class="sl-note">{option.note}</span>
+        </div>
+      ))
+    }
+  </div>
+  <ReadyCard class="sl-de-fee" title={`Delivery fee ${formatPrice(DELIVERY_FEE)}`} place="Paid by the guest" enter="pop" style={stagger(4)} />
+</SolutionHero>

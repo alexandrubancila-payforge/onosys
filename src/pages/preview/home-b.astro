@@ -19,7 +19,6 @@ import ReadyCard from '../../components/cards/ReadyCard.astro'
 import Ticket from '../../components/cards/Ticket.astro'
 import DemoForm from '../../components/forms/DemoForm.astro'
 import ContactLinks from '../../components/home/ContactLinks.astro'
-import HomeSwitcher from '../../components/layout/HomeSwitcher.astro'
 import SiteFooter from '../../components/layout/SiteFooter.astro'
 import SiteHeader from '../../components/layout/SiteHeader.astro'
 import Icon from '../../components/ui/Icon.astro'
@@ -67,7 +66,7 @@ const CIRCLES: Record<number, { left: number; top: number; size: number; color: 
 }
 ---
 
-<BaseLayout
+<BaseLayout version="b"
   title="Homepage B, Bento (preview) | Onosys"
   description="Design preview of the Onosys homepage, bento version."
   noindex
@@ -75,7 +74,7 @@ const CIRCLES: Record<number, { left: number; top: number; size: number; color: 
 >
   <section class="band hb-top" id="top">
     <div class="wrap">
-      <SiteHeader ground="var(--paper)" light />
+      <SiteHeader light />
       <div class="hb-hero">
         <h1 class="hb-hero-title" data-reveal>
           Your brand’s ordering.
@@ -121,7 +120,7 @@ const CIRCLES: Record<number, { left: number; top: number; size: number; color: 
             {
               PINS.map((pin) => (
                 <span style={`left: ${pin.left}px; top: ${pin.top}px`}>
-                  <Pin size={pin.size} color={pin.color} ground="var(--moss)" dot={pin.dot} />
+                  <Pin size={pin.size} color={pin.color} dot={pin.dot} />
                 </span>
               ))
             }
@@ -347,7 +346,6 @@ const CIRCLES: Record<number, { left: number; top: number; size: number; color: 
     </section>
   </main>
   <SiteFooter />
-  <HomeSwitcher slot="overlay" current="b" />
 </BaseLayout>
 
 <script>

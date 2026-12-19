@@ -1,0 +1,106 @@
+---
+import { LOCATION_NEEDS } from '../../data/solutions'
+import { stagger } from '../../lib/motion'
+import CapacityArt from '../home/CapacityArt.astro'
+import ChannelsArt from '../home/ChannelsArt.astro'
+import FulfillmentArt from '../home/FulfillmentArt.astro'
+import LocationsArt from '../home/LocationsArt.astro'
+import ModifiersArt from '../home/ModifiersArt.astro'
+import Band from '../ui/Band.astro'
+import Icon from '../ui/Icon.astro'
+import IntegrationsHub from './IntegrationsHub.astro'
+
+/*
+ * "Everything a location needs": the six features as tabs on the left, the open one's picture in a panel on
+ * the right. The pictures are the homepage's feature stories, except the integrations hub. Nothing moves on
+ * its own here: a tab opens when it is picked.
+ */
+const ART = {
+  integrations: IntegrationsHub,
+  channels: ChannelsArt,
+  fulfillment: FulfillmentArt,
+  capacity: CapacityArt,
+  menus: ModifiersArt,
+  locations: LocationsArt,
+}
+---
+
+<Band tone="paper" class="sl-block sl-needs">
+  <h2 class="display" data-reveal>Everything a location needs.</h2>
+  <div class="sl-needs-row" data-needs>
+    <div class="sl-need-tabs" role="tablist" aria-label="Features" aria-orientation="vertical" data-reveal style={stagger(1)}>
+      {
+        LOCATION_NEEDS.map((need, i) => (
+          <button class="sl-need" type="button" role="tab" id={`need-tab-${need.id}`} aria-controls={`need-${need.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+            <span class="sl-need-icon">
+              <Icon name={need.icon} size={20} />
+            </span>
+            <span class="sl-need-title">{need.title}</span>
+            <span class="sl-need-text">
+              <span>{need.text}</span>
+            </span>
+          </button>
+        ))
+      }
+    </div>
+    <div class="sl-need-panels" data-reveal="pop" style={stagger(2)}>
+      {
+        LOCATION_NEEDS.map((need, i) => {
+          const Art = ART[need.id]
+          return (
+            <div class:list={['story', `story--${need.tone}`, 'sl-need-panel']} id={`need-${need.id}`} role="tabpanel" aria-labelledby={`need-tab-${need.id}`} data-active={i === 0 ? '' : undefined}>
+              <div class="story-stage" aria-hidden="true">
+                <Art />
+              </div>
+            </div>
+          )
+        })
+      }
+    </div>
+  </div>
+</Band>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-needs]')) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls') ?? ''))
+    let current = 0
+
+    const open = (index: number, focus = false) => {
+      current = (index + tabs.length) % tabs.length
+      tabs.forEach((tab, i) => {
+        const on = i === current
+        tab.setAttribute('aria-selected', String(on))
+        tab.tabIndex = on ? 0 : -1
+        panels[i]?.toggleAttribute('data-active', on)
+        if (panels[i]) panels[i].inert = !on
+      })
+      if (focus) tabs[current].focus()
+    }
+
+    panels.forEach((panel, i) => {
+      if (panel) panel.inert = i !== current
+    })
+    tabs.forEach((tab, i) => tab.addEventListener('click', () => open(i)))
+    root.querySelector('[role="tablist"]')?.addEventListener('keydown', (event) => {
+      const key = (event as KeyboardEvent).key
+      const moves: Record<string, number> = { ArrowDown: current + 1, ArrowUp: current - 1, ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: tabs.length - 1 }
+      if (!(key in moves)) return
+      event.preventDefault()
+      open(moves[key], true)
+    })
+
+    // The open picture plays its entrance once the panels are well on screen. They are watched, not the whole
+    // row: on phones the tabs stack above them, and 45% of the row may never fit in a short window.
+    const panelBox = root.querySelector('.sl-need-panels')
+    if (panelBox)
+      new IntersectionObserver(
+        ([entry], observer) => {
+          if (!entry.isIntersecting) return
+          root.setAttribute('data-seen', '')
+          observer.disconnect()
+        },
+        { threshold: 0.45 },
+      ).observe(panelBox)
+  }
+</script>

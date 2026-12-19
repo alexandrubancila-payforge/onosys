@@ -1,0 +1,32 @@
+---
+import Band from '../ui/Band.astro'
+
+/** Onosys's own figure, from the live Call center page. The queue is sample data. */
+const CALLERS = [
+  { initials: 'LO', name: 'Caller 1', wait: '0:42', tone: 'butter' },
+  { initials: 'MK', name: 'Caller 2', wait: '0:18', tone: 'mint' },
+  { initials: 'TJ', name: 'Caller 3', wait: '0:05', tone: 'mint' },
+]
+---
+
+<Band tone="paper" class="sl-block">
+  <div class="sl-stat" data-reveal="surface">
+    <div>
+      <p class="sl-stat-figure">15–20%</p>
+      <p class="sl-stat-text">of calls to a busy restaurant often go unanswered. With the Onosys Call Center, a team picks them up and the order still reaches the right location.</p>
+    </div>
+    <div class="sl-queue" aria-hidden="true">
+      <p class="sl-queue-title">Waiting to talk</p>
+      {
+        CALLERS.map((caller) => (
+          <div class="sl-queue-row">
+            <span class:list={['sl-avatar', { 'sl-avatar--mint': caller.tone === 'mint' }]}>{caller.initials}</span>
+            <span>{caller.name}</span>
+            <span class="sl-mono">{caller.wait}</span>
+          </div>
+        ))
+      }
+      <p class="sl-queue-foot">{CALLERS.length} calls waiting, 2 agents free</p>
+    </div>
+  </div>
+</Band>

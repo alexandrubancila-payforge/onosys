@@ -1,0 +1,14 @@
+---
+/*
+ * Homepage A, "product first": a design preview, kept out of search (noindex, not in the sitemap). It was the
+ * homepage at / until D took its place (Daniel, 2026-12-19). Picking A in the switcher gives every other page
+ * the classic look: the coloured bands of the Figma pages.
+ */
+import '../../styles/pages/home.css'
+import HomeSections from '../../components/home/HomeSections.astro'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+---
+
+<BaseLayout version="a" title="Homepage A, Product first (preview) | Onosys" description="Design preview of the Onosys homepage, product first version." noindex>
+  <HomeSections />
+</BaseLayout>

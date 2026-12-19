@@ -1,0 +1,33 @@
+/* DemoSection.astro: the demo heading and text beside the form, at the end of the homepages and Solutions pages. */
+
+@layer components {
+  .demo-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 72px;
+  }
+  .demo-copy {
+    flex: none;
+    width: 440px;
+  }
+  .demo-copy > p {
+    margin-top: 20px;
+    font: 400 19px/29px var(--font-text);
+    color: var(--mint);
+  }
+
+  @container page (max-width: 1023px) {
+    .demo-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 40px;
+    }
+    .demo-copy {
+      width: auto;
+    }
+    .demo-copy > p {
+      font-size: 18px;
+      line-height: 27px;
+    }
+  }
+}

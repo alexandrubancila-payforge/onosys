@@ -1,16 +1,24 @@
 ---
+import '../../styles/components/demo-section.css'
 import { stagger } from '../../lib/motion'
 import Grain from '../brand/Grain.astro'
 import DemoForm from '../forms/DemoForm.astro'
 import Band from '../ui/Band.astro'
 import ContactLinks from './ContactLinks.astro'
+
+/** The demo form on its moss band, at the end of the homepages and the Solutions pages. */
+interface Props {
+  title?: string
+}
+
+const { title = 'See it with your own menu.' } = Astro.props
 ---
 
 <Band tone="moss" id="demo">
   <Grain />
   <div class="demo-row">
     <div class="demo-copy" data-reveal>
-      <h2 class="display display--64 on-dark">See it with your own menu.</h2>
+      <h2 class="display display--64 on-dark">{title}</h2>
       <p>Tell us about your brand. We will show you Onosys set up for it.</p>
       <ContactLinks />
     </div>

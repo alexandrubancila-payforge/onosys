@@ -1,0 +1,35 @@
+---
+import '../../styles/pages/solutions.css'
+import marysSetup from '../../assets/images/screens/marys-pizza-shack-delivery-setup.png'
+import DemoSection from '../../components/home/DemoSection.astro'
+import SiteFooter from '../../components/layout/SiteFooter.astro'
+import DeliveryHero from '../../components/solutions/DeliveryHero.astro'
+import DeliverySection from '../../components/solutions/DeliverySection.astro'
+import DeliveryVisual from '../../components/solutions/DeliveryVisual.astro'
+import FeatureGrid from '../../components/solutions/FeatureGrid.astro'
+import LiveSection from '../../components/solutions/LiveSection.astro'
+import { DELIVERY_STEPS } from '../../data/solutions'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Delivery from your own ordering site | Onosys"
+  description="Take delivery orders on your own branded site and send them to DoorDash Drive, Uber Direct or your own drivers, while the guest and order history stay yours."
+  breadcrumb="Delivery"
+>
+  <DeliveryHero />
+  <main>
+    <DeliverySection />
+    <FeatureGrid title="How delivery works." features={DELIVERY_STEPS} visual={DeliveryVisual} numbered />
+    <LiveSection
+      tone="mint"
+      image={marysSetup}
+      alt="Mary’s Pizza Shack order setup, delivered by DoorDash"
+      title="Delivery, picked at checkout."
+      text="The guest chooses delivery on your site. Behind the scenes, the order goes to your delivery partner."
+      caption="Mary’s Pizza Shack order setup, delivered by DoorDash."
+    />
+    <DemoSection title="Let’s talk delivery." />
+  </main>
+  <SiteFooter />
+</BaseLayout>

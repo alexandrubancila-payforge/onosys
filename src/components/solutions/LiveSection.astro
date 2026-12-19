@@ -1,0 +1,38 @@
+---
+import type { ImageMetadata } from 'astro'
+import Band from '../ui/Band.astro'
+import Photo from '../ui/Photo.astro'
+import InActionLink from './InActionLink.astro'
+
+/**
+ * "Live on Onosys": a real screen from today's onosys.com in a colour tray, with the text in the right half.
+ * `framed` gives a flat screenshot a rounded corner and a shadow; leave it off for pictures of devices.
+ */
+interface Props {
+  tone: 'apricot' | 'mint' | 'butter'
+  image: ImageMetadata
+  alt: string
+  title: string
+  text: string
+  caption: string
+  framed?: boolean
+}
+
+const { tone, image, alt, title, text, caption, framed = false } = Astro.props
+---
+
+<Band tone="paper" class="sl-block">
+  <div class="sl-split">
+    <div class:list={['sl-tray', `sl-tray--${tone}`]} data-reveal="pop">
+      <Photo src={image} alt={alt} widths={[552, 1104]} sizes="(max-width: 1023px) 90vw, 552px" pictureClass={framed ? 'sl-screen sl-screen--framed' : 'sl-screen'} />
+    </div>
+    <div class="sl-side">
+      <h2 class="display" data-reveal>{title}</h2>
+      <p class="sl-body" data-reveal>{text}</p>
+      <p class="sl-caption" data-reveal>{caption}</p>
+      <div class="sl-cta" data-reveal>
+        <InActionLink />
+      </div>
+    </div>
+  </div>
+</Band>

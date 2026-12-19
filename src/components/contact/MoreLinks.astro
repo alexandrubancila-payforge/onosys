@@ -2,6 +2,7 @@
 import { CONTACT } from '../../config/site'
 import { stagger } from '../../lib/motion'
 import { withBase } from '../../lib/paths'
+import Grain from '../brand/Grain.astro'
 
 const MORE = [
   {
@@ -22,7 +23,10 @@ const MORE = [
 ]
 ---
 
-<section class="band band--white ct-more">
+<!-- The page's closing band: dark, so in the seamless look it runs on into the footer, like the closing band of
+     the other Company pages, and the cards don't float between two islands. -->
+<section class="band band--bottle ct-more">
+  <Grain />
   <div class="wrap">
     {
       MORE.map((item, i) => (

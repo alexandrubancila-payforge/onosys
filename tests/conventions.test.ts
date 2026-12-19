@@ -44,7 +44,7 @@ describe('stylesheets', () => {
     for (const file of stylesheets) {
       // Strip comments, then everything inside the first top-level @layer block.
       const css = read(file).replace(/\/\*[\s\S]*?\*\//g, '').trim()
-      const start = css.match(/^@layer (tokens|base|components|pages|preview) \{/)
+      const start = css.match(/^@layer (tokens|base|components|pages|look|preview) \{/)
       expect(start, `${file} starts with a layer block`).not.toBeNull()
       let depth = 0
       let end = -1
@@ -66,7 +66,7 @@ describe('stylesheets', () => {
   })
 
   test('the class prefix of each page stylesheet is used in its file', () => {
-    const PREFIXES: Record<string, string> = { about: 'ab', 'in-action': 'ia', careers: 'cr', contact: 'ct', 'not-found': 'nf', 'home-b': 'hb', 'home-c': 'hc', 'home-d': 'hd', legal: 'lg' }
+    const PREFIXES: Record<string, string> = { about: 'ab', 'in-action': 'ia', careers: 'cr', contact: 'ct', 'not-found': 'nf', 'home-b': 'hb', 'home-c': 'hc', legal: 'lg', solutions: 'sl' }
     for (const [page, prefix] of Object.entries(PREFIXES)) expect(read(`src/styles/pages/${page}.css`)).toContain(`.${prefix}-`)
   })
 })
