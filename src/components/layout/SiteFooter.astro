@@ -49,8 +49,6 @@ const COLUMNS = [
       <p>© {year} {SITE.legalName}</p>
       <nav aria-label="Legal">
         {LEGAL_PAGES.map((page) => <a href={withBase(page.path)}>{page.label}</a>)}
-        {/* Opens the cookie banner again. Shown by its script: without JavaScript there is nothing to choose. */}
-        <button class="footer-button" type="button" data-cookie-settings hidden>Cookie settings</button>
       </nav>
     </div>
   </div>

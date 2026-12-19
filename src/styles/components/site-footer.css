@@ -9,8 +9,7 @@
   .footer .wrap {
     padding: 64px 96px 0;
   }
-  .footer a,
-  .footer-button {
+  .footer a {
     transition: color 160ms ease;
   }
 
@@ -65,22 +64,9 @@
     flex-wrap: wrap;
     gap: 12px 28px;
   }
-  /* "Cookie settings" opens the banner, so it is a button, drawn like the links beside it. */
-  .footer-button {
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    color: inherit;
-    cursor: pointer;
-  }
-  .footer-button[hidden] {
-    display: none;
-  }
 
   @media (hover: hover) and (pointer: fine) {
-    .footer a:hover,
-    .footer-button:hover {
+    .footer a:hover {
       color: var(--paper);
     }
     .footer .footer-phone:hover {

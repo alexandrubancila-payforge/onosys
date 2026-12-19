@@ -203,8 +203,8 @@ SSIM 0.99 or more against the original, so the loss can't be seen. Don't lower t
   scrolls into view. Elements are only hidden once `.js` is on `<html>`, so the page reads without
   JavaScript. `prefers-reduced-motion` turns the movement off.
 - **Cookies.** The site sets no cookies of its own. `CookieBanner` (on every page, from BaseLayout) asks
-  once and keeps the answer in local storage (`src/lib/consent.ts`); "Cookie settings" in the footer opens
-  it again. Google Tag Manager and HubSpot (`TRACKING` in `src/config/site.ts`) load only after Accept, and
+  once and keeps the answer in local storage (`src/lib/consent.ts`); "Change your cookie choice" in the
+  Cookie Policy opens it again. Google Tag Manager and HubSpot (`TRACKING` in `src/config/site.ts`) load only after Accept, and
   only on the launched site: never before launch, never on the dev copy. Anything else that sets cookies
   or loads a script from another site goes through the banner too, and into the table in the Cookie
   Policy (`src/data/legal/cookie-policy.md`).
@@ -428,7 +428,8 @@ typing them.
 - The demo form sends nothing: it shows a thank-you message. It needs an endpoint before launch.
 - LinkedIn on About goes nowhere.
 - The Cookie Policy is a draft written for this site, from the cookies Google Analytics and HubSpot document.
-  A lawyer must approve it before launch.
+  A lawyer must approve it before launch, and whether changing the cookie choice is easy enough: it is the
+  button in the Cookie Policy, a link away from every page's footer, while accepting is one click.
 - The Privacy Policy and the Terms are the live onosys.com's, word for word, with gaps they already had
   there (only a lawyer should change them):
   - the Privacy Policy leaves a template choice open: "up to [45/90] days", and doesn't name HubSpot, which

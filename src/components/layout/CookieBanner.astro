@@ -5,7 +5,7 @@ import { withBase } from '../../lib/paths'
 
 /**
  * Asks once whether analytics and marketing cookies may load, and keeps the answer (src/lib/consent.ts).
- * Hidden until its script finds no saved choice; "Cookie settings" in the footer opens it again. The tracker
+ * Hidden until its script finds no saved choice; "Change your cookie choice" in the Cookie Policy opens it again. The tracker
  * IDs are written into the page only on the launched site, so nothing can load before launch or on the dev
  * copy. Every page gets it from BaseLayout.
  */
@@ -61,7 +61,7 @@ const live = SITE.indexable && import.meta.env.PUBLIC_NOINDEX !== 'true'
 
     const loaded = () => trackerScripts(ids).some(({ id }) => document.getElementById(id))
 
-    // Once per page: accepting again from "Cookie settings" must not start Tag Manager a second time.
+    // Once per page: accepting again from the Cookie Policy must not start Tag Manager a second time.
     const load = () => {
       if (loaded()) return
       if (ids.googleTagManager) (window.dataLayer ??= []).push({ 'gtm.start': Date.now(), event: 'gtm.js' })
@@ -111,7 +111,7 @@ const live = SITE.indexable && import.meta.env.PUBLIC_NOINDEX !== 'true'
       })
     }
 
-    // Escape closes the banner only when "Cookie settings" opened it: a first visit still needs an answer.
+    // Escape closes the banner only when the Cookie Policy's button opened it: a first visit still needs an answer.
     banner.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && opener) close()
     })
