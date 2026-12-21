@@ -39,6 +39,9 @@ newer, or 26.3 or newer: Astro and the linters need those (`engines` in `package
 | `/onosys-in-action` | `src/pages/onosys-in-action.astro` | Figma `202:2289` |
 | `/careers` | `src/pages/careers.astro` | Figma `202:2520` |
 | `/contact-us` | `src/pages/contact-us.astro` | Figma `202:2853` |
+| `/faq` | `src/pages/faq.astro` | The blog: the live onosys.com keeps it at `/faq` (its first posts answered common questions). Not in Figma. Every post's title and summary, word for word, in `data/blog.ts`; sections in `components/blog/`. Each card opens the post's page |
+| `/news` | `src/pages/news.astro` | Not in Figma. The live onosys.com's announcements, word for word, in `data/news.ts`, grouped by year; sections in `components/news/`. With `/faq`, listed in `RESOURCE_PAGES`, the header's Resources menu, and shares its first screen (`sections/ResourcesHero`) |
+| `/faq/<slug>`, `/news/<slug>` | `src/pages/faq/[slug].astro`, `src/pages/news/[slug].astro` | Not in Figma. One page per post and announcement (66 and 20), at the live addresses. The text, word for word, is Markdown in `data/articles/`, one file per article: the address is the `slug` in its frontmatter, not the file name (some live addresses break the naming rules). The title, summary and search text are in `data/blog.ts` and `data/news.ts`. Sections in `components/article/` |
 | `/solutions/ordering`, `/solutions/marketplace`, `/solutions/call-center-technology`, `/solutions/catering-service-management`, `/solutions/delivery`, `/solutions/pizza` | `src/pages/solutions/` | Figma section `273:57260` (drawn in the seamless look). Built from `components/solutions/` and `data/solutions.ts`, styles in `pages/solutions.css`. Listed in `SOLUTION_PAGES`, the header's Solutions menu |
 | `/privacy-policy`, `/terms-and-conditions-of-use`, `/cookie-policy` | `src/pages/` | Not in Figma. The text is Markdown in `src/data/legal/`: Privacy and Terms copied from the live onosys.com, the Cookie Policy written for this site |
 | `/preview/home-a` | `src/pages/preview/home-a.astro` | Homepage A, "Product first" (Figma `202:3`, iteration 2 `241:1710`), in the classic look. The homepage until 2026-12-19. Design preview: `noindex`, not in the sitemap |
@@ -77,25 +80,28 @@ src/
   layouts/
     BaseLayout.astro  Every page: <head> and SEO, fonts, base styles, page scaling, entrance animations.
   components/
-    <page>/           Sections used by one page: home/, about/, in-action/, careers/, contact/, legal/.
-    layout/           Site chrome: SiteHeader, NavMenu (the Solutions and Company menus), SiteFooter,
+    <page>/           Sections used by one page: home/, about/, in-action/, careers/, contact/, legal/,
+                      blog/ (the page at /faq), news/, article/ (a Blog post's or an announcement's page).
+    layout/           Site chrome: SiteHeader, NavMenu (the Solutions, Resources and Company menus), SiteFooter,
                       VersionSwitcher, CookieBanner,
                       PageGround (the seamless look's paper: fine grain and a soft light that follows the mouse).
-    sections/         Whole sections shared by pages: ClosingBand.
+    sections/         Whole sections shared by pages: ClosingBand, ResourcesHero (the Blog and News first screen).
     cards/            Product cards drawn in the design: MenuCard, Ticket, OrderCard, ReadyCard...
     forms/            DemoForm.
     brand/            Logo, Pin, Grain, ShaderGround (the moving mesh gradient, Paper Shaders),
                       TouchGround (the dots on every page's footer island, WebGL; SiteFooter renders it).
     ui/               Small building blocks: Band, Icon, Badge, Food, LogoImage, Photo.
   data/               Content lists, typed: brands.ts (logos, reviews), home.ts (features, news...),
-                      solutions.ts (the Solutions pages, with their hero lights in HERO_GLOWS).
+                      solutions.ts (the Solutions pages, with their hero lights in HERO_GLOWS),
+                      blog.ts and news.ts (the live onosys.com's blog posts and announcements),
+                      articles.ts (loads their text: Markdown in articles/blog/ and articles/news/).
                       legal/: the Privacy Policy, the Terms and the Cookie Policy, in Markdown.
   config/site.ts      Site-wide facts: URL, the company's legal name, the launch switch, phone, emails, nav pages, homepage paths,
                       the analytics IDs.
   lib/                Helpers: seo.ts (structured data), images.ts (photo formats and quality), style.ts,
                       paths.ts, motion.ts (stagger, step), icons.ts, money.ts (prices and totals),
                       pin.ts (the logo's shape, shared by Pin and TouchGround), version.ts (site versions),
-                      ids.ts (ids unique on the page, for SVG masks).
+                      ids.ts (ids unique on the page, for SVG masks), articles.ts (dates, photos in an article's text).
   styles/
     tokens.css        Brand tokens: colours, fonts, easing, shadows.
     base.css          Reset, layout, type, buttons, entrance motion, phone scaling helpers.
@@ -103,7 +109,8 @@ src/
     components/       One stylesheet per shared component that needs one.
     pages/            One stylesheet per page.
   assets/images/      Pictures, optimised at build: food/, people/, team/, cases/, logos/ (trusted/, reviews/,
-                      marketplaces/, delivery/), screens/ (the live onosys.com's screens), textures/.
+                      marketplaces/, delivery/), screens/ (the live onosys.com's screens), articles/ (the Blog's and
+                      News's pictures, from the live onosys.com), textures/.
 public/               Files served as they are, at fixed URLs: favicon, touch icon, logo.png, social card.
 tests/                Vitest: lib/, components/, pages, conventions, data, hooks (see Tests).
 .github/              The pull request template, dependabot.yml, and the workflows: pages.yml (GitHub
@@ -137,7 +144,7 @@ Where a new piece goes:
 Never name a file after its position or a guess (`img_1.jpg`, `g_burger.jpg`, `action_2.jpg`, `Section3`).
 
 Class prefixes: homepages A and D and shared components have none. About `.ab-`, In action `.ia-`, Careers `.cr-`,
-Contact `.ct-`, the Solutions pages `.sl-`, the legal pages `.lg-`, 404 `.nf-`, preview B `.hb-`, preview C `.hc-`. Homepage D has no
+Contact `.ct-`, the Solutions pages `.sl-`, the legal pages `.lg-`, Blog `.bl-`, News `.nw-`, an article `.ar-`, 404 `.nf-`, preview B `.hb-`, preview C `.hc-`. Homepage D has no
 stylesheet of its own (it is A's sections in `seamless.css`). A new
 page gets a new two-letter prefix.
 
@@ -219,6 +226,9 @@ SSIM 0.99 or more against the original, so the loss can't be seen. Don't lower t
   styles by `joinStyles()`. The stylesheet keeps `background-position`, `-size` and `-repeat`.
 - Portraits, and photos made 480 px wide or less: pass `FINE_QUALITY`.
 - Client logos: `LogoImage`, which fits a logo into a box.
+- A photo in an article's Markdown (`data/articles/`): a paragraph of its own,
+  `![What it shows](photo:articles/file.jpg)`, with `"small"` after the file for a portrait beside the text.
+  `ArticleText` draws it with `Photo`; Markdown alone would make neither AVIF nor the measured qualities.
 - Tiling textures (`textures/grain.webp`) are the one exception: stored in their final format, linked
   from CSS.
 - `public/` is only for files that need a fixed URL.
@@ -260,7 +270,9 @@ SSIM 0.99 or more against the original, so the loss can't be seen. Don't lower t
   `https://www.onosys.com`.
 - **Structured data** comes from `src/lib/seo.ts`:
   - the homepage gets Organization, WebSite and WebPage;
-  - inner pages get a WebPage type and a BreadcrumbList.
+  - inner pages get a WebPage type and a BreadcrumbList;
+  - a Blog post or an announcement also gets a BlogPosting or NewsArticle (`article` prop), `og:type` article,
+    and a middle breadcrumb, Blog or News (`parent` prop). Only News states a date: the Blog shows none.
 
   Only state what is true on the page.
 - **Social card.** `public/social-card.jpg` (1200 x 630) is used for every page.
@@ -309,7 +321,7 @@ container API (`tests/render.ts`), the way the build does.
 |---|---|
 | `tests/lib/` | The helpers in `src/lib/` |
 | `tests/components/` | LogoImage, Photo, SiteHeader, DemoForm on their own |
-| `tests/pages.test.ts` | Every page: one h1 and heading order, title and description length, unique titles, alt on every image, unique ids, internal links and `#anchors` that exist, canonical and structured data, noindex on previews and the 404, the launch switch |
+| `tests/pages.test.ts` | Every page: one h1 and heading order, title and description length, unique titles, alt on every image, unique ids, internal links and `#anchors` that exist, canonical and structured data, noindex on previews and the 404, the launch switch. Every Blog post and announcement too, with checks of its own: no Markdown left unread, photos as AVIF |
 | `tests/conventions.test.ts` | The rules of this file that can be read from the files: names, cascade layers, class prefixes, no photos in CSS, no `<style>` blocks, internal links through `withBase()`, no unused images |
 | `tests/data.test.ts` | Site config, content lists, robots.txt, the GitHub workflows and Dependabot, the lint setup |
 | `tests/hooks.test.ts` | The Claude Code hooks in `.claude/hooks/` |
@@ -482,6 +494,14 @@ typing them.
   only: Figma `241:1710` still shows the earlier first screen and feature cards. Homepage D, and the seamless look
   of the other pages, are code only too.
 - Previews B and C have no phone layout. They show the 1440 design scaled down.
+- The Blog (`/faq`) and News articles are the live onosys.com's text, word for word (read 2026-12-21), with the
+  pictures they show. The live pages give the pictures no description: their `alt` text was written for this site,
+  and so were each article's search title and description (the live ones were too long for search results).
+  The videos the live articles embed (24 on YouTube, one on Vimeo) are links here, so nothing loads from those
+  sites without a click. Three links still go to the Webflow site and break when it closes: the Pizza Ranch and Rudy's
+  case study PDFs (on `cdn.prod.website-files.com`) and `/landing/6-things-weve-learned-about-online-ordering-after-covid`.
+  The Blog cards are text only (the live covers were not copied) and keep the live order, which gives no dates;
+  the Blog's own pages show no date either, like the live ones.
 - Link previews (Slack, LinkedIn) show no picture yet: the social card's address is on www.onosys.com,
   which still serves the Webflow site.
 

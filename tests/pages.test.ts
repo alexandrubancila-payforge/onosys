@@ -2,12 +2,18 @@ import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
 import type { HTMLElement } from 'node-html-parser'
 import { afterEach, beforeAll, describe, expect, test } from 'vitest'
 import { SITE, TRACKING } from '../src/config/site'
+import { BLOG_POSTS } from '../src/data/blog'
+import { NEWS_ARTICLES } from '../src/data/news'
 import NotFound from '../src/pages/404.astro'
 import AboutUs from '../src/pages/about-us.astro'
 import CookiePolicy from '../src/pages/cookie-policy.astro'
 import Careers from '../src/pages/careers.astro'
 import ContactUs from '../src/pages/contact-us.astro'
+import Blog from '../src/pages/faq.astro'
+import BlogPostPage from '../src/pages/faq/[slug].astro'
 import Home from '../src/pages/index.astro'
+import News from '../src/pages/news.astro'
+import NewsArticlePage from '../src/pages/news/[slug].astro'
 import InAction from '../src/pages/onosys-in-action.astro'
 import HomeA from '../src/pages/preview/home-a.astro'
 import HomeB from '../src/pages/preview/home-b.astro'
@@ -24,12 +30,14 @@ import { renderPage } from './render'
 
 /** SEO and link checks on every page, rendered the way the build renders it. */
 
-const PAGES: { path: string; page: AstroComponentFactory; indexable: boolean }[] = [
+const PAGES: { path: string; page: AstroComponentFactory; indexable: boolean; props?: Record<string, unknown> }[] = [
   { path: '/', page: Home, indexable: true },
   { path: '/about-us', page: AboutUs, indexable: true },
   { path: '/onosys-in-action', page: InAction, indexable: true },
   { path: '/careers', page: Careers, indexable: true },
   { path: '/contact-us', page: ContactUs, indexable: true },
+  { path: '/faq', page: Blog, indexable: true },
+  { path: '/news', page: News, indexable: true },
   { path: '/privacy-policy', page: PrivacyPolicy, indexable: true },
   { path: '/terms-and-conditions-of-use', page: Terms, indexable: true },
   { path: '/cookie-policy', page: CookiePolicy, indexable: true },
@@ -43,11 +51,14 @@ const PAGES: { path: string; page: AstroComponentFactory; indexable: boolean }[]
   { path: '/preview/home-b', page: HomeB, indexable: false },
   { path: '/preview/home-c', page: HomeC, indexable: false },
   { path: '/404', page: NotFound, indexable: false },
+  // Every article, with the props its page's getStaticPaths gives it.
+  ...BLOG_POSTS.map((post) => ({ path: `/faq/${post.slug}`, page: BlogPostPage, indexable: true, props: { post } })),
+  ...NEWS_ARTICLES.map((article) => ({ path: `/news/${article.slug}`, page: NewsArticlePage, indexable: true, props: { article } })),
 ]
 
 const rendered = new Map<string, HTMLElement>()
 beforeAll(async () => {
-  for (const { path, page } of PAGES) rendered.set(path, await renderPage(page, path))
+  for (const { path, page, props } of PAGES) rendered.set(path, await renderPage(page, path, props))
 })
 
 const meta = (html: HTMLElement, name: string) => html.querySelector(`meta[name="${name}"]`)?.getAttribute('content')
@@ -143,14 +154,48 @@ describe('the launch switch', () => {
 
   test('before launch every page is noindex', async () => {
     SITE.indexable = false
-    for (const { path, page } of PAGES) expect(meta(await renderPage(page, path), 'robots'), path).toBe('noindex')
+    for (const { path, page, props } of PAGES) expect(meta(await renderPage(page, path, props), 'robots'), path).toBe('noindex')
   })
 
   test('after launch the real pages are indexed and the previews and 404 are still not', async () => {
     SITE.indexable = true
-    for (const { path, page, indexable } of PAGES) {
-      const robots = meta(await renderPage(page, path), 'robots')
+    for (const { path, page, indexable, props } of PAGES) {
+      const robots = meta(await renderPage(page, path, props), 'robots')
       expect(robots?.startsWith('index'), path).toBe(indexable)
+    }
+  })
+})
+
+describe('articles', () => {
+  const articles = PAGES.filter(({ path }) => /^\/(faq|news)\/./.test(path))
+  const text = (path: string) => rendered.get(path)!.querySelector('.ar-text')!
+
+  test('there is a page for every Blog post and every announcement', () => {
+    expect(articles).toHaveLength(BLOG_POSTS.length + NEWS_ARTICLES.length)
+  })
+
+  test('the Blog and News pages link to each of their articles on this site', () => {
+    for (const [list, prefix] of [['/faq', '/faq/'], ['/news', '/news/']]) {
+      const links = rendered.get(list)!.querySelectorAll('main a').map((a) => a.getAttribute('href'))
+      for (const { path } of articles.filter((article) => article.path.startsWith(prefix))) expect(links, path).toContain(path)
+    }
+  })
+
+  test('the text shows no Markdown left unread', () => {
+    for (const { path } of articles) {
+      expect(text(path).text.length, path).toBeGreaterThan(300)
+      // Live text has its own # ("#1: Bring on the tech.", a press release's closing ###): only emphasis, escapes and links are checked.
+      expect(text(path).text, path).not.toMatch(/\*|\\|\]\(/)
+    }
+  })
+
+  test('its photos are drawn as AVIF with WebP, each described', () => {
+    const photos = articles.flatMap(({ path }) => text(path).querySelectorAll('img').map((img) => ({ path, img })))
+    expect(photos.length).toBeGreaterThan(40)
+    for (const { path, img } of photos) {
+      expect(img.closest('picture')?.querySelector('source[type="image/avif"]'), path).toBeTruthy()
+      expect(img.getAttribute('alt')!.length, path).toBeGreaterThan(10)
+      expect(img.getAttribute('src'), path).not.toMatch(/^photo:/)
     }
   })
 })
@@ -159,8 +204,8 @@ describe('footer', () => {
   const footerOf = (path: string) => rendered.get(path)!.querySelector('footer')!
   const hrefs = (path: string) => footerOf(path).querySelectorAll('a').map((a) => a.getAttribute('href'))
 
-  test('lists the company pages, the homepage sections, the phone and the email', () => {
-    expect(hrefs('/')).toEqual(expect.arrayContaining(['/about-us', '/onosys-in-action', '/careers', '/contact-us', '/#solutions', '/#features', '/#news', '/#demo', 'tel:8886667976', 'mailto:support@onosys.com']))
+  test('lists the company and resource pages, the homepage sections, the phone and the email', () => {
+    expect(hrefs('/')).toEqual(expect.arrayContaining(['/about-us', '/onosys-in-action', '/careers', '/contact-us', '/faq', '/news', '/#solutions', '/#features', '/#demo', 'tel:8886667976', 'mailto:support@onosys.com']))
   })
 
   test('sends "Schedule a demo" to the form on a homepage, and to Contact us elsewhere', () => {
@@ -172,7 +217,7 @@ describe('footer', () => {
 
   test('names its link lists, and gives the copyright to the company', () => {
     const footer = footerOf('/')
-    for (const nav of footer.querySelectorAll('nav[aria-labelledby]')) expect(footer.querySelector(`#${nav.getAttribute('aria-labelledby')}`)?.text, nav.toString().slice(0, 40)).toMatch(/^(Product|Company)$/)
+    for (const nav of footer.querySelectorAll('nav[aria-labelledby]')) expect(footer.querySelector(`#${nav.getAttribute('aria-labelledby')}`)?.text, nav.toString().slice(0, 40)).toMatch(/^(Product|Resources|Company)$/)
     expect(footer.querySelector('.footer-bottom p')?.text).toBe(`© ${new Date().getFullYear()} Onosys, Inc.`)
   })
 })

@@ -15,7 +15,7 @@
 
   .footer-main {
     display: grid;
-    grid-template-columns: 1fr 200px 200px;
+    grid-template-columns: 1fr repeat(3, 180px);
     gap: 64px;
     padding-bottom: 56px;
   }

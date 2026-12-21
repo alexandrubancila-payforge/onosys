@@ -1,0 +1,47 @@
+---
+import { ARTICLE_LISTS, type ArticleKind } from '../../data/articles'
+import { longDate, videoHost } from '../../lib/articles'
+import { stagger } from '../../lib/motion'
+import { withBase } from '../../lib/paths'
+import Grain from '../brand/Grain.astro'
+import SiteHeader from '../layout/SiteHeader.astro'
+import Icon from '../ui/Icon.astro'
+
+/** First screen of a Blog or News article: the way back to its list, its date (News), its title and its video. */
+interface Props {
+  kind: ArticleKind
+  title: string
+  /** YYYY-MM-DD. News shows its date; the live Blog dates nothing. */
+  date?: string
+  /** The video the live article embedded, as a link: the page loads nothing from YouTube or Vimeo. */
+  video?: string
+}
+
+const { kind, title, date, video } = Astro.props
+const list = ARTICLE_LISTS[kind]
+---
+
+<section class="band band--moss ar-hero" id="top">
+  <Grain />
+  <div class="wrap">
+    <SiteHeader />
+    <div class="ar-hero-body">
+      <div class="ar-meta" data-enter>
+        <a class="ar-back" href={withBase(list.path)}>
+          <Icon name="previous" size={18} />
+          {list.name}
+        </a>
+        {date && <time class="ar-date" datetime={date}>{longDate(date)}</time>}
+      </div>
+      <h1 class="ar-title" data-enter style={stagger(1)}>{title}</h1>
+      {
+        video && (
+          <a class="btn btn--butter ar-video" href={video} data-enter style={stagger(2)}>
+            Watch the video on {videoHost(video)}
+            <Icon name="next" size={20} />
+          </a>
+        )
+      }
+    </div>
+  </div>
+</section>

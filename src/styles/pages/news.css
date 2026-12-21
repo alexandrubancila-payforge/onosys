@@ -1,0 +1,164 @@
+/* News: /news. Not in Figma: the announcements grouped by year, the year large on the left and staying in view
+   beside its articles, each article a white card with its date in the ticket font. */
+
+@layer pages {
+  /* overflow: clip instead of the band's hidden, which would stop the years from staying in view. */
+  .nw-list {
+    overflow: clip;
+  }
+  .nw-list .wrap {
+    padding: 96px 96px 112px;
+  }
+  .nw-year {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+    gap: 56px;
+  }
+  .nw-year + .nw-year {
+    margin-top: 72px;
+    padding-top: 72px;
+    border-top: 1px solid var(--rule);
+  }
+  .nw-year-head {
+    position: sticky;
+    top: 32px;
+  }
+  .nw-year-title {
+    font: 800 96px/0.9 var(--font-head);
+    letter-spacing: -0.04em;
+    color: var(--moss);
+  }
+  .nw-year-count {
+    margin-top: 16px;
+    font: 500 14px/20px var(--font-ticket);
+    letter-spacing: 0.02em;
+    color: var(--slate);
+  }
+  .nw-items {
+    display: grid;
+    gap: 16px;
+  }
+
+  /* An article is one link: its title's link covers the whole card. */
+  .nw-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 176px minmax(0, 1fr);
+    gap: 32px;
+    padding: 32px 40px 28px 36px;
+    border-radius: 24px;
+    background: var(--white);
+    transition:
+      transform 200ms var(--ease-out),
+      box-shadow 200ms ease;
+  }
+  .nw-date {
+    padding-top: 6px;
+    font: 500 14px/20px var(--font-ticket);
+    letter-spacing: 0.02em;
+    color: var(--moss);
+  }
+  .nw-title {
+    font: 700 26px/32px var(--font-head);
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+  .nw-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .nw-title a:focus-visible {
+    outline: 0;
+  }
+  .nw-item:has(a:focus-visible) {
+    outline: 2px solid var(--moss);
+    outline-offset: 3px;
+  }
+  .nw-summary {
+    max-width: 640px;
+    margin-top: 12px;
+    font: 400 16px/26px var(--font-text);
+    color: var(--slate);
+  }
+  .nw-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 18px;
+    font: 600 15px/22px var(--font-text);
+    color: var(--moss);
+  }
+  .nw-more svg {
+    transition: translate 200ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nw-item:hover {
+      box-shadow: 0 18px 40px rgb(10 42 32 / 0.1);
+      transform: translateY(-3px);
+    }
+    .nw-item:hover .nw-more svg {
+      translate: 4px 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nw-item:hover {
+      transform: none;
+    }
+    .nw-item:hover .nw-more svg {
+      translate: none;
+    }
+  }
+
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). The year heads its articles,
+     and each date sits over its title. */
+  @container page (max-width: 1023px) {
+    .nw-list .wrap {
+      padding: 48px 12px 64px;
+    }
+    .nw-year {
+      display: block;
+    }
+    .nw-year + .nw-year {
+      margin-top: 40px;
+      padding-top: 40px;
+    }
+    .nw-year-head {
+      position: static;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      padding: 0 8px 20px;
+    }
+    .nw-year-title {
+      font-size: 56px;
+    }
+    .nw-year-count {
+      margin-top: 0;
+    }
+    .nw-items {
+      gap: 12px;
+    }
+    .nw-item {
+      display: block;
+      padding: 24px 20px 20px;
+    }
+    .nw-date {
+      display: block;
+      padding-top: 0;
+      margin-bottom: 10px;
+    }
+    .nw-title {
+      font-size: 21px;
+      line-height: 27px;
+    }
+    .nw-summary {
+      font-size: 15px;
+      line-height: 24px;
+    }
+  }
+}

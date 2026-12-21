@@ -1,0 +1,44 @@
+import type { ImageMetadata, MarkdownInstance } from 'astro'
+import { BLOG_POSTS } from './blog'
+import { NEWS_ARTICLES } from './news'
+
+/** The two lists of articles: the Blog at /faq (the live onosys.com's address for it) and News. */
+export const ARTICLE_LISTS = {
+  blog: { name: 'Blog', path: '/faq', all: 'All articles', more: 'More from the blog.', read: 'Read the article', items: BLOG_POSTS },
+  news: { name: 'News', path: '/news', all: 'All news', more: 'More news.', read: 'Read the announcement', items: NEWS_ARTICLES },
+}
+
+export type ArticleKind = keyof typeof ARTICLE_LISTS
+
+/** An article's address on this site: /faq/<slug> or /news/<slug>. */
+export const articlePath = (kind: ArticleKind, slug: string) => `${ARTICLE_LISTS[kind].path}/${slug}`
+
+/**
+ * The text of every Blog and News article, word for word from the live onosys.com (read 2026-12-21): Markdown in
+ * articles/blog/ and articles/news/, one file per article. A file names its article's address in its frontmatter
+ * (`slug`), because a few live addresses can't be file names here (`--`, or a number at the end). The title, the
+ * summary and the search text of each article are in blog.ts and news.ts.
+ */
+interface ArticleFrontmatter {
+  /** The article's address: /faq/<slug> or /news/<slug>. */
+  slug: string
+}
+
+type ArticleText = MarkdownInstance<ArticleFrontmatter>
+
+const bySlug = (files: Record<string, ArticleText>) => new Map(Object.values(files).map((file) => [file.frontmatter.slug, file]))
+
+export const BLOG_TEXTS = bySlug(import.meta.glob<ArticleText>('./articles/blog/*.md', { eager: true }))
+export const NEWS_TEXTS = bySlug(import.meta.glob<ArticleText>('./articles/news/*.md', { eager: true }))
+
+/** The text of one article, or a build error that names the missing file. */
+export function articleText(texts: Map<string, ArticleText>, slug: string): ArticleText {
+  const text = texts.get(slug)
+  if (!text) throw new Error(`No Markdown file in src/data/articles/ has slug: ${slug}`)
+  return text
+}
+
+const photos = import.meta.glob<ImageMetadata>('../assets/images/articles/*.{jpg,png}', { eager: true, import: 'default' })
+
+/** The articles' photos, by the path their Markdown gives: "articles/pizza-ranch-restaurant.jpg". */
+export const ARTICLE_PHOTOS = new Map(Object.entries(photos).map(([path, image]) => [path.replace('../assets/images/', ''), image]))

@@ -1,6 +1,6 @@
 ---
 import '../../styles/components/site-header.css'
-import { COMPANY_PAGES, SOLUTION_PAGES, demoHref, isHomePath } from '../../config/site'
+import { COMPANY_PAGES, RESOURCE_PAGES, SOLUTION_PAGES, demoHref } from '../../config/site'
 import { stagger } from '../../lib/motion'
 import { pagePath, withBase } from '../../lib/paths'
 import Logo from '../brand/Logo.astro'
@@ -14,24 +14,21 @@ interface Props {
 
 const { light = false } = Astro.props
 const path = pagePath(Astro.url)
-// Section links land on the homepage being shown, so the previews keep their own sections.
-const home = isHomePath(path) ? path : '/'
 const demo = withBase(demoHref(path))
 const MENUS = [
   { label: 'Solutions', pages: SOLUTION_PAGES, id: 'solutions-menu' },
+  { label: 'Resources', pages: RESOURCE_PAGES, id: 'resources-menu' },
   { label: 'Company', pages: COMPANY_PAGES, id: 'company-menu' },
 ]
-// The phone menu, row by row: Resources, then each menu's label and pages, then the demo button. Each row keeps
-// its place in the entrance stagger.
+// The phone menu, row by row: each menu's label and pages, then the demo button. Each row keeps its place in the
+// entrance stagger.
 const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages.map((page) => ({ page }))])
 ---
 
 <header class:list={['header', { 'header--light': light }]}>
   <Logo light={light} />
   <nav class="nav" aria-label="Main">
-    <NavMenu {...MENUS[0]} />
-    <a href={withBase(`${home}#news`)}>Resources</a>
-    <NavMenu {...MENUS[1]} />
+    {MENUS.map((menu) => <NavMenu {...menu} />)}
   </nav>
   <a class:list={['btn btn--small header-demo', light ? 'btn--moss' : 'btn--butter']} href={demo}>
     Schedule a demo
@@ -45,24 +42,23 @@ const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages
     </svg>
   </button>
   <nav class="site-menu" id="site-menu" aria-label="Menu" hidden>
-    <a href={withBase(`${home}#news`)} style={stagger(0)}>Resources</a>
     {
       PHONE_ROWS.map((row, i) =>
         'page' in row ? (
-          <a href={withBase(row.page.path)} aria-current={row.page.path === path ? 'page' : undefined} style={stagger(i + 1)}>
+          <a href={withBase(row.page.path)} aria-current={row.page.path === path ? 'page' : undefined} style={stagger(i)}>
             <span class="nav-menu-icon">
               <Icon name={row.page.icon} size={18} />
             </span>
             {row.page.label}
           </a>
         ) : (
-          <span class="site-menu-label" style={stagger(i + 1)}>
+          <span class="site-menu-label" style={stagger(i)}>
             {row.label}
           </span>
         ),
       )
     }
-    <a class="btn btn--moss" href={demo} style={stagger(PHONE_ROWS.length + 1)}>Schedule a demo</a>
+    <a class="btn btn--moss" href={demo} style={stagger(PHONE_ROWS.length)}>Schedule a demo</a>
   </nav>
 </header>
 

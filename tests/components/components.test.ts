@@ -6,7 +6,7 @@ import SiteHeader from '../../src/components/layout/SiteHeader.astro'
 import VersionSwitcher from '../../src/components/layout/VersionSwitcher.astro'
 import LogoImage from '../../src/components/ui/LogoImage.astro'
 import Photo from '../../src/components/ui/Photo.astro'
-import { COMPANY_PAGES, SOLUTION_PAGES } from '../../src/config/site'
+import { COMPANY_PAGES, RESOURCE_PAGES, SOLUTION_PAGES } from '../../src/config/site'
 import { FINE_QUALITY } from '../../src/lib/images'
 import { renderComponent } from '../render'
 
@@ -68,10 +68,16 @@ describe('SiteHeader', () => {
     expect(new Set(current)).toEqual(new Set(['/careers']))
   })
 
-  test('links every company page and every solution page', async () => {
+  test('links every company, resource and solution page', async () => {
     const header = await renderComponent(SiteHeader, {}, '/about-us')
     const links = header.querySelectorAll('a').map((link) => link.getAttribute('href'))
-    for (const page of [...COMPANY_PAGES, ...SOLUTION_PAGES]) expect(links).toContain(page.path)
+    for (const page of [...COMPANY_PAGES, ...RESOURCE_PAGES, ...SOLUTION_PAGES]) expect(links).toContain(page.path)
+  })
+
+  test('marks the resource page being shown in the Resources menu', async () => {
+    const header = await renderComponent(SiteHeader, {}, '/faq')
+    const current = header.querySelectorAll('a[aria-current="page"]').map((link) => link.getAttribute('href'))
+    expect(new Set(current)).toEqual(new Set(['/faq']))
   })
 
   test('marks the solution page being shown in the Solutions menu', async () => {

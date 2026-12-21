@@ -1,0 +1,321 @@
+/* A Blog or News article: /faq/<slug> and /news/<slug>. Not in Figma: the legal pages' first screen with the
+   article's title, its text on a white sheet like a legal page's, and the next three articles as cards. */
+
+@layer pages {
+  /* First screen: the way back to the list, the date, the title and the video. */
+  .ar-hero .wrap {
+    padding: 0 0 88px;
+  }
+  .ar-hero-body {
+    padding: 56px 96px 0;
+  }
+  .ar-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-bottom: 28px;
+  }
+  .ar-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 18px 8px 12px;
+    border: 1px solid rgb(246 241 228 / 0.28);
+    border-radius: 999px;
+    font: 600 14px/20px var(--font-text);
+    color: var(--mint);
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+  .ar-date {
+    font: 500 14px/20px var(--font-ticket);
+    letter-spacing: 0.02em;
+    color: var(--mint);
+  }
+  .ar-title {
+    max-width: 1040px;
+    font: 800 64px/1.02 var(--font-head);
+    letter-spacing: -0.03em;
+    color: var(--paper);
+    text-wrap: balance;
+  }
+  .ar-video {
+    gap: 10px;
+    margin-top: 36px;
+  }
+
+  /* The text, on a white sheet, at a width that reads well. */
+  .ar-body .wrap {
+    padding: 72px 96px 96px;
+  }
+  .ar-text {
+    display: flow-root;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 72px 88px 80px;
+    border-radius: 32px;
+    background: var(--white);
+    font: 400 18px/30px var(--font-text);
+    color: var(--slate);
+  }
+  .ar-text > :first-child {
+    margin-top: 0;
+  }
+  .ar-text > :last-child {
+    margin-bottom: 0;
+  }
+  .ar-text h2 {
+    margin: 48px 0 16px;
+    font: 700 30px/36px var(--font-head);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+  .ar-text h3 {
+    margin: 36px 0 12px;
+    font: 700 22px/30px var(--font-head);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .ar-text h4 {
+    margin: 28px 0 10px;
+    font: 600 18px/28px var(--font-text);
+    color: var(--ink);
+  }
+  .ar-text p {
+    margin: 0 0 20px;
+  }
+  .ar-text strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .ar-text a {
+    color: var(--moss);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+  .ar-text :where(ul, ol) {
+    margin: 0 0 22px;
+    padding-left: 24px;
+  }
+  .ar-text li {
+    margin: 8px 0;
+    padding-left: 4px;
+  }
+  .ar-text li::marker {
+    color: var(--moss);
+  }
+  .ar-text ol > li::marker {
+    font-weight: 600;
+  }
+  .ar-text li :where(ul, ol) {
+    margin: 8px 0 0;
+  }
+  .ar-text blockquote {
+    margin: 32px 0;
+    padding: 4px 0 4px 24px;
+    border-left: 3px solid var(--moss);
+    font: 500 20px/32px var(--font-text);
+    color: var(--ink);
+  }
+  .ar-text blockquote p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Photos: the width of the text, or beside it for a portrait or a small picture. */
+  .ar-figure {
+    margin: 36px 0;
+  }
+  .ar-picture {
+    display: block;
+  }
+  .ar-photo {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 16px;
+  }
+  .ar-figure--small {
+    float: right;
+    width: 280px;
+    margin: 6px 0 20px 32px;
+  }
+  .ar-figure--small .ar-photo {
+    width: 100%;
+  }
+
+  /* The next three articles, as cards. A card is one link: its title's link covers the whole card. */
+  .ar-more .wrap {
+    padding: 0 96px 112px;
+  }
+  .ar-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 40px;
+  }
+  .ar-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 220px;
+    padding: 28px 28px 24px;
+    border-radius: 24px;
+    background: var(--white);
+    transition:
+      transform 200ms var(--ease-out),
+      box-shadow 200ms ease;
+  }
+  .ar-card-date {
+    margin-bottom: 12px;
+    font: 500 13px/18px var(--font-ticket);
+    letter-spacing: 0.02em;
+    color: var(--slate);
+  }
+  .ar-card-title {
+    font: 700 22px/28px var(--font-head);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+  .ar-card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .ar-card-title a:focus-visible {
+    outline: 0;
+  }
+  .ar-card:has(a:focus-visible) {
+    outline: 2px solid var(--moss);
+    outline-offset: 3px;
+  }
+  .ar-card-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 20px;
+    font: 600 15px/22px var(--font-text);
+    color: var(--moss);
+  }
+  .ar-card-more svg {
+    transition: translate 200ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ar-back:hover {
+      background: rgb(246 241 228 / 0.12);
+      color: var(--paper);
+    }
+    .ar-card:hover {
+      box-shadow: 0 18px 40px rgb(10 42 32 / 0.1);
+      transform: translateY(-3px);
+    }
+    .ar-card:hover .ar-card-more svg {
+      translate: 4px 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ar-card:hover {
+      transform: none;
+    }
+    .ar-card:hover .ar-card-more svg {
+      translate: none;
+    }
+  }
+
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). */
+  @container page (max-width: 1023px) {
+    .ar-hero .wrap {
+      padding: 0 0 48px;
+    }
+    .ar-hero-body {
+      padding: 32px 20px 0;
+    }
+    .ar-meta {
+      margin-bottom: 20px;
+    }
+    .ar-title {
+      font-size: 36px;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+    .ar-video {
+      height: auto;
+      min-height: 52px;
+      margin-top: 24px;
+      padding: 14px 20px;
+      white-space: normal;
+    }
+
+    .ar-body .wrap {
+      padding: 24px 12px 48px;
+    }
+    .ar-text {
+      padding: 32px 20px 40px;
+      border-radius: 24px;
+      font-size: 17px;
+      line-height: 28px;
+    }
+    .ar-text h2 {
+      margin-top: 40px;
+      font-size: 24px;
+      line-height: 30px;
+    }
+    .ar-text h3 {
+      margin-top: 32px;
+      font-size: 19px;
+      line-height: 26px;
+    }
+    .ar-text blockquote {
+      padding-left: 18px;
+      font-size: 18px;
+      line-height: 28px;
+    }
+    .ar-figure {
+      margin: 28px 0;
+    }
+    .ar-photo {
+      border-radius: 12px;
+    }
+    .ar-figure--small {
+      float: none;
+      width: auto;
+      max-width: 280px;
+      margin: 28px 0;
+    }
+
+    .ar-more .wrap {
+      padding: 0 12px 64px;
+    }
+    .ar-more .head-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 0 8px;
+    }
+    .ar-cards {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .ar-card {
+      min-height: 0;
+      padding: 24px 20px 20px;
+    }
+  }
+
+  /* Wide enough for a small photo to sit beside the text again. */
+  @container page (min-width: 640px) and (max-width: 1023px) {
+    .ar-figure--small {
+      float: right;
+      width: 240px;
+      margin: 6px 0 16px 24px;
+    }
+  }
+}

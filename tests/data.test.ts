@@ -1,9 +1,12 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
-import { COMPANY_PAGES, CONTACT, HOME_VARIANTS, LEGAL_PAGES, SITE, SOLUTION_PAGES } from '../src/config/site'
+import { COMPANY_PAGES, CONTACT, HOME_VARIANTS, LEGAL_PAGES, RESOURCE_PAGES, SITE, SOLUTION_PAGES } from '../src/config/site'
+import { ARTICLE_PHOTOS, BLOG_TEXTS, NEWS_TEXTS } from '../src/data/articles'
+import { BLOG_POSTS } from '../src/data/blog'
 import { REVIEWS, TRUSTED_BY } from '../src/data/brands'
 import { FEATURES, NEWS, PEOPLE_POINTS, SOLUTIONS } from '../src/data/home'
+import { NEWS_ARTICLES } from '../src/data/news'
 import { ICONS } from '../src/lib/icons'
 import { GET as robots } from '../src/pages/robots.txt'
 
@@ -11,7 +14,7 @@ const pageFile = (path: string) => join(import.meta.dirname, '../src/pages', pat
 
 describe('site config', () => {
   test('menu, legal and homepage paths each have a page file', () => {
-    for (const { path } of [...COMPANY_PAGES, ...SOLUTION_PAGES, ...HOME_VARIANTS, ...LEGAL_PAGES]) expect(existsSync(pageFile(path)), path).toBe(true)
+    for (const { path } of [...COMPANY_PAGES, ...RESOURCE_PAGES, ...SOLUTION_PAGES, ...HOME_VARIANTS, ...LEGAL_PAGES]) expect(existsSync(pageFile(path)), path).toBe(true)
   })
 
   test('the site URL is the production domain, without a trailing slash', () => {
@@ -42,7 +45,80 @@ describe('content lists', () => {
   })
 
   test('the lists the sections map over are not empty', () => {
-    for (const list of [SOLUTIONS, FEATURES, PEOPLE_POINTS, NEWS, TRUSTED_BY, REVIEWS]) expect(list.length).toBeGreaterThan(0)
+    for (const list of [SOLUTIONS, FEATURES, PEOPLE_POINTS, NEWS, TRUSTED_BY, REVIEWS, BLOG_POSTS, NEWS_ARTICLES]) expect(list.length).toBeGreaterThan(0)
+  })
+
+  test('blog posts and news articles have unique addresses, a title and plain text', () => {
+    for (const list of [BLOG_POSTS, NEWS_ARTICLES]) {
+      const slugs = list.map((item) => item.slug)
+      expect(new Set(slugs).size).toBe(slugs.length)
+      for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9]+(-+[a-z0-9]+)*$/)
+    }
+    const texts = [...BLOG_POSTS.flatMap((post) => [post.title, ...post.summary]), ...NEWS_ARTICLES.flatMap((article) => [article.title, article.summary ?? ''])]
+    // No markup, no doubled spaces and no invisible joiners carried over from the live site.
+    for (const text of texts) expect(text, text).not.toMatch(/<| {2}|\u200d/)
+    for (const post of BLOG_POSTS) expect(post.summary.length, post.slug).toBeGreaterThan(0)
+  })
+
+  test('news articles are dated and listed newest first', () => {
+    const dates = NEWS_ARTICLES.map((article) => article.date)
+    for (const date of dates) expect(new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10)).toBe(date)
+    expect(dates).toEqual([...dates].sort().reverse())
+  })
+})
+
+describe('articles', () => {
+  const LISTS = [
+    { kind: 'blog', items: BLOG_POSTS, texts: BLOG_TEXTS },
+    { kind: 'news', items: NEWS_ARTICLES, texts: NEWS_TEXTS },
+  ]
+  const markdown = (kind: string) => {
+    const dir = join(import.meta.dirname, '../src/data/articles', kind)
+    return readdirSync(dir).map((file) => ({ file: `${kind}/${file}`, text: readFileSync(join(dir, file), 'utf8') }))
+  }
+
+  test('every Blog post and announcement has one Markdown text, and every text is listed', () => {
+    for (const { kind, items, texts } of LISTS) {
+      expect([...texts.keys()].sort(), kind).toEqual(items.map((item) => item.slug).sort())
+      expect(markdown(kind)).toHaveLength(items.length)
+    }
+  })
+
+  test('a title too long for a search result has a shorter one for it, and only then', () => {
+    for (const { items } of LISTS) {
+      for (const item of items) {
+        // A title ending in "with Onosys" gets a shorter one too, or the brand repeats: "... with Onosys | Onosys".
+        expect(item.seoTitle !== undefined, item.slug).toBe(`${item.title} | Onosys`.length > 60 || item.title.endsWith('with Onosys'))
+        if (item.seoTitle) expect(`${item.seoTitle} | Onosys`.length, item.slug).toBeLessThanOrEqual(60)
+      }
+    }
+  })
+
+  test('a video is a link to YouTube or Vimeo, never an embed', () => {
+    const videos = BLOG_POSTS.flatMap((post) => post.video ?? [])
+    expect(videos.length).toBeGreaterThan(0)
+    for (const video of videos) expect(video).toMatch(/^https:\/\/(www\.youtube\.com\/watch\?v=[\w-]{11}|vimeo\.com\/\d+)$/)
+  })
+
+  test('each photo is a paragraph of its own, described, and in src/assets/images/articles', () => {
+    for (const { kind } of LISTS) {
+      for (const { file, text } of markdown(kind)) {
+        for (const line of text.split('\n').filter((line) => line.includes('](photo:'))) {
+          const photo = line.match(/^!\[([^\]"&<]+)\]\(photo:(articles\/[a-z0-9-]+\.(?:jpg|png))( "small")?\)$/)
+          expect(photo, `${file}: ${line}`).not.toBeNull()
+          expect(ARTICLE_PHOTOS.has(photo![2]), `${file}: ${photo![2]}`).toBe(true)
+        }
+      }
+    }
+  })
+
+  test('the texts carry nothing over from the live pages: no markup, no hidden joiners, no pictures from elsewhere', () => {
+    for (const { kind } of LISTS) {
+      for (const { file, text } of markdown(kind)) {
+        expect(text, file).toMatch(/^---\nslug: [a-z0-9-]+\n---\n/)
+        expect(text, file).not.toMatch(/<\/?[a-z][^>]*>|\u200d|\u00a0|!\[[^\]]*\]\(https?:/i)
+      }
+    }
   })
 })
 

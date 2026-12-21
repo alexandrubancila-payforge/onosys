@@ -22,8 +22,8 @@ describe('file names', () => {
 
   test('pages, stylesheets, modules and images are kebab-case', () => {
     const all = [...files('src/pages'), ...files('src/styles'), ...files('src/lib'), ...files('src/data'), ...files('src/config'), ...files('src/assets/images')]
-    // robots.txt.ts is named for the file it serves.
-    expect(all.filter((file) => !KEBAB.test(name(file).replace(/\.txt$/, '')))).toEqual([])
+    // robots.txt.ts is named for the file it serves, and [slug].astro is how Astro names a page per article.
+    expect(all.filter((file) => !KEBAB.test(name(file).replace(/\.txt$/, '').replace(/^\[(\w+)\]$/, '$1')))).toEqual([])
   })
 
   test('no file is named after its position or a guess', () => {
@@ -66,7 +66,7 @@ describe('stylesheets', () => {
   })
 
   test('the class prefix of each page stylesheet is used in its file', () => {
-    const PREFIXES: Record<string, string> = { about: 'ab', 'in-action': 'ia', careers: 'cr', contact: 'ct', 'not-found': 'nf', 'home-b': 'hb', 'home-c': 'hc', legal: 'lg', solutions: 'sl' }
+    const PREFIXES: Record<string, string> = { about: 'ab', 'in-action': 'ia', careers: 'cr', contact: 'ct', 'not-found': 'nf', 'home-b': 'hb', 'home-c': 'hc', legal: 'lg', solutions: 'sl', blog: 'bl', news: 'nw', article: 'ar' }
     for (const [page, prefix] of Object.entries(PREFIXES)) expect(read(`src/styles/pages/${page}.css`)).toContain(`.${prefix}-`)
   })
 })
@@ -83,7 +83,8 @@ describe('components', () => {
   })
 
   test('every image in src/assets is used', () => {
-    const code = files('src').filter((file) => /\.(astro|ts|css)$/.test(file)).map(read).join('\n')
+    // An article's Markdown names its photos: ![What it shows](photo:articles/file.jpg).
+    const code = files('src').filter((file) => /\.(astro|ts|css|md)$/.test(file)).map(read).join('\n')
     const unused = files('src/assets/images').filter((file) => !code.includes(relative('src/assets/images', file)))
     expect(unused).toEqual([])
   })
