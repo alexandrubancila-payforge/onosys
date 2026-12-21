@@ -1,0 +1,81 @@
+/* What the site's dialogs share (the review dialog and the demo dialog): the white box over a dimmed page, its way
+   in and out, and the round close button. Each dialog's own stylesheet sets its width and corners. Written with
+   :where(), so any rule of the dialog's own wins, whichever stylesheet loads first. */
+
+@layer components {
+  :where(.dialog) {
+    max-height: calc(100% - 40px);
+    padding: 0;
+    border: 0;
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* It opens in about 0.3 s and closes quicker (DESIGN.md), the dimmed page with it. The script (lib/dialog.ts)
+     sets data-closing for the way out, then closes it. */
+  :where(.dialog[open]) {
+    animation: pop 300ms var(--ease-out);
+  }
+  :where(.dialog)::backdrop {
+    background: rgb(10 42 32 / 0.48);
+  }
+  :where(.dialog[open])::backdrop {
+    animation: fade 300ms ease;
+  }
+  :where(.dialog[data-closing]) {
+    animation: dialog-out 200ms var(--ease-out) forwards;
+  }
+  :where(.dialog[data-closing])::backdrop {
+    animation: dialog-fade-out 200ms ease forwards;
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  @keyframes dialog-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  :where(.dialog-close) {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      scale 160ms var(--ease-out);
+  }
+  :where(.dialog-close:active) {
+    scale: 0.97;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.dialog-close:hover) {
+      background: var(--oat);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.dialog[open]) {
+      animation: fade 200ms ease;
+    }
+    :where(.dialog[data-closing]) {
+      animation: dialog-fade-out 200ms ease forwards;
+    }
+    :where(.dialog-close:active) {
+      scale: none;
+    }
+  }
+}
