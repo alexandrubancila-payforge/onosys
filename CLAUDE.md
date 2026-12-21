@@ -16,15 +16,16 @@ It started as Daniel's Vite and React prototype and was rebuilt in Astro with th
 
 ```bash
 npm install
-npm run dev      # http://localhost:4195 (fails if the port is taken, it does not move)
-npm run phone    # same, also on the local network to open on a phone
-npm run check    # astro check: type errors in .astro, .ts and test files
-npm run lint     # ESLint (code, accessibility, code style) and Stylelint (CSS)
-npm run lint:fix # fix what the linters can fix by themselves, such as quotes and semicolons
-npm test         # the unit tests (Vitest), about a second
+npm run dev        # http://localhost:4195 (fails if the port is taken, it does not move)
+npm run phone      # same, also on the local network to open on a phone
+npm run check      # astro check: type errors in .astro, .ts and test files
+npm run lint       # ESLint (code, accessibility, code style) and Stylelint (CSS)
+npm run lint:fix   # fix what the linters can fix by themselves, such as quotes and semicolons
+npm test           # the unit tests (Vitest), about a second
 npm run test:watch
-npm run build    # types, lint, tests, then build into dist/
-npm run preview  # serve dist/ as it will be deployed
+npm run test:phone # after a fresh build: every page in Chrome from 360 to 1023 wide, none may scroll sideways
+npm run build      # types, lint, tests, then build into dist/
+npm run preview    # serve dist/ as it will be deployed
 ```
 
 Run `npm test` after every change and `npm run build` before a commit. Node 22.23.4 or newer, 24.16 or
@@ -112,7 +113,7 @@ src/
                       marketplaces/, delivery/), screens/ (the live onosys.com's screens), articles/ (the Blog's and
                       News's pictures, from the live onosys.com; covers/, the Blog's), textures/.
 public/               Files served as they are, at fixed URLs: favicon, touch icon, logo.png, social card.
-tests/                Vitest: lib/, components/, pages, conventions, data, hooks (see Tests).
+tests/                Vitest: lib/, components/, pages, conventions, data, hooks, phone/ (see Tests).
 .github/              The pull request template, dependabot.yml, and the workflows: pages.yml (GitHub
                       Pages) and checks.yml (pull requests).
 .claude/
@@ -326,6 +327,7 @@ container API (`tests/render.ts`), the way the build does.
 | `tests/conventions.test.ts` | The rules of this file that can be read from the files: names, cascade layers, class prefixes, no photos in CSS, no `<style>` blocks, internal links through `withBase()`, no unused images |
 | `tests/data.test.ts` | Site config, content lists, robots.txt, the GitHub workflows and Dependabot, the lint setup |
 | `tests/hooks.test.ts` | The Claude Code hooks in `.claude/hooks/` |
+| `tests/phone/` | Every built page in Chrome at 360, 390, 768 and 1023 wide, in the seamless and the classic look: no sideways scroll, and when there is, what sticks out. Not in `npm test`: it needs Chrome installed and takes under a minute. It checks `dist/` as it is, so rebuild first (`npm run build`), then `npm run test:phone` (with the build's `BASE_PATH`, if it had one) |
 
 - A new page goes in `PAGES` in `tests/pages.test.ts`.
 - A new helper, or a component with logic, gets a test beside the others.
@@ -387,7 +389,7 @@ GitHub shows the result on the pull request: a green tick, or a red cross with t
 | Check | Fails when |
 |---|---|
 | Pull request rules | The branch name doesn't follow the table above; a pull request into `main` comes from anything but `dev`; the title is longer than 72 characters or only says `fix`, `update` or `wip` |
-| Lint, types, tests and build | `npm run lint`, `npm run check`, `npm test` or the build fails, or a built page has an address without the GitHub Pages base path |
+| Lint, types, tests and build | `npm run lint`, `npm run check`, `npm test` or the build fails, a built page has an address without the GitHub Pages base path, or a page scrolls sideways at 360, 390, 768 or 1023 wide (`npm run test:phone`: the error names the page and what sticks out) |
 
 Once Alexandru makes them required in the repository's rules, a pull request can't be merged until both
 are green. Dependabot (`.github/dependabot.yml`) opens a pull request into `dev` once a month with
