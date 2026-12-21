@@ -26,7 +26,8 @@ A release (`dev` into `main`) is opened only when the reviewer asks for one, wit
 ## 2. Checks, before anything leaves this computer
 
 1. `npm run build` (types, lint, tests, build). It must pass. Fix what fails: `npm run lint:fix` fixes
-   quotes and semicolons by itself. Never silence a lint rule in the code to get it through.
+   quotes and semicolons by itself. Never silence a lint rule in the code to get it through. Then
+   `npm run test:phone`: no page may scroll sideways on phones and tablets (GitHub runs it too).
 2. Look at every page the change touches, at 1440 wide and at 390 wide, with the dev server
    (`npm run dev`). No sideways scroll on the phone. Take a screenshot of each at both widths.
 3. Run the `code-reviewer` agent and fix what it finds.

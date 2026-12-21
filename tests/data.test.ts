@@ -165,9 +165,13 @@ describe('checks', () => {
     expect(pkg.scripts.lint).toContain('stylelint "src/**/*.css"')
   })
 
-  test('every pull request into dev or main is checked: rules, lint, types, tests and the build', () => {
+  test('every pull request into dev or main is checked: rules, lint, types, tests, the build and the phone widths', () => {
     expect(checks).toContain('branches: [dev, main]')
-    for (const step of ['npm ci', 'npm run lint', 'npm run check', 'npm test', 'npx astro build']) expect(checks).toContain(`run: ${step}`)
+    for (const step of ['npm ci', 'npm run lint', 'npm run check', 'npm test', 'npx astro build', 'npm run test:phone']) expect(checks).toContain(`run: ${step}`)
+    // The phone test runs after the build and serves it, so it must have the build's base path.
+    expect(checks.indexOf('run: npm run test:phone')).toBeGreaterThan(checks.indexOf('run: npx astro build'))
+    expect(checks.slice(checks.indexOf('No sideways scroll'))).toContain("BASE_PATH: ${{ github.base_ref == 'main' && '/onosys' || '/onosys/dev' }}")
+    expect(pkg.scripts['test:phone']).toBe('vitest run --config vitest.phone.config.ts')
     expect(checks).toContain('node-version-file: .nvmrc')
   })
 

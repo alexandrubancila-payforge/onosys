@@ -1,5 +1,6 @@
 # Checks every pull request into dev or main before Alexandru reviews it. Each step has its own name, so a
-# red check says what failed: the pull request's rules, lint, types, unit tests or the build. They block
+# red check says what failed: the pull request's rules, lint, types, unit tests, the build or the phone
+# widths. They block
 # the merge once they are required in the repository's rules (see Branches and pull requests in CLAUDE.md).
 name: Checks
 
@@ -82,3 +83,10 @@ jobs:
             echo "::error::These addresses miss the $BASE_PATH base path: use withBase() from src/lib/paths.ts"
             exit 1
           fi
+
+      # Every built page in Chrome, which GitHub's runners have, at 360, 390, 768 and 1023 wide: none may
+      # scroll sideways. It serves dist/ under the same base path as the build.
+      - name: No sideways scroll on phones and tablets
+        env:
+          BASE_PATH: ${{ github.base_ref == 'main' && '/onosys' || '/onosys/dev' }}
+        run: npm run test:phone
