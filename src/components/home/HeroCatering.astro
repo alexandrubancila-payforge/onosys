@@ -4,12 +4,13 @@ import HeroPanel from './HeroPanel.astro'
 
 /*
  * Catering (sample data): this week's large orders at Fennel & Fire, scheduled ahead.
- * 680.00 + 425.00 + 255.00 = 1,360.00. The first one is the order on the card beside the photo.
+ * 680.00 + 425.00 + 255.00 = 1,360.00. The first one is the order on the card beside the window. Each row says
+ * only when, what, for how many and how much (Daniel, 2026-12-21: statuses and delivery or pickup were too much).
  */
 const ORDERS = [
-  { day: 'Mon', time: '11:30 AM', name: 'Office lunch', people: 40, way: 'delivery', total: '$680.00', status: 'Confirmed' },
-  { day: 'Tue', time: '12:00 PM', name: 'Team training', people: 25, way: 'pickup', total: '$425.00', status: 'Confirmed' },
-  { day: 'Wed', time: '5:00 PM', name: 'Birthday party', people: 15, way: 'pickup', total: '$255.00', status: 'New' },
+  { day: 'Mon', time: '11:30 AM', name: 'Office lunch', people: 40, total: '$680.00' },
+  { day: 'Tue', time: '12:00 PM', name: 'Team training', people: 25, total: '$425.00' },
+  { day: 'Wed', time: '5:00 PM', name: 'Birthday party', people: 15, total: '$255.00' },
 ]
 ---
 
@@ -22,20 +23,14 @@ const ORDERS = [
     {
       ORDERS.map((order, i) => (
         <li class="hp-order hp-in" style={step(1 + i * 0.5)}>
-          <span class="hp-when">
-            <b>{order.day}</b>
-            <span>{order.time}</span>
-          </span>
+          <span class="hp-day">{order.day}</span>
           <span class="hp-what">
             <b>{order.name}</b>
             <span>
-              {order.people} people, {order.way}
+              {order.time}, {order.people} people
             </span>
           </span>
-          <span class="hp-price">
-            <b>{order.total}</b>
-            <span class:list={['hp-status', order.status === 'New' && 'hp-status--info']}>{order.status}</span>
-          </span>
+          <b class="hp-price">{order.total}</b>
         </li>
       ))
     }

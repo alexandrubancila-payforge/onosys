@@ -8,6 +8,7 @@ import '../styles/base.css'
 import '../styles/seamless.css'
 import bricolageFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url'
 import instrumentFont from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url'
+import DemoDialog from '../components/forms/DemoDialog.astro'
 import CookieBanner from '../components/layout/CookieBanner.astro'
 import PageGround from '../components/layout/PageGround.astro'
 import VersionSwitcher from '../components/layout/VersionSwitcher.astro'
@@ -142,7 +143,7 @@ const structuredData = noindex
   </head>
   <body>
     <PageGround />
-    <div class="page"><slot /></div>
+    <div class="page"><slot /><DemoDialog /></div>
     <VersionSwitcher current={version} />
     <CookieBanner />
 

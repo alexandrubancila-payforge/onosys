@@ -10,16 +10,19 @@ import Band from '../ui/Band.astro'
  */
 interface Props {
   title: string
+  /** A line under the title, when the cards need an introduction. */
+  lead?: string
   features: Feature[]
   visual: (props: { id: string }) => unknown
   numbered?: boolean
 }
 
-const { title, features, visual: Visual, numbered = false } = Astro.props
+const { title, lead, features, visual: Visual, numbered = false } = Astro.props
 ---
 
 <Band tone="paper" class="sl-block">
   <h2 class="display" data-reveal>{title}</h2>
+  {lead && <p class="lead sl-sub sl-grid-lead" data-reveal>{lead}</p>}
   <div class:list={['sl-grid', { 'sl-grid--steps': numbered }]}>
     {
       features.map((feature, i) => (

@@ -1,0 +1,122 @@
+---
+import { HUB_TILES } from '../../data/partners'
+import { HERO_GLOWS } from '../../data/solutions'
+import { logoBox } from '../../lib/images'
+import { stagger } from '../../lib/motion'
+import Pin from '../brand/Pin.astro'
+import SolutionHero from '../solutions/SolutionHero.astro'
+import LogoImage from '../ui/LogoImage.astro'
+
+/**
+ * Onosys in the middle of real partners, one tile per kind, joined by dashed links. The tiles sit on an ellipse
+ * around the centre, in the 1440 frame; the copy column ends at x 696, so the left-most tile starts after it.
+ * Each tile shows its partners in turn: the script below sends a dot from Onosys along the tile's link, and the
+ * logo changes as it arrives.
+ */
+const CENTRE = { x: 1040, y: 400 }
+const RADIUS = { x: 260, y: 236 }
+const TILE = { w: 168, h: 88 }
+const tiles = HUB_TILES.map((tile, i) => {
+  const angle = -Math.PI / 2 + (i * 2 * Math.PI) / HUB_TILES.length
+  const x = Math.round(CENTRE.x + RADIUS.x * Math.cos(angle))
+  const y = Math.round(CENTRE.y + RADIUS.y * Math.sin(angle))
+  const partners = tile.partners.map((partner) => ({ ...partner, box: logoBox(partner.logo, { area: 3200, maxWidth: 120, maxHeight: 40 }) }))
+  return { ...tile, partners, x, y }
+})
+---
+
+<SolutionHero
+  title="Partners and integrations."
+  text="Every restaurant runs its own mix of software. That’s why Onosys integrates and partners with the POS, payment, loyalty, gift card and delivery systems you already use."
+  glows={HERO_GLOWS.partners}
+  artClass="pt-hub-art"
+  secondary={null}
+>
+  <div class="pt-hub" data-hub>
+    <svg class="pt-hub-lines" width="1440" height="760" viewBox="0 0 1440 760" aria-hidden="true">
+      {tiles.map((tile) => <line x1={CENTRE.x} y1={CENTRE.y} x2={tile.x} y2={tile.y} />)}
+    </svg>
+    {tiles.map((tile) => <i class="pt-hub-pulse" style={{ left: `${CENTRE.x - 5}px`, top: `${CENTRE.y - 5}px` }} data-pulse data-dx={tile.x - CENTRE.x} data-dy={tile.y - CENTRE.y} aria-hidden="true" />)}
+    {
+      tiles.map((tile, i) => (
+        <div class="pt-hub-tile" style={{ left: `${tile.x - TILE.w / 2}px`, top: `${tile.y - TILE.h / 2}px`, ...stagger(i + 2) }} data-enter="pop" data-hub-tile aria-hidden="true">
+          <div class="pt-hub-faces">
+            {tile.partners.map((partner, j) => (
+              <div class="pt-hub-face" data-face data-on={j === 0 ? '' : undefined}>
+                <LogoImage src={partner.logo} alt="" maxWidth={partner.box.width} maxHeight={partner.box.height} loading="eager" />
+                {partner.label && <span>{partner.label}</span>}
+              </div>
+            ))}
+          </div>
+          {tile.kind && <span>{tile.kind}</span>}
+        </div>
+      ))
+    }
+    <div class="pt-hub-core" style={{ left: `${CENTRE.x - 90}px`, top: `${CENTRE.y - 38}px`, ...stagger(1) }} data-enter="pop" aria-hidden="true">
+      <Pin size={34} color="var(--moss)" dot="var(--butter)" />
+      onosys
+    </div>
+  </div>
+</SolutionHero>
+
+<script>
+  // One tile at a time: a dot leaves Onosys along the tile's link and the tile's next partner fades in as it
+  // arrives (the fade is in partners.css). Tiles take turns from alternate sides. The dot travels slowly, with the
+  // flowing links (Daniel, 2026-12-21: the first one was "very quick"). It runs only while the picture is on screen
+  // and the tab is open, and never under reduced motion: then each tile keeps its first partner.
+  const TURN = 2600
+  const TRAVEL = 1600
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+  for (const hub of document.querySelectorAll<HTMLElement>('[data-hub]')) {
+    const tiles = [...hub.querySelectorAll<HTMLElement>('[data-hub-tile]')]
+    const pulses = [...hub.querySelectorAll<HTMLElement>('[data-pulse]')]
+    const order = [0, 3, 1, 4, 2, 5].filter((i) => i < tiles.length)
+    let next = 0
+    let timer = 0
+    let onScreen = false
+
+    const turn = () => {
+      const index = order[next % order.length]
+      next += 1
+      const faces = [...tiles[index].querySelectorAll<HTMLElement>('[data-face]')]
+      const pulse = pulses[index]
+      if (faces.length < 2 || !pulse) return
+      const dx = Number(pulse.dataset.dx)
+      const dy = Number(pulse.dataset.dy)
+      pulse.animate(
+        [
+          { transform: 'translate(0, 0)', opacity: 0 },
+          { transform: `translate(${dx * 0.2}px, ${dy * 0.2}px)`, opacity: 1 },
+          { transform: `translate(${dx * 0.85}px, ${dy * 0.85}px)`, opacity: 1 },
+          { transform: `translate(${dx}px, ${dy}px)`, opacity: 0 },
+        ],
+        { duration: TRAVEL, easing: 'cubic-bezier(0.37, 0, 0.63, 1)' },
+      )
+      // The logo changes as the dot reaches the tile's edge, about 70% of the way with this easing.
+      window.setTimeout(() => {
+        const shown = Math.max(0, faces.findIndex((face) => face.hasAttribute('data-on')))
+        faces[shown].removeAttribute('data-on')
+        faces[(shown + 1) % faces.length].setAttribute('data-on', '')
+      }, Math.round(TRAVEL * 0.72))
+    }
+
+    const plan = () => {
+      window.clearTimeout(timer)
+      const running = onScreen && !document.hidden && !calm.matches
+      hub.toggleAttribute('data-running', running)
+      if (!running) return
+      timer = window.setTimeout(() => {
+        turn()
+        plan()
+      }, TURN)
+    }
+
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting
+      plan()
+    }).observe(hub)
+    document.addEventListener('visibilitychange', plan)
+    calm.addEventListener('change', plan)
+  }
+</script>

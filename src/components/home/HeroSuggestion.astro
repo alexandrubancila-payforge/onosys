@@ -1,0 +1,27 @@
+---
+import '../../styles/components/cards.css'
+import { step } from '../../lib/motion'
+import Pin from '../brand/Pin.astro'
+import Icon from '../ui/Icon.astro'
+
+/**
+ * The AI on the first screen, beside the All locations view (sample data, Fennel & Fire). It sees Elm Street's
+ * rush and suggests a longer pickup lead time, and nothing changes until the team approves it. Its mark is the
+ * pin with the butter dot, the AI light of brand board 05, never a sparkle. Onosys has no AI feature yet: this
+ * is a concept Onosys must confirm before launch (Daniel asked for AI on the first screen, 2026-12-21).
+ * Decorative: the window's description says it.
+ */
+---
+
+<div class="float-card hero-ready hero-ai" aria-hidden="true">
+  <div class="hero-ai-head">
+    <Pin size={18} color="var(--moss)" dot="var(--butter)" />
+    AI suggestion
+  </div>
+  <div class="hero-ai-title">Elm Street is busy</div>
+  <div class="hero-ai-text">Raise its pickup lead time to 25 min?</div>
+  <span class="hp-btn hero-ai-btn" style={step(14)}>
+    <span class="hp-btn-was">Approve</span>
+    <span class="hp-btn-now"><Icon name="check" size={14} /> Lead time 25 min</span>
+  </span>
+</div>

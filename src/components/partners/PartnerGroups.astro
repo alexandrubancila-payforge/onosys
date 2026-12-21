@@ -1,0 +1,36 @@
+---
+import { PARTNER_GROUPS } from '../../data/partners'
+import { logoBox } from '../../lib/images'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+import LogoImage from '../ui/LogoImage.astro'
+
+/** Every partner of the live onosys.com/partners, by kind, as whole logos on white tiles, six to a row. */
+---
+
+<Band tone="paper" class="sl-block">
+  <h2 class="display" data-reveal>Built to fit your stack.</h2>
+  <p class="lead sl-sub sl-grid-lead" data-reveal>Out-of-the-box integrations with the systems restaurant brands run on, and custom ones when a brand needs them.</p>
+  {
+    PARTNER_GROUPS.map((group) => (
+      <div class="pt-group">
+        <div class="pt-group-head" data-reveal>
+          <h3 class="sl-h3">{group.title}</h3>
+          <span class="badge pt-count">{group.partners.length} partners</span>
+        </div>
+        <ul class:list={['pt-logos', { 'pt-logos--roles': group.partners.some((partner) => partner.role) }]}>
+          {group.partners.map((partner, i) => {
+            const box = logoBox(partner.logo, { area: 4200, maxWidth: 140, maxHeight: 56 })
+            return (
+              <li class="pt-logo" data-reveal style={stagger(i % 6)}>
+                <LogoImage src={partner.logo} alt={partner.name} maxWidth={box.width} maxHeight={box.height} />
+                {partner.role && <span class="pt-role">{partner.role}</span>}
+                {partner.soon && <span class="badge badge--mint pt-soon">Coming soon</span>}
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    ))
+  }
+</Band>

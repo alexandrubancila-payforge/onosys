@@ -1,0 +1,24 @@
+---
+import '../styles/pages/solutions.css'
+import '../styles/pages/partners.css'
+import SiteFooter from '../components/layout/SiteFooter.astro'
+import DealHero from '../components/partners/DealHero.astro'
+import DealTerms from '../components/partners/DealTerms.astro'
+import DealVisual from '../components/partners/DealVisual.astro'
+import FeatureGrid from '../components/solutions/FeatureGrid.astro'
+import { DEAL_STEPS } from '../data/partners'
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Partner deal registration | Onosys"
+  description="Onosys partners: register a qualified sales opportunity or referral. Onosys reviews every registration, and each stays valid for six months from submission."
+  breadcrumb="Partner deal registration"
+>
+  <DealHero />
+  <main>
+    <FeatureGrid title="How deal registration works." features={DEAL_STEPS} visual={DealVisual} numbered />
+    <DealTerms />
+  </main>
+  <SiteFooter />
+</BaseLayout>

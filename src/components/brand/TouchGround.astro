@@ -64,6 +64,21 @@ import '../../styles/components/touch-ground.css'
     triangle: WebGLVertexArrayObject
     /** Where text sits, in layout px. Dots and pins there stir but never light up, so the text stays legible. */
     zones: Zone[]
+    /** Where the footer starts, in layout px from the ground's top: past it the dots go quiet under its text. */
+    quietFrom: number
+  }
+  // Over the footer's text the dots fade to this share of their light, answer the pointer at this share of their
+  // strength and never warm past QUIET_CAP (mint, not butter), so the text reads and the ground there only breathes
+  // (Daniel, 2026-12-21). The open strip above keeps the full effect. The change runs from 120 px above the footer
+  // to 70 px into it, before its first line, with the fade under it.
+  const QUIET_LIGHT = 0.22
+  const QUIET_MOTION = 0.2
+  const QUIET_CAP = 0.2
+  const QUIET_ABOVE = 120
+  const QUIET_INTO = 70
+  const quietAt = (y: number, from: number) => {
+    const t = Math.min(1, Math.max(0, (y - from + QUIET_ABOVE) / (QUIET_ABOVE + QUIET_INTO)))
+    return t * t * (3 - 2 * t)
   }
   interface Engine {
     resize(): void
@@ -569,12 +584,16 @@ import '../../styles/components/touch-ground.css'
     in float a_energy;
     uniform vec2 u_size;
     uniform float u_scale;
+    uniform float u_quietFrom;
+    uniform vec3 u_quiet;
     out float vEnergy;
     out float vRadius;
+    out float vLight;
     void main() {
       vec2 clip = a_pos / u_size * 2.0 - 1.0;
       gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
       vEnergy = clamp(a_energy, 0.0, 1.0);
+      vLight = mix(1.0, u_quiet.x, smoothstep(u_quietFrom - u_quiet.y, u_quietFrom + u_quiet.z, a_pos.y));
       vRadius = mix(1.4, 3.6, vEnergy) * u_scale;
       gl_PointSize = vRadius * 2.0 + 2.0;
     }
@@ -582,6 +601,7 @@ import '../../styles/components/touch-ground.css'
   const DOTS_FRAGMENT = `${HEAD}
     in float vEnergy;
     in float vRadius;
+    in float vLight;
     uniform float u_calm;
     out vec4 o;
     const vec3 MINT = vec3(0.812, 0.910, 0.855);
@@ -590,7 +610,7 @@ import '../../styles/components/touch-ground.css'
       float d = length((gl_PointCoord - 0.5) * (vRadius * 2.0 + 2.0));
       float shape = 1.0 - smoothstep(vRadius - 0.7, vRadius + 0.7, d);
       vec3 color = mix(MINT, BUTTER, smoothstep(0.15, 0.8, vEnergy));
-      float a = shape * mix(0.2, 0.95, vEnergy) * (1.0 - 0.4 * u_calm);
+      float a = shape * mix(0.2, 0.95, vEnergy) * (1.0 - 0.4 * u_calm) * vLight;
       o = vec4(color * a, a);
     }
   `
@@ -626,6 +646,7 @@ import '../../styles/components/touch-ground.css'
     let speed = new Float32Array(0)
     let glow = new Float32Array(0)
     let cap = new Float32Array(0)
+    let reach = new Float32Array(0)
     let out = new Float32Array(0)
     const waves: { x: number; y: number; born: number }[] = []
 
@@ -657,6 +678,7 @@ import '../../styles/components/touch-ground.css'
         speed = new Float32Array(count * 2)
         glow = new Float32Array(count)
         cap = new Float32Array(count)
+        reach = new Float32Array(count)
         out = new Float32Array(count * 3)
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
@@ -664,6 +686,9 @@ import '../../styles/components/touch-ground.css'
             home[i * 2] = c * SPACING + (r % 2) * (SPACING / 2)
             home[i * 2 + 1] = r * row + SPACING / 2
             cap[i] = capAt(ctx.zones, home[i * 2] - 3, home[i * 2 + 1] - 3, home[i * 2] + 3, home[i * 2 + 1] + 3)
+            const quietness = quietAt(home[i * 2 + 1], ctx.quietFrom)
+            reach[i] = 1 - (1 - QUIET_MOTION) * quietness
+            cap[i] = Math.min(cap[i], 1 - (1 - QUIET_CAP) * quietness)
           }
         }
         place = home.slice()
@@ -673,6 +698,10 @@ import '../../styles/components/touch-ground.css'
         }
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
         gl.bufferData(gl.ARRAY_BUFFER, out.byteLength, gl.DYNAMIC_DRAW)
+        // Where the dots go quiet changes only here: a program keeps its uniforms, so they are set once, not per frame.
+        program.use()
+        gl.uniform1f(program.u('u_quietFrom'), ctx.quietFrom)
+        gl.uniform3f(program.u('u_quiet'), QUIET_LIGHT, QUIET_ABOVE, QUIET_INTO)
       },
       frame(dt) {
         const now = performance.now() / 1000
@@ -698,7 +727,7 @@ import '../../styles/components/touch-ground.css'
             const d2 = dx * dx + dy * dy
             if (d2 < REACH * REACH) {
               const d = Math.sqrt(d2) + 0.001
-              const fall = (1 - d / REACH) ** 2
+              const fall = (1 - d / REACH) ** 2 * reach[i]
               ax += (dx / d) * fall * shove + pointer.vx * fall * drag
               ay += (dy / d) * fall * shove + pointer.vy * fall * drag
               lit = Math.max(lit, Math.min(1, fall * 1.6) * quiet)
@@ -711,10 +740,10 @@ import '../../styles/components/touch-ground.css'
             const off = Math.abs(d - (now - wave.born) * WAVE_SPEED)
             if (off < WAVE_WIDTH) {
               const strength = (1 - off / WAVE_WIDTH) * (1 - (now - wave.born) / WAVE_LIFE)
-              const kick = strength * 3500 * quiet
+              const kick = strength * 3500 * quiet * reach[i]
               ax += (dx / d) * kick
               ay += (dy / d) * kick
-              lit = Math.max(lit, strength * quiet)
+              lit = Math.max(lit, strength * quiet * reach[i])
             }
           }
           speed[ix] += ax * dt
@@ -1043,7 +1072,7 @@ import '../../styles/components/touch-ground.css'
       const size = { w: 1, h: 1, scale: 1 }
       let calm = 0
       let calmTarget = 0
-      const ctx: Context = { gl, canvas, size, pointer, calm: () => calm, triangle, zones: [] }
+      const ctx: Context = { gl, canvas, size, pointer, calm: () => calm, triangle, zones: [], quietFrom: 0 }
 
       const variant = askedVariant()
       let engine: Engine | null = null
@@ -1132,6 +1161,8 @@ import '../../styles/components/touch-ground.css'
         size.w = Math.max(1, root.offsetWidth)
         size.h = Math.max(1, root.offsetHeight)
         size.scale = width / size.w
+        // The ground spans the dark section and the footer below it; on its own in the footer, it starts there.
+        const quietFrom = footer ? size.h - below : 0
         // The text in the island (not in the form, whose card covers the ground anyway), 10 px around it.
         const zones = [...island.flatMap((el) => [...el.querySelectorAll('h1, h2, h3, p, a, li, address')])]
           .filter((el) => !el.closest('form'))
@@ -1143,8 +1174,9 @@ import '../../styles/components/touch-ground.css'
             x1: ((rect.right - box.left) / box.width) * size.w + 10,
             y1: ((rect.bottom - box.top) / box.height) * size.h + 10,
           }))
-        const moved = JSON.stringify(zones) !== JSON.stringify(ctx.zones)
+        const moved = JSON.stringify(zones) !== JSON.stringify(ctx.zones) || quietFrom !== ctx.quietFrom
         ctx.zones = zones
+        ctx.quietFrom = quietFrom
         if ((changed || moved) && engine) {
           engine.resize()
           engine.draw()

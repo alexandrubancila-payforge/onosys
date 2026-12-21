@@ -17,7 +17,7 @@ import { FEATURE_STORIES, MARKETPLACES_TODAY } from './home'
 export type Glow = { tone: 'deep' | 'mint' | 'butter' | 'apricot'; x: number; y: number; w: number; h: number; a0: number }
 
 /** Each first screen mixes its own lights, so the six heroes are not the same green (Daniel, 2026-12-19). */
-export const HERO_GLOWS: Record<'ordering' | 'marketplace' | 'callCenter' | 'catering' | 'delivery' | 'pizza', Glow[]> = {
+export const HERO_GLOWS: Record<'ordering' | 'marketplace' | 'callCenter' | 'catering' | 'delivery' | 'pizza' | 'partners' | 'olo' | 'lunchbox', Glow[]> = {
   ordering: [
     { tone: 'deep', x: -204, y: 360, w: 980, h: 640, a0: 0.55 },
     { tone: 'mint', x: 636, y: -160, w: 960, h: 800, a0: 0.3 },
@@ -48,6 +48,22 @@ export const HERO_GLOWS: Record<'ordering' | 'marketplace' | 'callCenter' | 'cat
     { tone: 'apricot', x: 656, y: 0, w: 820, h: 820, a0: 0.3 },
     { tone: 'butter', x: 856, y: 220, w: 400, h: 400, a0: 0.18 },
   ],
+  // Partners and the two comparison pages share the Solutions first screen, each with lights of its own.
+  partners: [
+    { tone: 'deep', x: -244, y: 340, w: 960, h: 620, a0: 0.5 },
+    { tone: 'mint', x: 716, y: -120, w: 880, h: 760, a0: 0.24 },
+    { tone: 'apricot', x: 1036, y: 420, w: 520, h: 420, a0: 0.16 },
+  ],
+  olo: [
+    { tone: 'deep', x: -204, y: -200, w: 940, h: 660, a0: 0.55 },
+    { tone: 'butter', x: 676, y: 300, w: 880, h: 600, a0: 0.2 },
+    { tone: 'mint', x: 1016, y: -160, w: 560, h: 480, a0: 0.2 },
+  ],
+  lunchbox: [
+    { tone: 'deep', x: -224, y: 380, w: 920, h: 620, a0: 0.5 },
+    { tone: 'apricot', x: 736, y: -180, w: 820, h: 700, a0: 0.24 },
+    { tone: 'butter', x: 936, y: 360, w: 560, h: 480, a0: 0.16 },
+  ],
 }
 
 export const ORDERING_POINTS = ['Differentiate your brand', 'Maximize profits', 'Grow sales', 'Minimize friction']
@@ -64,9 +80,11 @@ const NEED_TEXT: Record<(typeof FEATURE_STORIES)[number]['id'], string> = {
 
 /**
  * "Everything a location needs" on Online ordering: the homepage's six feature stories (onosys.com's features), one
- * tab each, with shorter texts. The integrations panel holds the hub, on mint instead of the story's oat.
+ * tab each, with shorter texts. Two panels keep the colours drawn for this page (Figma 273:57260) where the homepage
+ * moved on: the integrations hub on mint (the homepage's is pistachio), Adaptive ordering on butter (crust there).
  */
-export const LOCATION_NEEDS = FEATURE_STORIES.map(({ id, icon, tab, tone }) => ({ id, icon, title: tab, text: NEED_TEXT[id], tone: id === 'integrations' ? 'mint' : tone }))
+const NEED_TONE: Partial<Record<(typeof FEATURE_STORIES)[number]['id'], string>> = { integrations: 'mint', channels: 'butter' }
+export const LOCATION_NEEDS = FEATURE_STORIES.map(({ id, icon, tab, tone }) => ({ id, icon, title: tab, text: NEED_TEXT[id], tone: NEED_TONE[id] ?? tone }))
 
 /** The integrations around Onosys in the hub, in Figma's 600 x 570 panel. */
 export const HUB_TILES = [

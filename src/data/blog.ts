@@ -13,7 +13,9 @@ export interface BlogPost {
   description: string
   /**
    * The picture on the post's card, in assets/images/: the live onosys.com's cover. Where that cover is a video's
-   * YouTube thumbnail at 320 px, the same thumbnail at its largest, from YouTube.
+   * YouTube thumbnail at 320 px, the same thumbnail at its largest, from YouTube. Ten of the newer posts had
+   * AI-generated covers: those files now hold real photographs from Unsplash (free license), one shoot per post
+   * (Daniel, 2026-12-21: "more human", "something different relevant").
    */
   cover: string
   /** The video the live post embeds, on YouTube or Vimeo. The page links to it. */

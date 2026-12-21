@@ -7,13 +7,15 @@ import TouchGround from '../brand/TouchGround.astro'
 
 const year = new Date().getFullYear()
 const path = pagePath(Astro.url)
-// The section links go to the real homepage, the only one with all of them.
-const PRODUCT_LINKS = [
+// The section links go to the real homepage, the only one with all of them. `demo` opens the demo dialog
+// (DemoDialog); without JavaScript the link goes to the page's form or Contact.
+type FooterLink = { href: string; label: string; demo?: boolean }
+const PRODUCT_LINKS: FooterLink[] = [
   { href: '/#solutions', label: 'Solutions' },
   { href: '/#features', label: 'Features' },
-  { href: demoHref(path), label: 'Schedule a demo' },
+  { href: demoHref(path), label: 'Schedule a demo', demo: true },
 ]
-const pageLinks = (pages: { path: string; label: string }[]) => pages.map(({ path, label }) => ({ href: path, label }))
+const pageLinks = (pages: { path: string; label: string }[]): FooterLink[] => pages.map(({ path, label }) => ({ href: path, label }))
 const COLUMNS = [
   { id: 'footer-product', title: 'Product', links: PRODUCT_LINKS },
   { id: 'footer-resources', title: 'Resources', links: pageLinks(RESOURCE_PAGES) },
@@ -36,9 +38,9 @@ const COLUMNS = [
           <nav class="footer-column" aria-labelledby={id}>
             <p class="eyebrow eyebrow--butter" id={id}>{title}</p>
             <ul>
-              {links.map(({ href, label }) => (
+              {links.map(({ href, label, demo }) => (
                 <li>
-                  <a href={withBase(href)}>{label}</a>
+                  <a href={withBase(href)} data-demo-open={demo ? '' : undefined}>{label}</a>
                 </li>
               ))}
             </ul>

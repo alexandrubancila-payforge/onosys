@@ -17,9 +17,15 @@ interface Props {
   glows: Glow[]
   /** The class that places the picture on phones (`--art-x`, `--art-y`, `--art-w`, `--art-h`). */
   artClass: string
+  /**
+   * The second button, "See Onosys in action" unless a page offers something closer to it (a PDF to download).
+   * `null` leaves the demo button alone.
+   */
+  secondary?: { label: string; href: string } | null
 }
 
-const { title, text, glows, artClass } = Astro.props
+const { title, text, glows, artClass, secondary = { label: 'See Onosys in action', href: '/onosys-in-action' } } = Astro.props
+const external = secondary ? /^https?:/.test(secondary.href) : false
 const glowStyle = (glow: Glow) => {
   const light = `var(--${glow.tone})`
   return {
@@ -47,8 +53,8 @@ const glowStyle = (glow: Glow) => {
     <h1 class="display on-dark sl-title" data-enter>{title}</h1>
     <p class="lead sl-lead" data-enter style={stagger(1)}>{text}</p>
     <div class="actions sl-actions" data-enter style={stagger(2)}>
-      <a class="btn btn--butter" href="#demo">Schedule a demo</a>
-      <a class="btn btn--outline" href={withBase('/onosys-in-action')}>See Onosys in action</a>
+      <a class="btn btn--butter" href="#demo" data-demo-open>Schedule a demo</a>
+      {secondary && <a class="btn btn--outline" href={external ? secondary.href : withBase(secondary.href)}>{secondary.label}</a>}
     </div>
   </div>
 </Band>

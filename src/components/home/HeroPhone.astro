@@ -7,7 +7,9 @@ import Photo from '../ui/Photo.astro'
 /**
  * The guest's side of the first screen: a guest's phone with the brand's own app (sample brand Fennel & Fire),
  * just after they ordered. The same order lands in the Onosys window as "New order #487":
- * $16.00 pepperoni + $11.50 burger = $27.50. Decorative: the window carries the description.
+ * $16.00 pepperoni + $11.50 burger = $27.50. Drawn as an iPhone: the time beside the island, the battery on the
+ * right, the home bar at the foot. The brand is a plain wordmark: a letter in a coloured disc would be a made-up
+ * logo. Decorative: the window carries the description.
  */
 ---
 
@@ -19,18 +21,20 @@ import Photo from '../ui/Photo.astro'
   <div class="hero-phone-screen">
     <div class="hero-phone-status">
       <span>9:41</span>
-      <i></i>
+      <i class="hero-phone-island"></i>
+      <i class="hero-phone-battery"></i>
     </div>
-    <div class="hero-phone-brand">
-      <span class="hero-phone-logo">F</span>
-      Fennel &amp; Fire
-    </div>
+    <div class="hero-phone-brand">Fennel &amp; Fire</div>
     <Photo src={pepperoni} alt="" widths={[150, 300]} sizes="150px" quality={FINE_QUALITY} pictureClass="hero-phone-photo" class="hero-phone-img" />
-    <div class="hero-phone-done">
-      <span class="hero-phone-check"><Icon name="check" size={14} /></span>
-      Thanks, Lena!
+    <div class="hero-phone-in">
+      <span class="hero-phone-check"><Icon name="check" size={12} /></span>
+      Order #487 is in
     </div>
-    <div class="hero-phone-note">Order #487 is in. Pickup at 6:35 PM.</div>
+    <div class="hero-phone-done">Thanks, Lena!</div>
+    <div class="hero-phone-eta">
+      <span>Being made</span>
+      <b>6:35 PM</b>
+    </div>
     <div class="hero-phone-steps">
       <i class="is-done"></i>
       <i class="is-now"></i>
@@ -40,5 +44,6 @@ import Photo from '../ui/Photo.astro'
       <span>2 items</span>
       <b>$27.50</b>
     </div>
+    <i class="hero-phone-home"></i>
   </div>
 </div>

@@ -1,0 +1,93 @@
+---
+import '../../styles/components/cards.css'
+import woodOven from '../../assets/images/food/wood-oven-pizza.jpg'
+import ReadyCard from '../cards/ReadyCard.astro'
+import SolutionHero from '../solutions/SolutionHero.astro'
+import Food from '../ui/Food.astro'
+import { DISHES } from '../../data/dishes'
+import { HERO_GLOWS } from '../../data/solutions'
+import { photoBackground } from '../../lib/images'
+import { formatPrice } from '../../lib/money'
+import { stagger } from '../../lib/motion'
+
+/**
+ * The move from Olo to Onosys, for the sample brand: its own ordering site behind, the move in front. On load each
+ * step turns from "Moving" to done, one after another, then the go-live card arrives (compare.css). Without scripts
+ * or with reduced motion the move shows finished.
+ */
+const MOVE = [
+  { what: 'Menus and modifiers', state: 'Moved' },
+  { what: 'POS and loyalty', state: 'Connected' },
+  { what: 'Guest accounts', state: 'Moved' },
+  { what: 'Payment processor', state: 'Kept yours' },
+  { what: 'Branded site and app', state: 'Ready' },
+]
+const MENU = [
+  { name: 'Pepperoni, 14 in', price: 16, ...DISHES.pepperoni },
+  { name: 'Double smash burger', price: 11.5, ...DISHES.burger },
+  { name: 'Tonkotsu ramen', price: 13, ...DISHES.ramen },
+]
+// Shown 208 px wide: 420 covers a 2x screen.
+const banner = await photoBackground(woodOven, { width: 420 })
+---
+
+<SolutionHero
+  title="Onosys vs. Olo"
+  text="With Olo now owned by Thoma Bravo, the question isn’t only who powers your digital ordering. It’s who owns it. Onosys puts you back in control, as a true partner, at a fraction of the cost."
+  glows={HERO_GLOWS.olo}
+  artClass="vs-olo-art"
+>
+  <div class="vs-site" data-enter style={stagger(1)} aria-hidden="true">
+    <div class="sl-browser-bar"><i></i><i></i><i></i><span>order.fennelandfire.com</span></div>
+    <div class="vs-site-body">
+      <div class="vs-site-nav">
+        <strong class="vs-wordmark">Fennel &amp; Fire</strong>
+        <span>Menu</span>
+        <span>Locations</span>
+        <span>Rewards</span>
+        <span class="sl-mini-btn sl-mini-btn--butter vs-site-btn">Order now</span>
+      </div>
+      <div class="vs-site-main">
+        <div class="vs-site-photo" style={banner}></div>
+        <div class="vs-site-menu">
+          <p class="vs-site-label">Popular at Maple Ave</p>
+          {
+            MENU.map((item) => (
+              <div class="vs-site-item">
+                <Food image={item.image} position={item.position} zoom={item.zoom} />
+                <span class="vs-site-name">
+                  <b>{item.name}</b>
+                  <small>{formatPrice(item.price)}</small>
+                </span>
+                <i class="vs-site-add" />
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="vs-window vs-olo-move" data-enter style={stagger(2)} aria-hidden="true">
+    <div class="vs-window-head">
+      <div>
+        <p class="sl-strong">Moving Fennel &amp; Fire</p>
+        <p class="sl-note">42 locations, week 5</p>
+      </div>
+      <span class="badge badge--mint">On track</span>
+    </div>
+    {
+      MOVE.map((step, i) => (
+        <div class="sl-row vs-olo-step" style={{ '--tick': `${1100 + i * 450}ms` }}>
+          <span>{step.what}</span>
+          <span class="vs-state">
+            <span class="status is-honey vs-was">Moving</span>
+            <span class="status vs-now">{step.state}</span>
+          </span>
+        </div>
+      ))
+    }
+    <div class="vs-progress"><i></i></div>
+  </div>
+  <span class="badge sl-tag sl-tag--butter vs-olo-tag" data-enter style={stagger(3)} aria-hidden="true">Switching from Olo</span>
+  <ReadyCard class="vs-olo-live" title="Live at 42 locations" place="In 5 weeks, from Olo" enter="pop" style={stagger(23)} />
+</SolutionHero>

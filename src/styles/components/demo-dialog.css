@@ -1,0 +1,94 @@
+/* DemoDialog.astro: "Schedule a demo" as a dialog, on every page. */
+
+@layer components {
+  /* The box, its way in and out and the close button are dialog.css's; here, its size and layout. */
+  .demo-dialog {
+    width: min(960px, calc(100% - 40px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: 28px;
+  }
+  .demo-dialog[open] {
+    display: flex;
+  }
+
+  /* The moss side, with the grain of the dark bands */
+  .demo-dialog-side {
+    position: relative;
+    isolation: isolate;
+    flex: none;
+    width: 340px;
+    padding: 48px 40px;
+    overflow: hidden;
+    background: var(--moss);
+    color: var(--paper);
+  }
+  .demo-dialog-side .grain {
+    left: 0;
+    width: 100%;
+    translate: none;
+  }
+  .demo-dialog-title {
+    font: 700 34px/38px var(--font-head);
+    letter-spacing: -0.02em;
+    color: var(--paper);
+    text-wrap: balance;
+  }
+  .demo-dialog-text {
+    margin-top: 16px;
+    font: 400 17px/26px var(--font-text);
+    color: var(--mint);
+  }
+  .demo-dialog-side .contact a {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .demo-dialog-main {
+    flex: 1;
+    min-width: 0;
+    padding: 48px 40px 40px;
+  }
+
+  /* Phones and small tablets: the moss side becomes a short head over the form. */
+  @container page (max-width: 1023px) {
+    .demo-dialog {
+      width: calc(100% - 24px);
+      max-height: calc(100% - 24px);
+      border-radius: 24px;
+    }
+    .demo-dialog[open] {
+      flex-direction: column;
+    }
+    .demo-dialog-side {
+      width: auto;
+      padding: 28px 72px 24px 20px;
+    }
+    .demo-dialog-title {
+      font-size: 26px;
+      line-height: 30px;
+    }
+    .demo-dialog-text {
+      margin-top: 10px;
+      font-size: 16px;
+      line-height: 24px;
+    }
+    .demo-dialog-side .contact {
+      display: none;
+    }
+    .demo-dialog-main {
+      padding: 24px 20px;
+    }
+    /* The dialog scrolls here, so the close button stays in view at its top: sticky, drawn first (order), and
+       taking no room (the negative margin is its height and its top gap). Solid paper, to read over the moss
+       head and over the white form scrolling under it. */
+    .demo-dialog-close {
+      position: sticky;
+      top: 16px;
+      z-index: 1;
+      flex: none;
+      order: -1;
+      align-self: flex-end;
+      margin: 16px 16px -60px 0;
+    }
+  }
+}

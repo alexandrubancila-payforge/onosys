@@ -1,0 +1,570 @@
+/* The comparison pages: Onosys vs. Olo (/onosys-vs-olo) and Onosys vs. Lunchbox (/landing/onosys-vs-lunchbox).
+   Not in Figma: built from the Solutions pages' parts (solutions.css), in the seamless look, 1440 wide. */
+
+@layer pages {
+  /* ---------- First screens: pictures drawn in the right half of the 1440 frame ---------- */
+
+  /* A window over the moss band, like the app windows of the Solutions first screens. */
+  .vs-window {
+    position: absolute;
+    padding: 22px 26px 24px;
+    border-radius: 24px;
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+    font: 400 15px/22px var(--font-text);
+    color: var(--ink);
+  }
+  .vs-window-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+  .vs-window-head .sl-strong {
+    font-size: 17px;
+    line-height: 24px;
+  }
+
+  /* Onosys vs. Olo: the brand's own ordering site behind, the move to Onosys in front */
+  .vs-site {
+    position: absolute;
+    left: 832px;
+    top: 100px;
+    width: 540px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+    font: 400 13px/18px var(--font-text);
+    color: var(--ink);
+  }
+  .vs-site-body {
+    padding: 16px 16px 18px;
+  }
+  .vs-site-nav {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    height: 32px;
+    color: var(--slate);
+  }
+  .vs-wordmark {
+    margin-right: auto;
+    font: 800 18px/1 var(--font-head);
+    letter-spacing: -0.02em;
+    color: var(--tomato);
+  }
+  .vs-site-btn {
+    height: 32px;
+    font-size: 13px;
+  }
+  .vs-site-main {
+    display: grid;
+    grid-template-columns: 208px 1fr;
+    gap: 16px;
+    margin-top: 14px;
+  }
+  .vs-site-photo {
+    height: 224px;
+    border-radius: 14px;
+    background-position: 50% 50%;
+    background-size: cover;
+  }
+  .vs-site-label {
+    margin-bottom: 8px;
+    font: 600 12px/16px var(--font-text);
+    color: var(--slate);
+  }
+  .vs-site-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 60px;
+    padding: 0 10px;
+    border-radius: 14px;
+    background: var(--paper);
+  }
+  .vs-site-item + .vs-site-item {
+    margin-top: 8px;
+  }
+  .vs-site-item .food,
+  .vs-item .food {
+    width: 40px;
+    height: 40px;
+  }
+  .vs-site-name,
+  .vs-item-name {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .vs-site-name b,
+  .vs-item-name b {
+    font-weight: 600;
+  }
+  .vs-site-name small,
+  .vs-item-name small {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--slate);
+  }
+  /* The add button: a moss disc with a plus */
+  .vs-site-add {
+    position: relative;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--moss);
+  }
+  .vs-site-add::before,
+  .vs-site-add::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 12px;
+    width: 10px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--paper);
+  }
+  .vs-site-add::after {
+    rotate: 90deg;
+  }
+  .vs-olo-move {
+    left: 724px;
+    top: 318px;
+    width: 336px;
+  }
+  .vs-olo-step {
+    min-height: 40px;
+  }
+  .vs-olo-tag {
+    z-index: 1;
+    left: 748px;
+    top: 300px;
+  }
+  .vs-olo-live {
+    left: 1110px;
+    top: 500px;
+  }
+  .vs-progress {
+    height: 8px;
+    margin-top: 16px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--oat);
+  }
+  .vs-progress i {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--moss);
+  }
+
+  /* A state that changes on load: the old one ("Moving", "Oak St") over the new one in the same place. Shown
+     finished by default, so without scripts or with reduced motion nothing is half done. */
+  .vs-state,
+  .vs-loc {
+    display: inline-grid;
+    flex: none;
+    justify-items: end;
+  }
+  :is(.vs-state, .vs-loc) > * {
+    grid-area: 1 / 1;
+  }
+  .vs-state .status {
+    flex: none;
+  }
+  .vs-was {
+    visibility: hidden;
+  }
+
+  /* Onosys vs. Lunchbox: the guest's cart after a change of location */
+  .vs-phone {
+    position: absolute;
+    width: 300px;
+    height: 580px;
+    padding: 8px;
+    border-radius: 46px;
+    background: var(--ink);
+    box-shadow: 0 24px 60px color-mix(in srgb, var(--deep) 35%, transparent);
+  }
+  .vs-screen {
+    position: relative;
+    height: 100%;
+    padding: 14px 18px;
+    border-radius: 38px;
+    background: var(--paper);
+    font: 400 14px/20px var(--font-text);
+    color: var(--ink);
+  }
+  .vs-clock {
+    margin-bottom: 10px;
+    font: 600 12px/16px var(--font-text);
+    text-align: center;
+  }
+  .vs-screen-head .sl-strong {
+    font: 800 22px/28px var(--font-head);
+    letter-spacing: -0.01em;
+  }
+  .vs-where {
+    display: flex;
+    gap: 4px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--slate);
+  }
+  .vs-loc {
+    justify-items: start;
+    color: var(--ink);
+  }
+  .vs-loc b {
+    font-weight: 600;
+  }
+  .vs-notice {
+    margin: 12px 0 6px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--mint);
+    font: 500 13px/18px var(--font-text);
+  }
+  .vs-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 56px;
+  }
+  .vs-item-name b {
+    font-size: 14px;
+  }
+  .vs-line {
+    padding: 6px 0;
+  }
+  .vs-upsell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 6px 0 4px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--butter-soft);
+  }
+  .vs-upsell-add {
+    flex: none;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--butter);
+    font: 700 13px/18px var(--font-text);
+  }
+  .vs-sum {
+    margin-top: 4px;
+    padding-top: 10px;
+    border-top: 1px solid var(--oat);
+  }
+  .vs-pickup {
+    color: var(--slate);
+  }
+  .vs-place {
+    position: absolute;
+    right: 18px;
+    bottom: 22px;
+    left: 18px;
+    height: 44px;
+    border-radius: 10px;
+  }
+  .vs-lb-phone {
+    left: 880px;
+    top: 92px;
+  }
+  .vs-lb-tag {
+    z-index: 1;
+    left: 1140px;
+    top: 226px;
+  }
+  .vs-lb-pay {
+    position: absolute;
+    left: 676px;
+    top: 286px;
+    width: 214px;
+    font: 400 14px/20px var(--font-text);
+    color: var(--ink);
+  }
+  .vs-lb-pay > .sl-strong {
+    margin-bottom: 4px;
+  }
+  /* Starts past the screen's text, over the phone's edge only */
+  .vs-lb-ready {
+    left: 1160px;
+    top: 488px;
+  }
+
+  /* The move plays once on load: each step turns from "Moving" to done 0.45 s after the one before, the bar fills
+     with them, then "Live at 42 locations" arrives. On Lunchbox the pickup place changes before the notice. */
+  @media (prefers-reduced-motion: no-preference) {
+    .js .vs-was {
+      visibility: visible;
+      animation: vs-leave 350ms var(--ease-out) forwards;
+      animation-delay: var(--tick);
+    }
+    .js .vs-now {
+      animation: vs-arrive 550ms var(--ease-out) backwards;
+      animation-delay: calc(var(--tick) + 250ms);
+    }
+    .js .vs-loc {
+      --tick: 1000ms;
+    }
+    .js .vs-progress i {
+      animation: vs-fill 2100ms cubic-bezier(0.45, 0, 0.55, 1) 1000ms backwards;
+    }
+  }
+
+  @keyframes vs-leave {
+    to {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-0.3em);
+    }
+  }
+  @keyframes vs-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(0.3em);
+    }
+  }
+  @keyframes vs-fill {
+    from {
+      transform: translateX(-82%);
+    }
+  }
+
+  /* Reduced motion: the first screens' late pieces arrive with the rest, not seconds later */
+  @media (prefers-reduced-motion: reduce) {
+    .sl-hero .art:is(.vs-olo-art, .vs-lb-art) [data-enter] {
+      animation-delay: 0s;
+    }
+  }
+
+  /* ---------- The small pictures on the "Key differentiators" cards (Olo) ---------- */
+
+  /* In a row the status sits at the end, not right after the label */
+  .vs-rows .sl-row .status {
+    flex: none;
+  }
+
+  .vs-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .vs-swatches {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .vs-swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+  }
+  .vs-swatch--tomato {
+    background: var(--tomato);
+  }
+  .vs-swatch--butter {
+    background: var(--butter);
+  }
+  .vs-swatch--ink {
+    background: var(--ink);
+  }
+  .vs-swatches .sl-note {
+    margin-left: 6px;
+  }
+  .vs-brand-btn {
+    background: var(--tomato);
+  }
+  .vs-api {
+    font: 400 13px/18px var(--font-ticket);
+  }
+  .vs-api .sl-ticket-line + .sl-ticket-line {
+    margin-top: 10px;
+  }
+  .vs-api .status {
+    flex: none;
+  }
+  .vs-chat {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .vs-bubble {
+    padding: 10px 14px;
+    border-radius: 14px 14px 14px 4px;
+  }
+  .vs-chat-note {
+    padding-left: 52px;
+  }
+
+  /* ---------- The comparison table ---------- */
+
+  .vs-compare-lead {
+    max-width: 640px;
+  }
+  .vs-table-card {
+    margin-top: 48px;
+    /* The Onosys strip keeps the same 8 px to the card's top, right and bottom edges */
+    padding: 8px 8px 8px 32px;
+    border-radius: 32px;
+    background: var(--white);
+    box-shadow: var(--shadow-tile);
+  }
+  /* Separate borders, so the Onosys strip can round its ends */
+  .vs-table {
+    width: 100%;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+  .vs-table :is(th, td) {
+    padding: 24px;
+    border-bottom: 1px solid var(--oat);
+    font: 400 16px/24px var(--font-text);
+    color: var(--slate);
+    text-align: left;
+    vertical-align: top;
+  }
+  .vs-table tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  .vs-table thead th {
+    padding-block: 22px;
+    font: 600 14px/20px var(--font-text);
+    vertical-align: middle;
+  }
+  .vs-table thead th:first-child {
+    width: 260px;
+  }
+  .vs-table thead th:nth-child(2) {
+    font: 700 20px/28px var(--font-head);
+    color: var(--ink);
+  }
+  .vs-us-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 700 20px/28px var(--font-head);
+    color: var(--moss);
+  }
+  .vs-table tbody th {
+    font: 600 17px/24px var(--font-text);
+    color: var(--ink);
+  }
+  .vs-table .vs-us {
+    position: relative;
+    background: color-mix(in srgb, var(--mint) 45%, var(--white));
+    color: var(--ink);
+  }
+  .vs-table thead .vs-us {
+    border-radius: 24px 24px 0 0;
+  }
+  .vs-table tbody tr:last-child .vs-us {
+    border-radius: 0 0 24px 24px;
+  }
+  .vs-table td.vs-us {
+    padding-left: 60px;
+  }
+  .vs-check {
+    position: absolute;
+    left: 24px;
+    top: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--moss);
+  }
+
+  /* A link that leaves the site keeps its arrow */
+  .vs-out {
+    gap: 6px;
+  }
+
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). */
+  @container page (max-width: 1023px) {
+    .vs-olo-art {
+      --art-x: 704px;
+      --art-y: 84px;
+      --art-w: 690px;
+      --art-h: 600px;
+    }
+    .vs-lb-art {
+      --art-x: 668px;
+      --art-y: 76px;
+      --art-w: 720px;
+      --art-h: 612px;
+    }
+
+    /* Each row becomes a card of its own: the topic, then each platform's answer under its name. */
+    .vs-table-card {
+      margin-top: 32px;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+    .vs-table,
+    .vs-table :is(tbody, tr, th, td) {
+      display: block;
+      width: auto;
+    }
+    /* The column names move into each answer, so the header row only stays for screen readers. */
+    .vs-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .vs-table tr {
+      padding: 8px;
+      border-radius: 24px;
+      background: var(--white);
+      box-shadow: var(--shadow-row);
+    }
+    .vs-table tr + tr {
+      margin-top: 12px;
+    }
+    .vs-table :is(th, td),
+    .vs-table td.vs-us {
+      padding: 10px 14px 14px;
+      border: 0;
+    }
+    .vs-table tbody th {
+      padding-top: 14px;
+      font-size: 18px;
+    }
+    .vs-table td::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 4px;
+      font: 600 13px/18px var(--font-text);
+      color: var(--slate);
+    }
+    .vs-table tbody tr .vs-us,
+    .vs-table tbody tr:last-child .vs-us {
+      border-radius: 16px;
+    }
+    .vs-table td.vs-us::before {
+      padding-left: 28px;
+      color: var(--moss);
+    }
+    .vs-check {
+      left: 14px;
+      top: 9px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+}

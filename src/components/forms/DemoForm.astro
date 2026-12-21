@@ -1,101 +1,66 @@
 ---
 import '../../styles/components/demo-form.css'
+import { DEMO_FIELDS, type FormField } from '../../data/forms'
+import FormFields from './FormFields.astro'
 
-/** "Schedule a demo" form. Prototype only: nothing is sent anywhere. */
+/**
+ * "Schedule a demo" form, and the guide downloads with other `fields`. Prototype only: nothing is sent anywhere.
+ * When the answers are right, `done` replaces the button: a thank-you line, and a link when there is something
+ * to open (a guide's PDF).
+ */
 interface Props {
   class?: string
   style?: Record<string, string> | string
   reveal?: boolean
   /** Starts the ids of the error messages. Change it only if two forms are on one page. */
   idPrefix?: string
+  fields?: FormField[]
+  submitLabel?: string
+  done?: { text: string; link?: { label: string; href: string } }
 }
 
-const { class: className, style, reveal = true, idPrefix = 'demo' } = Astro.props
-
-/** `placeholder` is an example of an answer. The label above the field stays: a placeholder is gone once
- * someone types, so it never carries the question. `missing` is shown under the field when it is left
- * empty. Every field is needed: sales calls back with the brand, its POS and how it takes orders today. */
-const FIELDS: { label: string; name: string; autocomplete: string; placeholder: string; missing: string; type?: 'email' | 'tel'; wide?: boolean }[] = [
-  { label: 'First name', name: 'firstName', autocomplete: 'given-name', placeholder: 'Jane', missing: 'Enter your first name.' },
-  { label: 'Last name', name: 'lastName', autocomplete: 'family-name', placeholder: 'Smith', missing: 'Enter your last name.' },
-  { label: 'Email', name: 'email', autocomplete: 'email', placeholder: 'jane@yourbrand.com', missing: 'Enter your work email.', type: 'email' },
-  { label: 'Phone number', name: 'phone', autocomplete: 'tel', placeholder: '(555) 123-4567', missing: 'Enter a phone number.', type: 'tel' },
-  { label: 'Company name', name: 'company', autocomplete: 'organization', placeholder: 'Your restaurant brand', missing: 'Enter your restaurant brand.', wide: true },
-  { label: 'Current POS', name: 'currentPos', autocomplete: 'off', placeholder: 'Toast, Square, Aloha…', missing: 'Enter the POS you use today.' },
-  { label: 'Current online ordering', name: 'currentOrdering', autocomplete: 'off', placeholder: 'Olo, ChowNow, or none yet', missing: 'Enter how you take orders online, or none yet.' },
-  { label: 'Headquarters state', name: 'headquartersState', autocomplete: 'address-level1', placeholder: 'Ohio', missing: 'Enter the state of your headquarters.' },
-]
-
-const MAX_LENGTH = { email: 254, tel: 30, text: 120 }
+const {
+  class: className,
+  style,
+  reveal = true,
+  idPrefix = 'demo',
+  fields = DEMO_FIELDS,
+  submitLabel = 'Schedule a demo',
+  done = { text: 'Thanks. This is a prototype, so nothing was sent.' },
+} = Astro.props
 ---
 
-<form class:list={['demo-form', className]} method="post" data-reveal={reveal ? '' : undefined} style={style} data-demo-form>
-  {
-    FIELDS.map((field) => (
-      <div class:list={['field', { 'field--wide': field.wide }]}>
-        <label>
-          <span>{field.label}</span>
-          <input
-            name={field.name}
-            autocomplete={field.autocomplete}
-            type={field.type ?? 'text'}
-            placeholder={field.placeholder}
-            maxlength={MAX_LENGTH[field.type ?? 'text']}
-            required
-            aria-describedby={`${idPrefix}-${field.name}-error`}
-            data-missing={field.missing}
-          />
-        </label>
-        <p class="field-error" id={`${idPrefix}-${field.name}-error`} />
-      </div>
-    ))
-  }
+<form
+  class:list={['demo-form', className]}
+  method="post"
+  data-reveal={reveal ? '' : undefined}
+  style={style}
+  data-demo-form
+  data-done={done.text}
+  data-done-label={done.link?.label}
+  data-done-href={done.link?.href}
+>
+  <FormFields fields={fields} idPrefix={idPrefix} />
   <div class="demo-submit">
-    <button class="btn btn--moss" type="submit">Schedule a demo</button>
+    <button class="btn btn--moss" type="submit">{submitLabel}</button>
   </div>
 </form>
 
 <script>
-  import { fieldProblem } from '../../lib/form-check'
+  import { checkAll, showDone, watchFields } from '../../lib/form-check'
 
   for (const form of document.querySelectorAll<HTMLFormElement>('[data-demo-form]')) {
     // The messages below replace the browser's own. Without JavaScript, `required` still stops an empty form.
     form.noValidate = true
-    const inputs = [...form.querySelectorAll<HTMLInputElement>('input[data-missing]')]
-
-    /** Shows the field's problem under it, or clears it. Returns whether the answer can be sent. */
-    const check = (input: HTMLInputElement) => {
-      const problem = fieldProblem(input.type, input.value, input.dataset.missing ?? '')
-      const message = document.getElementById(input.getAttribute('aria-describedby') ?? '')
-      if (message) message.textContent = problem
-      if (problem) input.setAttribute('aria-invalid', 'true')
-      else input.removeAttribute('aria-invalid')
-      return !problem
-    }
-
-    for (const input of inputs) {
-      // A message goes away as soon as the answer is right, but a new one waits until the person leaves the
-      // field, so a half-typed email isn't called wrong.
-      input.addEventListener('input', () => {
-        if (input.hasAttribute('aria-invalid') && !fieldProblem(input.type, input.value, 'x')) check(input)
-      })
-      input.addEventListener('blur', () => {
-        if (input.value.trim() || input.hasAttribute('aria-invalid')) check(input)
-      })
-    }
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-kind]')]
+    watchFields(fields)
 
     form.addEventListener('submit', (event) => {
       event.preventDefault()
-      const wrong = inputs.filter((input) => !check(input))
-      if (wrong.length) {
-        wrong[0].focus()
-        return
-      }
-      const done = document.createElement('p')
-      done.className = 'demo-done'
-      done.setAttribute('role', 'status')
-      done.textContent = 'Thanks. This is a prototype, so nothing was sent.'
-      form.querySelector('.demo-submit')?.replaceChildren(done)
+      if (!checkAll(fields)) return
+      const { done = '', doneLabel, doneHref } = form.dataset
+      const place = form.querySelector('.demo-submit')
+      if (place) showDone(place, done, doneLabel && doneHref ? { label: doneLabel, href: doneHref } : undefined)
     })
   }
 </script>

@@ -4,7 +4,8 @@ import HeroPanel from './HeroPanel.astro'
 
 /*
  * All locations, live (sample data): today's orders at each Fennel & Fire location, side by side.
- * 68 + 54 + 51 + 41 = 214. Elm Street is in a rush, so its bar and dot are honey.
+ * 68 + 54 + 51 + 41 = 214. Elm Street is in a rush, so its bar is honey and it alone carries a status: the
+ * others are simply open, and saying so on every row was noise.
  */
 const LOCATIONS = [
   { name: 'Elm Street', orders: 68, busy: true },
@@ -30,7 +31,7 @@ const most = Math.max(...LOCATIONS.map((location) => location.orders))
             <span class:list={['hp-grow', location.busy && 'is-busy']} style={{ width: `${(location.orders / most) * 100}%`, ...step(1.4 + i * 0.5) }} />
           </span>
           <b>{location.orders}</b>
-          <span class:list={['hp-status', location.busy && 'hp-status--busy']}>{location.busy ? 'Busy' : 'Open'}</span>
+          {location.busy ? <span class="hp-status hp-status--busy">Busy</span> : <span />}
         </li>
       ))
     }

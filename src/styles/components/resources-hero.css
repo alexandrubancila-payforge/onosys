@@ -43,24 +43,6 @@
   }
 
   /* How many items the page lists: a large butter number over a line in the ticket font. */
-  .resources-count {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    flex: none;
-    text-align: right;
-  }
-  .resources-count-number {
-    font: 800 168px/0.84 var(--font-head);
-    letter-spacing: -0.05em;
-    color: var(--butter);
-  }
-  .resources-count-label {
-    margin-top: 18px;
-    font: 500 14px/20px var(--font-ticket);
-    letter-spacing: 0.02em;
-    color: var(--mint);
-  }
 
   @media (hover: hover) and (pointer: fine) {
     .resources-switch a:not([aria-current='page']):hover {
@@ -86,18 +68,6 @@
     }
     .resources-hero-intro {
       margin-top: 16px;
-    }
-    .resources-count {
-      flex-direction: row;
-      align-items: baseline;
-      gap: 12px;
-      text-align: left;
-    }
-    .resources-count-number {
-      font-size: 64px;
-    }
-    .resources-count-label {
-      margin-top: 0;
     }
   }
 }

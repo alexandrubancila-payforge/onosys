@@ -30,7 +30,7 @@ const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages
   <nav class="nav" aria-label="Main">
     {MENUS.map((menu) => <NavMenu {...menu} />)}
   </nav>
-  <a class:list={['btn btn--small header-demo', light ? 'btn--moss' : 'btn--butter']} href={demo}>
+  <a class:list={['btn btn--small header-demo', light ? 'btn--moss' : 'btn--butter']} href={demo} data-demo-open>
     Schedule a demo
   </a>
   <!-- Phones: the links above fold into this menu. Its three lines turn into a cross while it is open. -->
@@ -58,7 +58,7 @@ const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages
         ),
       )
     }
-    <a class="btn btn--moss" href={demo} style={stagger(PHONE_ROWS.length)}>Schedule a demo</a>
+    <a class="btn btn--moss" href={demo} style={stagger(PHONE_ROWS.length)} data-demo-open>Schedule a demo</a>
   </nav>
 </header>
 

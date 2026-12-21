@@ -1,0 +1,31 @@
+---
+import { stagger } from '../../lib/motion'
+import Grain from '../brand/Grain.astro'
+import ContactLinks from '../home/ContactLinks.astro'
+import SiteHeader from '../layout/SiteHeader.astro'
+import DealForm from './DealForm.astro'
+
+/** First screen of Partner deal registration: the words and contact lines on the left, the form on a white card, like Contact us. */
+---
+
+<section class="band band--moss pt-first">
+  <Grain />
+  <div class="pt-first-glow" aria-hidden="true"></div>
+  <div class="wrap">
+    <SiteHeader />
+    <div class="pt-first-row">
+      <div class="pt-first-copy">
+        <div class="eyebrow eyebrow--butter" data-enter>Partners</div>
+        <h1 class="display display--80 on-dark" data-enter style={stagger(1)}>Partner deal registration.</h1>
+        <p class="pt-first-lead" data-enter style={stagger(2)}>At Onosys, we believe partnerships drive mutual success. Our deal registration program recognizes and rewards partners who bring new opportunities to Onosys. Use the form to register a qualified sales opportunity or referral.</p>
+        <div data-enter style={stagger(3)}>
+          <ContactLinks />
+        </div>
+      </div>
+      <div class="pt-form-card" data-enter="pop" style={stagger(3)}>
+        <h2 class="pt-form-title">Register a deal</h2>
+        <DealForm />
+      </div>
+    </div>
+  </div>
+</section>

@@ -12,6 +12,8 @@ import HeroLocations from './HeroLocations.astro'
 import HeroMarketplaces from './HeroMarketplaces.astro'
 import HeroPhone from './HeroPhone.astro'
 import HeroSide from './HeroSide.astro'
+import HeroSuggestion from './HeroSuggestion.astro'
+
 ---
 
 <section class="band band--moss hero" id="top" data-hero>
@@ -20,18 +22,15 @@ import HeroSide from './HeroSide.astro'
     <SiteHeader />
     <div class="hero-row">
       <div class="hero-copy">
-        <h1 class="display display--76 on-dark" data-enter>
-          The enterprise
-          <br />
-          ordering platform
-          <br />
-          for restaurants.
+        <h1 class="display display--64 on-dark" data-enter>
+          <span class="hero-line">AI-powered ordering.</span>
+          <span class="hero-line">Human-first hospitality.</span>
         </h1>
         <p class="lead lead--mint" data-enter style={stagger(1)}>
-          Online ordering on your own website and app, plus marketplaces, call center and catering, for brands with 10 to 1,500 locations.
+          Connect your entire ordering ecosystem with intelligent technology that helps your restaurants serve better and grow together.
         </p>
         <div class="actions" data-enter style={stagger(2)}>
-          <a class="btn btn--butter" href="#demo">Schedule a demo</a>
+          <a class="btn btn--butter" href="#demo" data-demo-open>Schedule a demo</a>
           <a class="btn btn--outline" href="#solutions">See the solutions</a>
         </div>
       </div>
@@ -55,7 +54,7 @@ import HeroSide from './HeroSide.astro'
           <div class="hero-app-main">
             {
               HERO_SLIDES.map((slide, i) => (
-                <div class="hero-slide hero-view" data-hero-slide={i} data-on={i === 0 ? '' : undefined} role="img" aria-label={slide.alt} aria-hidden={i === 0 ? undefined : 'true'}>
+                <div class="hero-slide hero-view" data-hero-slide={i} data-on={i === 0 ? '' : undefined} role={slide.view === 'marketplaces' ? 'group' : 'img'} aria-label={slide.alt} aria-hidden={i === 0 ? undefined : 'true'} inert={i !== 0}>
                   {slide.view === 'locations' && <HeroLocations />}
                   {slide.view === 'marketplaces' && <HeroMarketplaces />}
                   {slide.view === 'call-center' && <HeroCallCenter />}
@@ -74,7 +73,7 @@ import HeroSide from './HeroSide.astro'
           HERO_SLIDES.map((slide, i) => (
             <div class="hero-slide hero-extras" data-hero-slide={i} data-on={i === 0 ? '' : undefined} aria-hidden="true">
               <HeroSide view={slide.view} />
-              <ReadyCard class="hero-ready" title={slide.card.title} place={slide.card.detail} />
+              {slide.card ? <ReadyCard class="hero-ready" title={slide.card.title} place={slide.card.detail} /> : <HeroSuggestion />}
             </div>
           ))
         }
@@ -105,6 +104,7 @@ import HeroSide from './HeroSide.astro'
         if (slide.classList.contains('hero-view')) {
           if (on) slide.removeAttribute('aria-hidden')
           else slide.setAttribute('aria-hidden', 'true')
+          slide.inert = !on
         }
       })
       places.forEach((place, i) => place.setAttribute('aria-pressed', String(i === at)))
@@ -135,6 +135,24 @@ import HeroSide from './HeroSide.astro'
         show(i)
       }),
     )
+    // The Marketplaces view's "Sold out" switch works: it puts the item back on sale on the brand's site and every
+    // marketplace, and takes it off again (Daniel, 2026-12-21). The view and the menu card beside it follow it
+    // through data-stock; data-touched swaps their entrance for eased changes (home.css). Using it stops the
+    // views moving on, as a pick in the sidebar does.
+    for (const toggle of product.querySelectorAll<HTMLButtonElement>('[data-hero-stock]')) {
+      const index = toggle.closest<HTMLElement>('[data-hero-slide]')?.dataset.heroSlide
+      const parts = slides.filter((slide) => slide.dataset.heroSlide === index)
+      toggle.addEventListener('click', () => {
+        const soldOut = toggle.getAttribute('aria-checked') !== 'true'
+        toggle.setAttribute('aria-checked', String(soldOut))
+        stopped = true
+        clearTimeout(timer)
+        for (const part of parts) {
+          part.setAttribute('data-touched', '')
+          part.dataset.stock = soldOut ? 'out' : 'in'
+        }
+      })
+    }
     product.addEventListener('pointerenter', hold(true))
     product.addEventListener('pointerleave', hold(false))
     product.addEventListener('focusin', hold(true))

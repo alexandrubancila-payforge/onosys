@@ -1,0 +1,24 @@
+---
+import '../styles/pages/solutions.css'
+import '../styles/pages/partners.css'
+import DemoSection from '../components/home/DemoSection.astro'
+import SiteFooter from '../components/layout/SiteFooter.astro'
+import DealPromo from '../components/partners/DealPromo.astro'
+import PartnerGroups from '../components/partners/PartnerGroups.astro'
+import PartnersHero from '../components/partners/PartnersHero.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Partners and integrations for restaurant ordering | Onosys"
+  description="Onosys connects to the POS, payment, loyalty, gift card, delivery and marketplace systems restaurant brands already use, with more than 50 partners."
+  breadcrumb="Partners and integrations"
+>
+  <PartnersHero />
+  <main>
+    <PartnerGroups />
+    <DealPromo />
+    <DemoSection title="Let’s talk about your stack." text="Tell us which systems your brand runs on. We will show you Onosys connected to them." />
+  </main>
+  <SiteFooter />
+</BaseLayout>

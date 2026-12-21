@@ -1,0 +1,22 @@
+---
+import '../../styles/pages/guides.css'
+import GuideHero from '../../components/guides/GuideHero.astro'
+import SiteFooter from '../../components/layout/SiteFooter.astro'
+import { GUIDE_COVERS } from '../../data/guides'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="6 things we learned about ordering after COVID | Onosys"
+  description="Download the Onosys guide: six lessons on guest behavior, and on the failings of cheap, temporary ordering tools, learned from online ordering after COVID."
+  breadcrumb="6 things we’ve learned about online ordering after COVID"
+>
+  <GuideHero
+    title="6 things we’ve learned about online ordering after COVID."
+    text="To get through the pandemic, restaurants had to offer takeout, delivery and online ordering almost overnight. With the whole industry moving at once, there are clear lessons about what guests expect, and about where cheap, temporary ordering tools fail. Read the guide as you assess your current platform."
+    cover={GUIDE_COVERS.afterCovid}
+    coverAlt="Cover of the Onosys guide 6 Things We’ve Learned About Online Ordering After COVID"
+    pdf="https://landing.onosys.com/hubfs/Blogs/6%20Things%20We%E2%80%99ve%20Learned%20about%20Online%20Ordering%20After%20COVID.pdf"
+  />
+  <SiteFooter />
+</BaseLayout>

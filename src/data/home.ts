@@ -17,14 +17,14 @@ export const HERO_SLIDES: {
   icon: IconName
   /** What the view shows, for screen readers (the drawing is one image) */
   alt: string
-  card: { title: string; detail: string }
+  /** The result card on the window's lower edge. All locations has none: it shows the AI's suggestion there. */
+  card?: { title: string; detail: string }
 }[] = [
   {
     view: 'locations',
     name: 'All locations',
     icon: 'map',
-    alt: 'The Onosys app: 214 orders today across four Fennel & Fire locations, Elm Street busy',
-    card: { title: 'New order #487', detail: '$27.50, pickup at Elm Street' },
+    alt: 'The Onosys app: 214 orders today across four Fennel & Fire locations. Elm Street is busy, and an AI suggestion to raise its pickup lead time to 25 minutes is approved',
   },
   {
     view: 'marketplaces',
@@ -57,7 +57,9 @@ export const MARKETPLACES_TODAY: { name: string; orders: number; status: string;
   { name: 'Skip the Dishes', orders: 3, status: 'Menu in sync' },
 ]
 
-// The homepage's three Solutions cards link to the first three Solutions pages.
+// The homepage's three Solutions cards link to the first three Solutions pages. Each says what Onosys AI does
+// there (Figma 356:5780, "AI in every solution", Daniel 2026-12-21). No AI feature is live yet: Onosys must
+// confirm these before launch.
 const [orderingPage, marketplacePage, callCenterPage] = SOLUTION_PAGES
 
 export const SOLUTIONS = [
@@ -66,18 +68,21 @@ export const SOLUTIONS = [
     text: 'Your own branded ordering on web and mobile. Not a generic template with your logo on top.',
     link: 'See online ordering',
     path: orderingPage.path,
+    ai: 'returning guests see their usual order first.',
   },
   {
     title: 'Marketplace management',
     text: 'Menus, orders and reports for DoorDash, Uber Eats, Grubhub and Skip the Dishes, in one place.',
     link: 'See marketplaces',
     path: marketplacePage.path,
+    ai: 'a sold-out item is paused on every marketplace by itself.',
   },
   {
     title: 'Call center',
     text: 'A web app for agents. Order history, favorites and saved cards, so a phone order takes a minute.',
     link: 'See the call center',
     path: callCenterPage.path,
+    ai: 'the order builds itself while the agent talks.',
   },
 ]
 
@@ -95,10 +100,10 @@ export const FEATURES: { icon: IconName; title: string; text: string }[] = [
  * Titles and texts are onosys.com's own (read 2026-12-16), in sentence case; the tabs are shortened.
  */
 export const FEATURE_STORIES = [
-  { id: 'integrations', icon: 'plug', tab: 'Flexible integration', tone: 'oat', title: 'Flexible integration', text: 'Out-of-the-box and custom integrations that provide flexibility and stability for all major POS, loyalty, payment, gift cards, CRM, delivery, marketplace providers and more.' },
-  { id: 'channels', icon: 'phone', tab: 'Adaptive ordering', tone: 'butter', title: 'Adaptive ordering', text: 'For teams and customers on the go or at home, our responsive design for web, mobile, app and call center provides optimal guest experiences.' },
+  { id: 'integrations', icon: 'plug', tab: 'Flexible integration', tone: 'pistachio', title: 'Flexible integration', text: 'Out-of-the-box and custom integrations that provide flexibility and stability for all major POS, loyalty, payment, gift cards, CRM, delivery, marketplace providers and more.' },
+  { id: 'channels', icon: 'phone', tab: 'Adaptive ordering', tone: 'crust', title: 'Adaptive ordering', text: 'For teams and customers on the go or at home, our responsive design for web, mobile, app and call center provides optimal guest experiences.' },
   { id: 'fulfillment', icon: 'bag', tab: 'Fulfillment', tone: 'mint', title: 'Fulfillment', text: 'Pickup, delivery, curbside and drive-through fulfillment features for your takeout and catering ordering channels, each with their own business rules.' },
-  { id: 'capacity', icon: 'gauge', tab: 'Demand and capacity', tone: 'moss', title: 'Demand and capacity management', text: 'Complex capacity management rules allow the control of orders to ensure restaurants are not overwhelmed. Flexible and configurable lead times handle rushes and seasonality by location.' },
+  { id: 'capacity', icon: 'gauge', tab: 'Demand and capacity', tone: 'moss', title: 'Demand and capacity management', text: 'Complex capacity management rules allow the control of orders to ensure restaurants are not overwhelmed. Flexible and configurable lead times handle rushes and seasonality by location.', ai: 'each location’s lead time is suggested from its own orders, and set with one press.' },
   { id: 'menus', icon: 'menu', tab: 'Custom menus', tone: 'apricot', title: 'Custom menus', text: 'Increase transactions and ticket sizes and reduce friction with custom menus that work for your brand. Unlimited nested modifiers for all menu items, for the most complex menu item setups and layouts.' },
   { id: 'locations', icon: 'map', tab: 'Menus and locations', tone: 'bottle', title: 'Backend menu and location management', text: 'Quickly update multiple locations with shared pricing and menu configurations. Use a robust coupon engine to create targeted offers, and control item or category availability by time and day, or program LTOs automatically.' },
 ] as const
@@ -111,22 +116,25 @@ export const PEOPLE_POINTS = [
 ]
 
 /** `cover` is the picture on top of the card on homepage A: a photo or one of two drawn covers. */
-export const NEWS: { tag: string; date: string; iso: string; title: string; text: string; cover: 'photo' | 'rings' | 'circles' }[] = [
+/** `slug`: the announcement's page, /news/<slug> (data/news.ts) */
+export const NEWS: { tag: string; date: string; iso: string; title: string; text: string; slug: string; cover: 'photo' | 'rings' | 'circles' }[] = [
   {
     tag: 'Product',
     date: 'Sep 16, 2026',
     iso: '2026-09-16',
     cover: 'photo',
     title: 'Onosys expands its integration ecosystem',
-    text: 'More POS, payment, loyalty, delivery, catering and gift card choices for brands with many locations.',
+    slug: 'onosys-expands-integration-ecosystem-bringing-more-choice-to-growing-restaurant-brands',
+    text: 'New and upcoming integrations across POS, payments, loyalty, delivery, catering and gift cards give multi-unit brands more freedom to build the technology stack that fits their business.',
   },
   {
     tag: 'Company',
-    date: 'Apr 20, 2026',
-    iso: '2026-04-20',
+    date: 'Apr 28, 2026',
+    iso: '2026-04-28',
     cover: 'rings',
     title: 'Chris Anderle promoted to CEO and President',
-    text: 'Onosys enters its next stage of growth.',
+    slug: 'onosys-promotes-chris-anderle-to-ceo-president-to-lead-next-phase-of-growth',
+    text: 'Onosys has promoted Chris Anderle to Chief Executive Officer and President as the company enters its next stage of growth, after more than 25 years of executive leadership in finance, operations and strategy.',
   },
   {
     tag: 'Company',
@@ -134,6 +142,7 @@ export const NEWS: { tag: string; date: string; iso: string; title: string; text
     iso: '2026-02-17',
     cover: 'circles',
     title: 'New board members and a Strategic Advisory Council',
-    text: 'Part of a wider relaunch of the business.',
+    slug: 'onosys-announces-key-board-appointments-and-strategic-advisory-council-to-support-company-relaunch',
+    text: 'Onosys has made several key board appointments and formed a Strategic Advisory Council, as part of a wider relaunch of the business. Chris Lybeer is the new Chairman of the Board.',
   },
 ]

@@ -1,0 +1,49 @@
+---
+import '../../styles/components/demo-form.css'
+import type { ImageMetadata } from 'astro'
+import { GUIDE_FIELDS } from '../../data/forms'
+import { stagger } from '../../lib/motion'
+import Grain from '../brand/Grain.astro'
+import DemoForm from '../forms/DemoForm.astro'
+import SiteHeader from '../layout/SiteHeader.astro'
+import Photo from '../ui/Photo.astro'
+
+/**
+ * First screen of a guide page: the title and why to read it, the guide's cover on a butter disc, and the download
+ * form on a white card. The form sends nothing yet (prototype); once the answers are right it links to the PDF
+ * the live onosys.com's form opens.
+ */
+interface Props {
+  title: string
+  text: string
+  cover: ImageMetadata
+  coverAlt: string
+  pdf: string
+}
+
+const { title, text, cover, coverAlt, pdf } = Astro.props
+---
+
+<section class="band band--moss gd-first">
+  <Grain />
+  <div class="gd-glow" aria-hidden="true"></div>
+  <div class="wrap">
+    <SiteHeader />
+    <main class="gd-row">
+      <div class="gd-copy">
+        <div class="eyebrow eyebrow--butter" data-enter>Onosys guide</div>
+        <h1 class="display display--64 on-dark" data-enter style={stagger(1)}>{title}</h1>
+        <p class="gd-lead" data-enter style={stagger(2)}>{text}</p>
+        <div class="gd-cover" data-enter="pop" style={stagger(3)}>
+          <span class="gd-disc" aria-hidden="true"></span>
+          <Photo loading="eager" src={cover} alt={coverAlt} widths={[280, 560]} sizes="280px" pictureClass="gd-cover-picture" />
+        </div>
+      </div>
+      <div class="gd-form-card" data-enter="pop" style={stagger(3)}>
+        <h2 class="gd-form-title">Download the guide</h2>
+        <p class="gd-form-lead">Free, as a PDF. Tell us who you are and it opens right away.</p>
+        <DemoForm class="demo-form--bare" reveal={false} idPrefix="guide" fields={GUIDE_FIELDS} submitLabel="Download the guide" done={{ text: 'Thanks. This is a prototype, so nothing was sent. Your guide is ready.', link: { label: 'Open the guide (PDF)', href: pdf } }} />
+      </div>
+    </main>
+  </div>
+</section>

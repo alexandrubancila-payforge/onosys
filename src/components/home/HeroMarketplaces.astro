@@ -1,15 +1,20 @@
 ---
 import burger from '../../assets/images/food/smash-burger.jpg'
+import { MARKETPLACES } from '../../data/solutions'
 import { step } from '../../lib/motion'
 import Food from '../ui/Food.astro'
 import Icon from '../ui/Icon.astro'
+import LogoImage from '../ui/LogoImage.astro'
 import HeroPanel from './HeroPanel.astro'
 
 /*
- * Marketplaces (sample data): the smash burger sells out at Elm Street. One switch, and it is paused on the
- * brand's own ordering site and on every marketplace, one after another.
+ * Marketplaces (sample data): the smash burger sells out at Elm Street. Its "Sold out" switch turns on, and it
+ * is paused on the brand's own ordering site and on every marketplace, one after another. The switch is on when
+ * the item is sold out, as in a real admin: off would read as a switch nobody can use (Daniel, 2026-12-21).
+ * The switch works: HomeHero's script puts the item back on sale and takes it off again. Each marketplace shows its own mark
+ * (the live site's files); the brand's own site gets a device glyph, never a made-up logo.
  */
-const CHANNELS = ['Online ordering', 'DoorDash', 'Uber Eats', 'Grubhub']
+const CHANNELS = [{ name: 'Online ordering', logo: undefined }, ...MARKETPLACES.slice(0, 3)]
 ---
 
 <HeroPanel title="Marketplaces" meta="Elm Street">
@@ -19,18 +24,26 @@ const CHANNELS = ['Online ordering', 'DoorDash', 'Uber Eats', 'Grubhub']
       <b>Smash burger</b>
       <span>$11.50, on {CHANNELS.length} menus</span>
     </span>
-    <span class="hp-flip hp-flip--label" style={step(1.2)}>
-      <span class="hp-was">In stock</span>
-      <span class="hp-now">Sold out</span>
-    </span>
-    <span class="hp-switch" style={step(1.2)}><i></i></span>
+    <span class="hp-switch-label">Sold out</span>
+    <button class="hp-switch" type="button" role="switch" aria-checked="true" aria-label="Smash burger sold out" style={step(3)} data-hero-stock><i></i></button>
   </div>
   <ul class="hp-channels">
     {
       CHANNELS.map((channel, i) => (
         <li class="hp-channel hp-in" style={step(0.4 + i * 0.25)}>
-          <span>{channel}</span>
-          <span class="hp-flip" style={step(2 + i * 0.4)}>
+          <span class="hp-channel-name">
+            {channel.logo ? (
+              <span class="hp-channel-logo">
+                <LogoImage src={channel.logo} alt="" maxWidth={36} maxHeight={36} />
+              </span>
+            ) : (
+              <span class="hp-channel-own">
+                <Icon name="device" size={14} />
+              </span>
+            )}
+            {channel.name}
+          </span>
+          <span class="hp-flip" style={step(4.5 + i * 0.6)}>
             <span class="hp-was hp-status">Live</span>
             <span class="hp-now hp-status hp-status--info">Paused</span>
           </span>
@@ -38,7 +51,7 @@ const CHANNELS = ['Online ordering', 'DoorDash', 'Uber Eats', 'Grubhub']
       ))
     }
   </ul>
-  <div class="hp-foot hp-in" style={step(3.8)}>
+  <div class="hp-foot hp-in" style={step(8)}>
     <Icon name="check" size={16} />
     Updated on {CHANNELS.length} channels
   </div>

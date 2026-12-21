@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import pepperoniPizza from '../../src/assets/images/food/pepperoni-pizza.jpg'
-import { backgroundDeclarations, coverWidth, FINE_QUALITY, fileWidth, PHOTO_QUALITY, photoBackground, srcsetWidths } from '../../src/lib/images'
+import { backgroundDeclarations, coverWidth, FINE_QUALITY, fileWidth, logoBox, PHOTO_QUALITY, photoBackground, srcsetWidths } from '../../src/lib/images'
 
 describe('fileWidth', () => {
   test('defaults to the source width', () => {
@@ -65,5 +65,29 @@ describe('photoBackground', () => {
     const [, avif] = params(await photoBackground(pepperoniPizza, { width: 288, quality: FINE_QUALITY }))
     expect(avif.get('w')).toBe('288')
     expect(avif.get('q')).toBe(String(FINE_QUALITY.avif))
+  })
+})
+
+describe('logoBox', () => {
+  const box = { area: 4200, maxWidth: 140, maxHeight: 56 }
+
+  test('keeps the logo\'s proportions', () => {
+    // Within the rounding to whole pixels.
+    const { width, height } = logoBox({ width: 400, height: 100 }, box)
+    expect(Math.abs(width - height * 4)).toBeLessThanOrEqual(2)
+  })
+
+  test('gives a wide wordmark and a square mark about the same area', () => {
+    const wide = logoBox({ width: 300, height: 100 }, box)
+    const square = logoBox({ width: 200, height: 200 }, { ...box, maxHeight: 80 })
+    expect(Math.abs(wide.width * wide.height - square.width * square.height)).toBeLessThan(200)
+  })
+
+  test('never goes past the box', () => {
+    for (const size of [{ width: 900, height: 40 }, { width: 100, height: 300 }, { width: 50, height: 50 }]) {
+      const { width, height } = logoBox(size, box)
+      expect(width).toBeLessThanOrEqual(140)
+      expect(height).toBeLessThanOrEqual(56)
+    }
   })
 })

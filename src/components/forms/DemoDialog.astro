@@ -1,0 +1,59 @@
+---
+import '../../styles/components/dialog.css'
+import '../../styles/components/demo-dialog.css'
+import Grain from '../brand/Grain.astro'
+import ContactLinks from '../home/ContactLinks.astro'
+import Icon from '../ui/Icon.astro'
+import DemoForm from './DemoForm.astro'
+
+/**
+ * "Schedule a demo" in a dialog, on every page (BaseLayout renders it). Any link with `data-demo-open` opens it
+ * instead of going to its form (Daniel, 2026-12-21: "a nice modal, not to scroll down to form"). Without
+ * JavaScript those links still go to the demo form at the end of the page, or to Contact.
+ */
+---
+
+<dialog class="dialog demo-dialog" aria-labelledby="demo-dialog-title" data-demo-dialog>
+  <div class="demo-dialog-side">
+    <Grain />
+    <h2 class="demo-dialog-title" id="demo-dialog-title">See Onosys with your menu.</h2>
+    <p class="demo-dialog-text">Tell us about your brand. We will show you Onosys set up for it.</p>
+    <ContactLinks />
+  </div>
+  <div class="demo-dialog-main">
+    <DemoForm class="demo-form--bare" reveal={false} idPrefix="demo-dialog" />
+  </div>
+  <button class="dialog-close demo-dialog-close" type="button" aria-label="Close" data-demo-close>
+    <Icon name="close" size={20} />
+  </button>
+</dialog>
+
+<script>
+  import { softDialog } from '../../lib/dialog'
+
+  // As long as the dialog's way out in demo-dialog.css (.demo-dialog[data-closing]).
+  const CLOSE_MS = 200
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-demo-dialog]')
+  if (dialog) {
+    const closeButton = dialog.querySelector<HTMLButtonElement>('[data-demo-close]')
+    const firstField = dialog.querySelector<HTMLInputElement>('input')
+    const { open } = softDialog(dialog, { closeMs: CLOSE_MS, closeButton })
+
+    // One listener for every "Schedule a demo" link, wherever it is on the page (the phone menu's too).
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const link = (event.target as Element | null)?.closest('[data-demo-open]')
+      if (!link) return
+      event.preventDefault()
+      // Where the focus lands as it opens. With a mouse, straight into the first field. On touch screens that
+      // would pull the keyboard over the form before it has been seen, so the close button takes it. Set as it
+      // opens, not in the markup: without it showModal() focuses the first field, the contact links being
+      // hidden on phones.
+      const fine = matchMedia('(pointer: fine)').matches
+      if (firstField) firstField.autofocus = fine
+      if (closeButton) closeButton.autofocus = !fine
+      open()
+    })
+  }
+</script>

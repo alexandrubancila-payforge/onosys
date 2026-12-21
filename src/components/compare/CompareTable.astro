@@ -1,0 +1,59 @@
+---
+import type { CompareRow } from '../../data/compare'
+import Pin from '../brand/Pin.astro'
+import Band from '../ui/Band.astro'
+import Icon from '../ui/Icon.astro'
+
+/**
+ * The two platforms side by side, topic by topic, in a white card. Onosys is the last column, on a soft mint
+ * strip. A real table, so a screen reader reads each answer with its topic and platform; on phones each row
+ * becomes a small card of its own, with the platform's name over each answer.
+ */
+interface Props {
+  title: string
+  lead: string
+  rival: string
+  rows: CompareRow[]
+  /** The heading of the first column. */
+  areaLabel?: string
+}
+
+const { title, lead, rival, rows, areaLabel = 'Category' } = Astro.props
+---
+
+<Band tone="paper" class="sl-block vs-compare">
+  <h2 class="display" data-reveal>{title}</h2>
+  <p class="lead sl-sub vs-compare-lead" data-reveal>{lead}</p>
+  <div class="vs-table-card" data-reveal>
+    <table class="vs-table">
+      <thead>
+        <tr>
+          <th scope="col">{areaLabel}</th>
+          <th scope="col">{rival}</th>
+          <th scope="col" class="vs-us">
+            <span class="vs-us-name">
+              <Pin size={22} color="var(--moss)" dot="var(--butter)" />
+              Onosys
+            </span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((row) => (
+            <tr>
+              <th scope="row">{row.area}</th>
+              <td data-label={rival}>{row.rival}</td>
+              <td class="vs-us" data-label="Onosys">
+                <span class="vs-check">
+                  <Icon name="check" size={16} color="var(--paper)" />
+                </span>
+                {row.onosys}
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</Band>
