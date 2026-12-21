@@ -1,22 +1,23 @@
 ---
 import '../../styles/components/site-footer.css'
-import { COMPANY_PAGES, CONTACT, LEGAL_PAGES, SITE, demoHref } from '../../config/site'
+import { COMPANY_PAGES, CONTACT, LEGAL_PAGES, RESOURCE_PAGES, SITE, demoHref } from '../../config/site'
 import { pagePath, withBase } from '../../lib/paths'
 import Logo from '../brand/Logo.astro'
 import TouchGround from '../brand/TouchGround.astro'
 
 const year = new Date().getFullYear()
 const path = pagePath(Astro.url)
-// The section links go to the real homepage, the only one with all three sections.
+// The section links go to the real homepage, the only one with all of them.
 const PRODUCT_LINKS = [
   { href: '/#solutions', label: 'Solutions' },
   { href: '/#features', label: 'Features' },
-  { href: '/#news', label: 'Resources' },
   { href: demoHref(path), label: 'Schedule a demo' },
 ]
+const pageLinks = (pages: { path: string; label: string }[]) => pages.map(({ path, label }) => ({ href: path, label }))
 const COLUMNS = [
   { id: 'footer-product', title: 'Product', links: PRODUCT_LINKS },
-  { id: 'footer-company', title: 'Company', links: COMPANY_PAGES.map(({ path, label }) => ({ href: path, label })) },
+  { id: 'footer-resources', title: 'Resources', links: pageLinks(RESOURCE_PAGES) },
+  { id: 'footer-company', title: 'Company', links: pageLinks(COMPANY_PAGES) },
 ]
 ---
 

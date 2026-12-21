@@ -20,7 +20,7 @@ export const ICONS = {
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5V12l3 2',
   tag: 'M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8a1 1 0 0 1 0 1.4l-7.6 7.6a1 1 0 0 1-1.4 0zM8 8h.01',
   cart: 'M3 4h2.2l2.3 10.3a1 1 0 0 0 1 .7h8.7a1 1 0 0 0 1-.8L20 8H6.1M9.5 20h.01M16.5 20h.01',
-  // The header menus: one per Solutions and Company page.
+  // The header menus: one per Solutions, Resources and Company page.
   device: 'M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM11 18h2',
   store: 'M4 9l1.5-5h13L20 9M5 11.5V20h14v-8.5M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M10 20v-5h4v5',
   headset: 'M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1zM19 19a3 3 0 0 1-3 2.5h-3',
@@ -30,6 +30,8 @@ export const ICONS = {
   building: 'M5 21V4.5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1V21M15 9h3a1 1 0 0 1 1 1v11M3 21h18M8.5 8h3M8.5 12h3M8.5 16h3',
   trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
   briefcase: 'M4 8h16v11H4zM9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16',
+  article: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6M9 8h2',
+  megaphone: 'M4 9.5h3l8-4.5v14l-8-4.5H4zM18.5 9a4 4 0 0 1 0 6M7.5 14.5l1.5 5.5h2.5l-1.2-4.6',
 }
 
 export type IconName = keyof typeof ICONS

@@ -1,0 +1,40 @@
+---
+import '../styles/pages/blog.css'
+import BlogList from '../components/blog/BlogList.astro'
+import SiteFooter from '../components/layout/SiteFooter.astro'
+import ClosingBand from '../components/sections/ClosingBand.astro'
+import ResourcesHero from '../components/sections/ResourcesHero.astro'
+import { CONTACT } from '../config/site'
+import { BLOG_POSTS } from '../data/blog'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { withBase } from '../lib/paths'
+
+// The blog keeps the live onosys.com's address, /faq: its first posts answered common questions.
+---
+
+<BaseLayout
+  title="Blog: restaurant online ordering insights | Onosys"
+  description="Articles from Onosys on restaurant online ordering, delivery, catering, call centers and marketplaces, and how brands like Pizza Ranch use Onosys."
+  breadcrumb="Blog"
+  pageType="CollectionPage"
+>
+  <ResourcesHero
+    title="Onosys"
+    highlight="blog."
+    intro="Guides, answers and client stories on online ordering, delivery, catering, call centers and marketplaces, from the Onosys team."
+    count={BLOG_POSTS.length}
+    countLabel="articles"
+    path="/faq"
+  />
+  <main>
+    <BlogList />
+    <ClosingBand
+      tone="moss"
+      title="Have a question we haven’t answered?"
+      text={`Call ${CONTACT.phoneLabel}, or tell us about your brand and we will show you Onosys with your menu.`}
+    >
+      <a class="btn btn--butter" href={withBase('/contact-us')}>Schedule a demo</a>
+    </ClosingBand>
+  </main>
+  <SiteFooter />
+</BaseLayout>

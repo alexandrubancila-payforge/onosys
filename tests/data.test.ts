@@ -1,9 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
-import { COMPANY_PAGES, CONTACT, HOME_VARIANTS, LEGAL_PAGES, SITE, SOLUTION_PAGES } from '../src/config/site'
+import { COMPANY_PAGES, CONTACT, HOME_VARIANTS, LEGAL_PAGES, RESOURCE_PAGES, SITE, SOLUTION_PAGES } from '../src/config/site'
+import { BLOG_POSTS } from '../src/data/blog'
 import { REVIEWS, TRUSTED_BY } from '../src/data/brands'
 import { FEATURES, NEWS, PEOPLE_POINTS, SOLUTIONS } from '../src/data/home'
+import { NEWS_ARTICLES } from '../src/data/news'
 import { ICONS } from '../src/lib/icons'
 import { GET as robots } from '../src/pages/robots.txt'
 
@@ -11,7 +13,7 @@ const pageFile = (path: string) => join(import.meta.dirname, '../src/pages', pat
 
 describe('site config', () => {
   test('menu, legal and homepage paths each have a page file', () => {
-    for (const { path } of [...COMPANY_PAGES, ...SOLUTION_PAGES, ...HOME_VARIANTS, ...LEGAL_PAGES]) expect(existsSync(pageFile(path)), path).toBe(true)
+    for (const { path } of [...COMPANY_PAGES, ...RESOURCE_PAGES, ...SOLUTION_PAGES, ...HOME_VARIANTS, ...LEGAL_PAGES]) expect(existsSync(pageFile(path)), path).toBe(true)
   })
 
   test('the site URL is the production domain, without a trailing slash', () => {
@@ -42,7 +44,25 @@ describe('content lists', () => {
   })
 
   test('the lists the sections map over are not empty', () => {
-    for (const list of [SOLUTIONS, FEATURES, PEOPLE_POINTS, NEWS, TRUSTED_BY, REVIEWS]) expect(list.length).toBeGreaterThan(0)
+    for (const list of [SOLUTIONS, FEATURES, PEOPLE_POINTS, NEWS, TRUSTED_BY, REVIEWS, BLOG_POSTS, NEWS_ARTICLES]) expect(list.length).toBeGreaterThan(0)
+  })
+
+  test('blog posts and news articles have unique addresses, a title and plain text', () => {
+    for (const list of [BLOG_POSTS, NEWS_ARTICLES]) {
+      const slugs = list.map((item) => item.slug)
+      expect(new Set(slugs).size).toBe(slugs.length)
+      for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9]+(-+[a-z0-9]+)*$/)
+    }
+    const texts = [...BLOG_POSTS.flatMap((post) => [post.title, ...post.summary]), ...NEWS_ARTICLES.flatMap((article) => [article.title, article.summary ?? ''])]
+    // No markup, no doubled spaces and no invisible joiners carried over from the live site.
+    for (const text of texts) expect(text, text).not.toMatch(/<| {2}|\u200d/)
+    for (const post of BLOG_POSTS) expect(post.summary.length, post.slug).toBeGreaterThan(0)
+  })
+
+  test('news articles are dated and listed newest first', () => {
+    const dates = NEWS_ARTICLES.map((article) => article.date)
+    for (const date of dates) expect(new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10)).toBe(date)
+    expect(dates).toEqual([...dates].sort().reverse())
   })
 })
 

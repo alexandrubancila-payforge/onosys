@@ -1,0 +1,51 @@
+---
+import { SITE } from '../../config/site'
+import { NEWS_ARTICLES, type NewsArticle } from '../../data/news'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+import Icon from '../ui/Icon.astro'
+
+/** Every announcement, newest first, grouped by year: the year stays beside its articles while they scroll. */
+
+const years = new Map<string, NewsArticle[]>()
+for (const article of NEWS_ARTICLES) {
+  const year = article.date.slice(0, 4)
+  years.set(year, [...(years.get(year) ?? []), article])
+}
+const longDate = (date: string) => new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
+// The articles are still the live onosys.com's pages, at the same addresses this site will serve after launch.
+const articleUrl = (slug: string) => `${SITE.url}/news/${slug}`
+---
+
+<Band tone="paper" class="nw-list">
+  {
+    [...years].map(([year, articles]) => (
+      <section class="nw-year" aria-labelledby={`year-${year}`}>
+        <div class="nw-year-head" data-reveal>
+          <h2 class="nw-year-title" id={`year-${year}`}>{year}</h2>
+          <p class="nw-year-count">
+            {articles.length} {articles.length === 1 ? 'announcement' : 'announcements'}
+          </p>
+        </div>
+        <div class="nw-items">
+          {articles.map((article, i) => (
+            <article class="nw-item" data-reveal style={stagger(Math.min(i, 3))}>
+              <time class="nw-date" datetime={article.date}>
+                {longDate(article.date)}
+              </time>
+              <div class="nw-copy">
+                <h3 class="nw-title">
+                  <a href={articleUrl(article.slug)}>{article.title}</a>
+                </h3>
+                {article.summary && <p class="nw-summary">{article.summary}</p>}
+                <span class="nw-more" aria-hidden="true">
+                  Read the announcement <Icon name="next" size={18} />
+                </span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+</Band>

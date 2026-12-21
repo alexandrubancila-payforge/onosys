@@ -7,7 +7,9 @@ import AboutUs from '../src/pages/about-us.astro'
 import CookiePolicy from '../src/pages/cookie-policy.astro'
 import Careers from '../src/pages/careers.astro'
 import ContactUs from '../src/pages/contact-us.astro'
+import Blog from '../src/pages/faq.astro'
 import Home from '../src/pages/index.astro'
+import News from '../src/pages/news.astro'
 import InAction from '../src/pages/onosys-in-action.astro'
 import HomeA from '../src/pages/preview/home-a.astro'
 import HomeB from '../src/pages/preview/home-b.astro'
@@ -30,6 +32,8 @@ const PAGES: { path: string; page: AstroComponentFactory; indexable: boolean }[]
   { path: '/onosys-in-action', page: InAction, indexable: true },
   { path: '/careers', page: Careers, indexable: true },
   { path: '/contact-us', page: ContactUs, indexable: true },
+  { path: '/faq', page: Blog, indexable: true },
+  { path: '/news', page: News, indexable: true },
   { path: '/privacy-policy', page: PrivacyPolicy, indexable: true },
   { path: '/terms-and-conditions-of-use', page: Terms, indexable: true },
   { path: '/cookie-policy', page: CookiePolicy, indexable: true },
@@ -159,8 +163,8 @@ describe('footer', () => {
   const footerOf = (path: string) => rendered.get(path)!.querySelector('footer')!
   const hrefs = (path: string) => footerOf(path).querySelectorAll('a').map((a) => a.getAttribute('href'))
 
-  test('lists the company pages, the homepage sections, the phone and the email', () => {
-    expect(hrefs('/')).toEqual(expect.arrayContaining(['/about-us', '/onosys-in-action', '/careers', '/contact-us', '/#solutions', '/#features', '/#news', '/#demo', 'tel:8886667976', 'mailto:support@onosys.com']))
+  test('lists the company and resource pages, the homepage sections, the phone and the email', () => {
+    expect(hrefs('/')).toEqual(expect.arrayContaining(['/about-us', '/onosys-in-action', '/careers', '/contact-us', '/faq', '/news', '/#solutions', '/#features', '/#demo', 'tel:8886667976', 'mailto:support@onosys.com']))
   })
 
   test('sends "Schedule a demo" to the form on a homepage, and to Contact us elsewhere', () => {
@@ -172,7 +176,7 @@ describe('footer', () => {
 
   test('names its link lists, and gives the copyright to the company', () => {
     const footer = footerOf('/')
-    for (const nav of footer.querySelectorAll('nav[aria-labelledby]')) expect(footer.querySelector(`#${nav.getAttribute('aria-labelledby')}`)?.text, nav.toString().slice(0, 40)).toMatch(/^(Product|Company)$/)
+    for (const nav of footer.querySelectorAll('nav[aria-labelledby]')) expect(footer.querySelector(`#${nav.getAttribute('aria-labelledby')}`)?.text, nav.toString().slice(0, 40)).toMatch(/^(Product|Resources|Company)$/)
     expect(footer.querySelector('.footer-bottom p')?.text).toBe(`© ${new Date().getFullYear()} Onosys, Inc.`)
   })
 })

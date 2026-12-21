@@ -2,6 +2,7 @@
 import hands from '../../assets/images/people/hands-on-phone.jpg'
 import { NEWS } from '../../data/home'
 import { stagger } from '../../lib/motion'
+import { withBase } from '../../lib/paths'
 import Band from '../ui/Band.astro'
 import Photo from '../ui/Photo.astro'
 ---
@@ -9,7 +10,7 @@ import Photo from '../ui/Photo.astro'
 <Band tone="oat" id="news">
   <div class="head-row" data-reveal>
     <h2 class="display">Latest news.</h2>
-    <a class="text-link" href="#news">All articles</a>
+    <a class="text-link" href={withBase('/news')}>All articles</a>
   </div>
   <div class="news-row">
     {

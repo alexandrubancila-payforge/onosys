@@ -1,0 +1,42 @@
+---
+import { SITE } from '../../config/site'
+import { BLOG_POSTS } from '../../data/blog'
+import { stagger } from '../../lib/motion'
+import Band from '../ui/Band.astro'
+import Icon from '../ui/Icon.astro'
+
+// The newest post leads, wide, with its whole summary. The others show the first paragraph of theirs.
+const [latest, ...older] = BLOG_POSTS
+// The posts are still the live onosys.com's pages, at the same addresses this site will serve after launch.
+const postUrl = (slug: string) => `${SITE.url}/faq/${slug}`
+---
+
+<Band tone="paper" class="bl-list">
+  <div class="head-row" data-reveal>
+    <h2 class="display">All articles.</h2>
+    <p class="bl-order">Newest first</p>
+  </div>
+  <div class="bl-grid">
+    <article class="bl-card bl-card--latest" data-reveal>
+      <p class="bl-card-tag">Latest article</p>
+      <h3 class="bl-card-title"><a href={postUrl(latest.slug)}>{latest.title}</a></h3>
+      {latest.summary.map((paragraph) => <p class="bl-card-summary">{paragraph}</p>)}
+      <span class="bl-card-more" aria-hidden="true">
+        Read the article <Icon name="next" size={18} />
+      </span>
+    </article>
+    {
+      older.map((post, i) => (
+        <article class="bl-card" data-reveal style={stagger((i + 2) % 3)}>
+          <h3 class="bl-card-title">
+            <a href={postUrl(post.slug)}>{post.title}</a>
+          </h3>
+          <p class="bl-card-summary bl-card-summary--short">{post.summary[0]}</p>
+          <span class="bl-card-more" aria-hidden="true">
+            Read the article <Icon name="next" size={18} />
+          </span>
+        </article>
+      ))
+    }
+  </div>
+</Band>

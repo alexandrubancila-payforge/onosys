@@ -1,0 +1,168 @@
+/* Blog: /faq, the live onosys.com's address for it. Not in Figma: every post as a white card, like the news cards
+   on the homepage, three to a row, with the newest one wide. */
+
+@layer pages {
+  .bl-list .wrap {
+    padding: 96px 96px 112px;
+  }
+  .bl-order {
+    font: 500 14px/20px var(--font-ticket);
+    letter-spacing: 0.02em;
+    color: var(--slate);
+  }
+  .bl-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 48px;
+  }
+
+  /* A card is one link: its title's link covers the whole card. */
+  .bl-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 28px 24px;
+    border-radius: 24px;
+    background: var(--white);
+    transition:
+      transform 200ms var(--ease-out),
+      box-shadow 200ms ease;
+  }
+  .bl-card-title {
+    font: 700 22px/28px var(--font-head);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+  .bl-card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .bl-card-title a:focus-visible {
+    outline: 0;
+  }
+  .bl-card:has(a:focus-visible) {
+    outline: 2px solid var(--moss);
+    outline-offset: 3px;
+  }
+  .bl-card-summary {
+    margin-top: 12px;
+    font: 400 15px/24px var(--font-text);
+    color: var(--slate);
+  }
+  /* The first paragraph of the summary, cut at four lines. */
+  .bl-card-summary--short {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+  }
+  .bl-card-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 20px;
+    font: 600 15px/22px var(--font-text);
+    color: var(--moss);
+  }
+  .bl-card-more svg {
+    transition: translate 200ms var(--ease-out);
+  }
+
+  /* The newest post: two columns wide, a larger title and its whole summary. */
+  .bl-card--latest {
+    grid-column: span 2;
+    padding: 40px 44px 32px;
+    border-radius: 32px;
+  }
+  .bl-card-tag {
+    margin-bottom: 16px;
+    font: 500 13px/18px var(--font-ticket);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--moss);
+  }
+  .bl-card--latest .bl-card-title {
+    max-width: 680px;
+    font-size: 40px;
+    line-height: 44px;
+    letter-spacing: -0.02em;
+  }
+  .bl-card--latest .bl-card-summary {
+    max-width: 680px;
+    margin-top: 18px;
+    font-size: 17px;
+    line-height: 28px;
+  }
+  .bl-card--latest .bl-card-summary + .bl-card-summary {
+    margin-top: 12px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bl-card:hover {
+      box-shadow: 0 18px 40px rgb(10 42 32 / 0.1);
+      transform: translateY(-3px);
+    }
+    .bl-card:hover .bl-card-more svg {
+      translate: 4px 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bl-card:hover {
+      transform: none;
+    }
+    .bl-card:hover .bl-card-more svg {
+      translate: none;
+    }
+  }
+
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). One column. */
+  @container page (max-width: 1023px) {
+    .bl-list .wrap {
+      padding: 48px 12px 64px;
+    }
+    .bl-list .head-row {
+      padding: 0 8px;
+    }
+    .bl-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .bl-card,
+    .bl-card--latest {
+      grid-column: auto;
+      padding: 24px 20px 20px;
+      border-radius: 24px;
+    }
+    .bl-card-title {
+      font-size: 20px;
+      line-height: 26px;
+    }
+    .bl-card-summary--short {
+      -webkit-line-clamp: 3;
+    }
+    .bl-card--latest .bl-card-title {
+      font-size: 28px;
+      line-height: 32px;
+    }
+    .bl-card--latest .bl-card-summary {
+      font-size: 16px;
+      line-height: 26px;
+    }
+  }
+
+  /* Two columns where they fit, the newest post still across both. */
+  @container page (min-width: 640px) and (max-width: 1023px) {
+    .bl-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bl-card--latest {
+      grid-column: 1 / -1;
+    }
+  }
+}

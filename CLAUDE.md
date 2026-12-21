@@ -39,6 +39,8 @@ newer, or 26.3 or newer: Astro and the linters need those (`engines` in `package
 | `/onosys-in-action` | `src/pages/onosys-in-action.astro` | Figma `202:2289` |
 | `/careers` | `src/pages/careers.astro` | Figma `202:2520` |
 | `/contact-us` | `src/pages/contact-us.astro` | Figma `202:2853` |
+| `/faq` | `src/pages/faq.astro` | The blog: the live onosys.com keeps it at `/faq` (its first posts answered common questions). Not in Figma. Every post's title and summary, word for word, in `data/blog.ts`; sections in `components/blog/` |
+| `/news` | `src/pages/news.astro` | Not in Figma. The live onosys.com's announcements, word for word, in `data/news.ts`, grouped by year; sections in `components/news/`. With `/faq`, listed in `RESOURCE_PAGES`, the header's Resources menu, and shares its first screen (`sections/ResourcesHero`) |
 | `/solutions/ordering`, `/solutions/marketplace`, `/solutions/call-center-technology`, `/solutions/catering-service-management`, `/solutions/delivery`, `/solutions/pizza` | `src/pages/solutions/` | Figma section `273:57260` (drawn in the seamless look). Built from `components/solutions/` and `data/solutions.ts`, styles in `pages/solutions.css`. Listed in `SOLUTION_PAGES`, the header's Solutions menu |
 | `/privacy-policy`, `/terms-and-conditions-of-use`, `/cookie-policy` | `src/pages/` | Not in Figma. The text is Markdown in `src/data/legal/`: Privacy and Terms copied from the live onosys.com, the Cookie Policy written for this site |
 | `/preview/home-a` | `src/pages/preview/home-a.astro` | Homepage A, "Product first" (Figma `202:3`, iteration 2 `241:1710`), in the classic look. The homepage until 2026-12-19. Design preview: `noindex`, not in the sitemap |
@@ -77,18 +79,20 @@ src/
   layouts/
     BaseLayout.astro  Every page: <head> and SEO, fonts, base styles, page scaling, entrance animations.
   components/
-    <page>/           Sections used by one page: home/, about/, in-action/, careers/, contact/, legal/.
-    layout/           Site chrome: SiteHeader, NavMenu (the Solutions and Company menus), SiteFooter,
+    <page>/           Sections used by one page: home/, about/, in-action/, careers/, contact/, legal/,
+                      blog/ (the page at /faq), news/.
+    layout/           Site chrome: SiteHeader, NavMenu (the Solutions, Resources and Company menus), SiteFooter,
                       VersionSwitcher, CookieBanner,
                       PageGround (the seamless look's paper: fine grain and a soft light that follows the mouse).
-    sections/         Whole sections shared by pages: ClosingBand.
+    sections/         Whole sections shared by pages: ClosingBand, ResourcesHero (the Blog and News first screen).
     cards/            Product cards drawn in the design: MenuCard, Ticket, OrderCard, ReadyCard...
     forms/            DemoForm.
     brand/            Logo, Pin, Grain, ShaderGround (the moving mesh gradient, Paper Shaders),
                       TouchGround (the dots on every page's footer island, WebGL; SiteFooter renders it).
     ui/               Small building blocks: Band, Icon, Badge, Food, LogoImage, Photo.
   data/               Content lists, typed: brands.ts (logos, reviews), home.ts (features, news...),
-                      solutions.ts (the Solutions pages, with their hero lights in HERO_GLOWS).
+                      solutions.ts (the Solutions pages, with their hero lights in HERO_GLOWS),
+                      blog.ts and news.ts (the live onosys.com's blog posts and announcements).
                       legal/: the Privacy Policy, the Terms and the Cookie Policy, in Markdown.
   config/site.ts      Site-wide facts: URL, the company's legal name, the launch switch, phone, emails, nav pages, homepage paths,
                       the analytics IDs.
@@ -137,7 +141,7 @@ Where a new piece goes:
 Never name a file after its position or a guess (`img_1.jpg`, `g_burger.jpg`, `action_2.jpg`, `Section3`).
 
 Class prefixes: homepages A and D and shared components have none. About `.ab-`, In action `.ia-`, Careers `.cr-`,
-Contact `.ct-`, the Solutions pages `.sl-`, the legal pages `.lg-`, 404 `.nf-`, preview B `.hb-`, preview C `.hc-`. Homepage D has no
+Contact `.ct-`, the Solutions pages `.sl-`, the legal pages `.lg-`, Blog `.bl-`, News `.nw-`, 404 `.nf-`, preview B `.hb-`, preview C `.hc-`. Homepage D has no
 stylesheet of its own (it is A's sections in `seamless.css`). A new
 page gets a new two-letter prefix.
 
@@ -482,6 +486,11 @@ typing them.
   only: Figma `241:1710` still shows the earlier first screen and feature cards. Homepage D, and the seamless look
   of the other pages, are code only too.
 - Previews B and C have no phone layout. They show the 1440 design scaled down.
+- The Blog (`/faq`) and News pages list the live onosys.com's 66 posts and 20 announcements, but the articles
+  themselves are not built here: each card links to its page on www.onosys.com (`/faq/<slug>`, `/news/<slug>`).
+  Those links work only while www.onosys.com is the Webflow site. Before launch, the articles need pages of their
+  own at the same addresses, or every link from these pages (and from search) breaks. The Blog cards are text
+  only (the live covers were not copied) and keep the live order, which gives no dates.
 - Link previews (Slack, LinkedIn) show no picture yet: the social card's address is on www.onosys.com,
   which still serves the Webflow site.
 

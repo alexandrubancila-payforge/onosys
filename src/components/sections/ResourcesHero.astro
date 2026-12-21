@@ -1,0 +1,57 @@
+---
+import '../../styles/components/resources-hero.css'
+import { RESOURCE_PAGES } from '../../config/site'
+import { stagger } from '../../lib/motion'
+import { withBase } from '../../lib/paths'
+import Grain from '../brand/Grain.astro'
+import SiteHeader from '../layout/SiteHeader.astro'
+
+/**
+ * First screen of the Blog and News pages: a switch between the two, the page's name, what it holds, and how many
+ * items it lists, large on the right.
+ */
+interface Props {
+  /** The heading's first words, in paper. */
+  title: string
+  /** The heading's last word, in butter. */
+  highlight: string
+  /** One plain sentence on what the page holds. */
+  intro: string
+  /** How many items the page lists. */
+  count: number
+  /** What the count counts: "articles", "announcements since 2020". */
+  countLabel: string
+  /** This page's path, marked as current in the switch. */
+  path: string
+}
+
+const { title, highlight, intro, count, countLabel, path } = Astro.props
+---
+
+<section class="band band--moss resources-hero" id="top">
+  <Grain />
+  <div class="wrap">
+    <SiteHeader />
+    <div class="resources-hero-body">
+      <div class="resources-hero-copy">
+        <nav class="resources-switch" aria-label="Blog and news" data-enter>
+          {
+            RESOURCE_PAGES.map((page) => (
+              <a href={withBase(page.path)} aria-current={page.path === path ? 'page' : undefined}>
+                {page.label}
+              </a>
+            ))
+          }
+        </nav>
+        <h1 class="display display--80 on-dark" data-enter style={stagger(1)}>
+          {title} <span class="is-butter">{highlight}</span>
+        </h1>
+        <p class="lead lead--mint resources-hero-intro" data-enter style={stagger(2)}>{intro}</p>
+      </div>
+      <p class="resources-count" data-enter="pop" style={stagger(3)}>
+        <span class="resources-count-number">{count}</span>
+        <span class="resources-count-label">{countLabel}</span>
+      </p>
+    </div>
+  </div>
+</section>

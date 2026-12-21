@@ -40,6 +40,15 @@ export const COMPANY_PAGES = [
   { path: '/contact-us', label: 'Contact us', icon: 'mail' },
 ] satisfies MenuPage[]
 
+/**
+ * The pages under "Resources" in the header, in menu order, with the live onosys.com's URLs: its blog has always
+ * been at /faq.
+ */
+export const RESOURCE_PAGES = [
+  { path: '/faq', label: 'Blog', icon: 'article' },
+  { path: '/news', label: 'News', icon: 'megaphone' },
+] satisfies MenuPage[]
+
 /** The pages under "Solutions" in the header, in menu order. The URLs are the live onosys.com's, so links keep working. */
 export const SOLUTION_PAGES = [
   { path: '/solutions/ordering', label: 'Online ordering', icon: 'device' },

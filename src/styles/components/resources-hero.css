@@ -1,0 +1,103 @@
+/* ResourcesHero.astro: the first screen of the Blog (/faq) and News pages. Not in Figma: the legal pages' first
+   screen, with the number of items the page lists set large on the right. */
+
+@layer components {
+  .resources-hero .wrap {
+    padding: 0 0 96px;
+  }
+  .resources-hero-body {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 64px;
+    padding: 56px 96px 0;
+  }
+  .resources-hero-copy {
+    max-width: 780px;
+  }
+
+  /* Blog and News, as two pills: the page being shown is butter. */
+  .resources-switch {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .resources-switch a {
+    padding: 8px 18px;
+    border: 1px solid rgb(246 241 228 / 0.28);
+    border-radius: 999px;
+    font: 600 14px/20px var(--font-text);
+    color: var(--mint);
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+  .resources-switch a[aria-current='page'] {
+    border-color: var(--butter);
+    background: var(--butter);
+    color: var(--bottle);
+  }
+  .resources-hero-intro {
+    max-width: 620px;
+    margin-top: 24px;
+  }
+
+  /* How many items the page lists: a large butter number over a line in the ticket font. */
+  .resources-count {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: none;
+    text-align: right;
+  }
+  .resources-count-number {
+    font: 800 168px/0.84 var(--font-head);
+    letter-spacing: -0.05em;
+    color: var(--butter);
+  }
+  .resources-count-label {
+    margin-top: 18px;
+    font: 500 14px/20px var(--font-ticket);
+    letter-spacing: 0.02em;
+    color: var(--mint);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .resources-switch a:not([aria-current='page']):hover {
+      background: rgb(246 241 228 / 0.12);
+      color: var(--paper);
+    }
+  }
+
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). The count moves under the
+     intro, its number beside its line. */
+  @container page (max-width: 1023px) {
+    .resources-hero .wrap {
+      padding: 0 0 48px;
+    }
+    .resources-hero-body {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 32px;
+      padding: 32px 20px 0;
+    }
+    .resources-switch {
+      margin-bottom: 20px;
+    }
+    .resources-hero-intro {
+      margin-top: 16px;
+    }
+    .resources-count {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 12px;
+      text-align: left;
+    }
+    .resources-count-number {
+      font-size: 64px;
+    }
+    .resources-count-label {
+      margin-top: 0;
+    }
+  }
+}

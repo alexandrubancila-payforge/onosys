@@ -288,13 +288,18 @@
     .site-menu a[aria-current='page'] {
       color: var(--moss);
     }
-    /* Names the group of links under it: Solutions, Company. */
+    /* Names the group of links under it: Solutions, Resources, Company. The first needs no rule above it. */
     .site-menu-label {
       margin-top: 8px;
       padding: 8px 14px 2px;
       border-top: 1px solid var(--oat);
       font: 600 13px/18px var(--font-text);
       color: var(--slate);
+    }
+    .site-menu-label:first-child {
+      margin-top: 0;
+      padding-top: 4px;
+      border-top: 0;
     }
     .site-menu .btn {
       justify-content: center;
