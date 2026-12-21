@@ -364,7 +364,8 @@ One branch holds one change. Unrelated fixes get their own branch.
 **Before a pull request**, all of these:
 
 1. `npm run build` passes (types, lint, tests, build). `npm run lint:fix` fixes most lint errors.
-2. Every page the change touches looks right at 1440 wide and at 390 wide, with no sideways scroll.
+2. Every page the change touches looks right at 1440 wide and at 390 wide, with no sideways scroll. The
+   `mobile-check` agent checks the phone and tablet widths.
 3. The `code-reviewer` agent finds nothing left to fix.
 4. If text, headings, images, links or SEO changed: the `seo-auditor` agent finds nothing left to fix.
 5. If the change follows a Figma frame: the `design-check` agent, when the Figma tools are connected.
@@ -423,6 +424,7 @@ agent".
 | `seo-auditor` | Audit the built pages: titles, descriptions, headings, canonicals, structured data, sitemap |
 | `page-builder` | Build a new page or section the project's way, from a brief or a Figma frame |
 | `design-check` | Compare a page with its Figma frame at 1440, and check it on phones (needs the Figma tools) |
+| `mobile-check` | Check pages on phones and tablets, 360 to 1023 wide: sideways scroll, text cut off, the phone menu, tap targets, text size, pictures, the fixed bars (needs a browser: the Claude desktop app, or Claude in Chrome) |
 
 ## Skills and hooks
 
@@ -461,7 +463,7 @@ them. Not installed: say so and work without it, don't imitate it.
 | Refine a screen | `arrange`, `typeset`, `distill`, `polish`, `clarify` |
 | Decide what should move | `find-animation-opportunities`, `remove-animations` |
 | Build motion | `emil-design-eng`, `animate`, `choreograph`, `gestures`, `animation-performance` |
-| Phone | `adapt`, `mobile-native` |
+| Phone | `adapt`, `mobile-native`; to check a page, the project's `mobile-check` agent |
 | Figma | `figma:figma-use` (Figma plugin), before every Figma change; the hook above enforces it |
 | Competitor work, in this order | `competitive-platform-analysis`, `benchmark-methodology`, `competitive-report-structure` |
 | Search checks on onosys.com and the redesign | `seo`, the `seo-specialist` agent (reads and searches, changes nothing); here, the `seo-auditor` agent |

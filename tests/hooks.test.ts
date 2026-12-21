@@ -135,6 +135,8 @@ describe('start-check hook', () => {
     expect(notes).toContain('`add-photo` skill')
     expect(context('Build a new page for pricing', root)).toContain('`page-builder` agent')
     expect(context('check the SEO of the careers page', root)).toContain('`seo-auditor` agent')
+    expect(context('verifică versiunea de mobil a site-ului', root)).toContain('`mobile-check` agent')
+    expect(context('check the careers page on phones', root)).toContain('`mobile-check` agent')
   })
 
   it('names the design skills for the step and asks for a missing one to be added', () => {

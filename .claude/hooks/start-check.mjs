@@ -9,6 +9,9 @@ import { join } from 'node:path'
 const FETCH_EVERY_MS = 60_000
 const FETCH_MARK = 'start-check-fetch'
 
+// Words about phones. "mobil..." only in its own forms, so "mobilier" (furniture) doesn't count.
+const PHONE = /\b(telefon\w*|mobil(a|e|ul|ului|ele|elor)?|phones?|responsive|tablet\w*)\b/
+
 // The project's own skills and agents, always there. The words are matched without accents.
 const HELPERS = [
   { use: 'the `open-pr` skill (checks, push, pull request into dev, never merge)', when: /\b(pr|prs|pull request\w*)\b/ },
@@ -16,6 +19,7 @@ const HELPERS = [
   { use: 'the `launch-checklist` skill', when: /\b(lans\w*|launch\w*|go live)\b/ },
   { use: 'the `page-builder` agent', when: /\b((pagin|sectiun)\w* (noua|nou|noi)|new (page|section)|add a (page|section)|adaug\w* (o )?(pagin|sectiun)\w*)\b/ },
   { use: 'the `design-check` agent (needs the Figma tools)', when: /\bfigma\b/ },
+  { use: 'the `mobile-check` agent (phones and tablets, in the browser)', when: PHONE },
   { use: 'the `seo-auditor` agent, after `npm run build`', when: /\b(seo|sitemap|canonical\w*|meta description|indexa\w*)\b/ },
   { use: 'the `code-reviewer` agent', when: /\b(review\w*|verific\w* (codul|code))\b/ },
 ]
@@ -24,7 +28,7 @@ const HELPERS = [
 const DESIGN = [
   { step: 'Figma', skills: '`figma:figma-use`, loaded before every Figma change', when: /\bfigma\b/ },
   { step: 'Build motion', skills: '`emil-design-eng`, `animate`, `choreograph`, `gestures`, `animation-performance`', when: /\b(animat\w*|motion|miscar\w*|tranziti\w*|transition\w*)\b/ },
-  { step: 'Phone', skills: '`adapt`, `mobile-native`', when: /\b(telefon\w*|mobil|mobila|mobile|mobilul|phones?|responsive|tablet\w*)\b/ },
+  { step: 'Phone', skills: '`adapt`, `mobile-native`', when: PHONE },
   { step: 'Review a screen', skills: '`design:design-critique`, `design:accessibility-review`, `critique`, `audit`, `break-ui`', when: /\b(critic\w*|critique|accesibil\w*|accessib\w*|a11y|contrast\w*)\b/ },
   { step: 'Refine a screen', skills: '`arrange`, `typeset`, `distill`, `polish`, `clarify`', when: /\b(polish\w*|spatier\w*|spacing|alini\w*|align\w*|tipografi\w*|typograph\w*|font\w*)\b/ },
   { step: 'Direction, palettes, type pairings', skills: '`frontend-design`, `ui-ux-pro-max`', when: /\b(palet\w*|palette\w*|culor\w*|colou?rs?|direct\w* de design|design direction)\b/ },
