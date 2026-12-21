@@ -1,0 +1,43 @@
+---
+import '../../styles/components/cards.css'
+
+/** The small picture on each step of "How deal registration works", by the step's id. */
+interface Props {
+  id: string
+}
+
+const { id } = Astro.props
+---
+
+{
+  id === 'register' && (
+    <div class="sl-card">
+      <p class="sl-strong">Fennel &amp; Fire</p>
+      <p class="sl-note">42 locations, referred by you</p>
+      <span class="status sl-text">Submitted</span>
+    </div>
+  )
+}
+{
+  id === 'review' && (
+    <div class="sl-card pt-rows">
+      <div class="sl-row">
+        <span>Fennel &amp; Fire</span>
+        <span class="status">Approved</span>
+      </div>
+      <div class="sl-row">
+        <span>Harbor Noodle Co.</span>
+        <span class="status is-honey">Already in pipeline</span>
+      </div>
+    </div>
+  )
+}
+{
+  id === 'valid' && (
+    <div class="sl-card">
+      <p class="sl-strong">Valid until Jun 21, 2027</p>
+      <p class="sl-note">Registered Dec 21, 2026, month 2 of 6</p>
+      <div class="pt-progress"><i></i></div>
+    </div>
+  )
+}

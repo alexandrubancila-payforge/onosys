@@ -63,3 +63,13 @@ export function coverWidth(src: Pick<ImageMetadata, 'width' | 'height'>, box: { 
 export function backgroundDeclarations(avif: string, webp: string): string {
   return `background-image: url("${webp}"); background-image: image-set(url("${avif}") type("image/avif"), url("${webp}") type("image/webp"))`
 }
+
+/**
+ * The box a logo gets in a row of logos, so wide wordmarks and square marks look about the same size: each covers
+ * roughly `area` square px, but never more than `maxWidth` by `maxHeight`. Keeps the logo's proportions.
+ */
+export function logoBox(src: Pick<ImageMetadata, 'width' | 'height'>, { area, maxWidth, maxHeight }: { area: number; maxWidth: number; maxHeight: number }) {
+  const ratio = src.width / src.height
+  const height = Math.min(Math.sqrt(area / ratio), maxHeight, maxWidth / ratio)
+  return { width: Math.round(height * ratio), height: Math.round(height) }
+}

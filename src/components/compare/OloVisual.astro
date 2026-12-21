@@ -1,0 +1,108 @@
+---
+import '../../styles/components/cards.css'
+
+/** The small product picture on each card of "Key differentiators" (Onosys vs. Olo), by the card's id. Sample brand Fennel & Fire. */
+interface Props {
+  id: string
+}
+
+const { id } = Astro.props
+---
+
+{
+  id === 'brand' && (
+    <div class="sl-card vs-brand">
+      <p class="order-brand">Fennel &amp; Fire</p>
+      <div class="vs-swatches">
+        <i class="vs-swatch vs-swatch--tomato" />
+        <i class="vs-swatch vs-swatch--butter" />
+        <i class="vs-swatch vs-swatch--ink" />
+        <span class="sl-note">Your colors, your photos</span>
+      </div>
+      <span class="sl-mini-btn vs-brand-btn">Order now</span>
+    </div>
+  )
+}
+{
+  id === 'switch' && (
+    <div class="sl-card vs-rows">
+      <div class="sl-row">
+        <span>Menus</span>
+        <span class="status">Moved</span>
+      </div>
+      <div class="sl-row">
+        <span>Integrations</span>
+        <span class="status">Connected</span>
+      </div>
+      <div class="sl-row">
+        <span>Guest accounts</span>
+        <span class="status">Moved</span>
+      </div>
+    </div>
+  )
+}
+{
+  id === 'payments' && (
+    <div class="sl-card">
+      <p class="sl-strong">Payment processor</p>
+      <div class="sl-row">
+        <span class="sl-radio is-on">Worldpay</span>
+        <span class="sl-note">Yours</span>
+      </div>
+      <div class="sl-row">
+        <span class="sl-radio">Heartland</span>
+      </div>
+      <div class="sl-row">
+        <span class="sl-radio">Shift4</span>
+      </div>
+    </div>
+  )
+}
+{
+  id === 'architecture' && (
+    <div class="sl-card vs-api">
+      <p class="sl-ticket-line">
+        <span>GET /menus</span>
+        <span class="status">200</span>
+      </p>
+      <p class="sl-ticket-line">
+        <span>POST /orders</span>
+        <span class="status">201</span>
+      </p>
+      <p class="sl-ticket-line">
+        <span>POST /loyalty</span>
+        <span class="status">200</span>
+      </p>
+    </div>
+  )
+}
+{
+  id === 'service' && (
+    <div class="vs-chat">
+      <div class="sl-person">
+        <span class="sl-avatar">DK</span>
+        <span class="sl-card vs-bubble">Your new LTO is live at all 42 locations.</span>
+      </div>
+      <p class="sl-note vs-chat-note">Dana, your account specialist, 9:12 AM</p>
+    </div>
+  )
+}
+{
+  id === 'cost' && (
+    <div class="sl-card">
+      <p class="sl-strong">Your Onosys plan</p>
+      <div class="sl-row">
+        <span>Hidden fees</span>
+        <span>None</span>
+      </div>
+      <div class="sl-row">
+        <span>Added transaction fees</span>
+        <span>None</span>
+      </div>
+      <div class="sl-row">
+        <span>Payment lock-in</span>
+        <span>None</span>
+      </div>
+    </div>
+  )
+}

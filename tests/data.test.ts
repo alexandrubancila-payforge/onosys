@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
-import { COMPANY_PAGES, CONTACT, HOME_VARIANTS, LEGAL_PAGES, RESOURCE_PAGES, SITE, SOLUTION_PAGES } from '../src/config/site'
+import { COMPANY_PAGES, COMPARE_PAGES, CONTACT, HOME_VARIANTS, LEGAL_PAGES, RESOURCE_PAGES, SITE, SOLUTION_PAGES } from '../src/config/site'
 import { ARTICLE_PHOTOS, BLOG_TEXTS, NEWS_TEXTS } from '../src/data/articles'
 import { BLOG_POSTS } from '../src/data/blog'
 import { REVIEWS, TRUSTED_BY } from '../src/data/brands'
@@ -14,7 +14,7 @@ const pageFile = (path: string) => join(import.meta.dirname, '../src/pages', pat
 
 describe('site config', () => {
   test('menu, legal and homepage paths each have a page file', () => {
-    for (const { path } of [...COMPANY_PAGES, ...RESOURCE_PAGES, ...SOLUTION_PAGES, ...HOME_VARIANTS, ...LEGAL_PAGES]) expect(existsSync(pageFile(path)), path).toBe(true)
+    for (const { path } of [...COMPANY_PAGES, ...RESOURCE_PAGES, ...SOLUTION_PAGES, ...COMPARE_PAGES, ...HOME_VARIANTS, ...LEGAL_PAGES]) expect(existsSync(pageFile(path)), path).toBe(true)
   })
 
   test('the site URL is the production domain, without a trailing slash', () => {

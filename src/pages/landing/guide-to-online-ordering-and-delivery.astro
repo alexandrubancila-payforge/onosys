@@ -1,0 +1,22 @@
+---
+import '../../styles/pages/guides.css'
+import GuideHero from '../../components/guides/GuideHero.astro'
+import SiteFooter from '../../components/layout/SiteFooter.astro'
+import { GUIDE_COVERS } from '../../data/guides'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Guide to online ordering and delivery | Onosys"
+  description="Download the Onosys guide to online ordering and delivery, to assess your current or future ordering platform and how it works with POS and delivery."
+  breadcrumb="Guide to online ordering and delivery"
+>
+  <GuideHero
+    title="Guide to online ordering and delivery."
+    text="Digital ordering has grown 300% more than dine-in traffic since 2014, and takeout grew 286% in 2020. Restaurants need ordering that works with their POS, payment, loyalty, gift card and delivery systems, and feels like part of their own website. Read the guide as you assess your current or future platform."
+    cover={GUIDE_COVERS.ordering}
+    coverAlt="Cover of the Onosys Guide to Online Ordering and Delivery"
+    pdf="https://landing.onosys.com/hubfs/Blogs/Onosys%20Guide%20to%20Online%20Ordering%20and%20Delivery.pdf"
+  />
+  <SiteFooter />
+</BaseLayout>

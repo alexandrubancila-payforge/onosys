@@ -1,0 +1,95 @@
+---
+import '../../styles/components/cards.css'
+import ReadyCard from '../cards/ReadyCard.astro'
+import SolutionHero from '../solutions/SolutionHero.astro'
+import Food from '../ui/Food.astro'
+import { LUNCHBOX_PDF } from '../../data/compare'
+import { DISHES } from '../../data/dishes'
+import { HERO_GLOWS } from '../../data/solutions'
+import { formatPrice, sumPrices } from '../../lib/money'
+import { stagger } from '../../lib/motion'
+
+/**
+ * The guest's cart right after switching locations: the pickup place turns from Oak St to Maple Ave, every item
+ * stays, a suggestion comes from what's in it, and the bill is split between a gift card and a card. The order is
+ * the sample ticket's (#486); the sums add up.
+ */
+const CART = [
+  { name: 'Pepperoni pizza', note: '14 in, thin crust', price: 16, ...DISHES.pepperoni },
+  { name: 'Double smash burger', note: 'No pickles', price: 11.5, ...DISHES.burger },
+  { name: 'Tonkotsu ramen', note: 'Extra egg', price: 13, ...DISHES.ramen },
+]
+const SUBTOTAL = sumPrices(CART.map((item) => item.price))
+const GIFT_CARD = 15
+const CARD = sumPrices([SUBTOTAL, -GIFT_CARD])
+---
+
+<SolutionHero
+  title="Onosys vs. Lunchbox"
+  text="The difference between generic and enterprise ordering: fast, brand-forward ordering that cuts friction, raises order value and handles the complexity of many locations."
+  glows={HERO_GLOWS.lunchbox}
+  artClass="vs-lb-art"
+  secondary={{ label: 'Download the comparison', href: LUNCHBOX_PDF }}
+>
+  <div class="vs-phone vs-lb-phone" data-enter="pop" style={stagger(1)} aria-hidden="true">
+    <div class="vs-screen">
+      <p class="vs-clock">9:41</p>
+      <div class="vs-screen-head">
+        <p class="sl-strong">Your cart</p>
+        <p class="vs-where">
+          <span>Fennel &amp; Fire, pickup at</span>
+          <span class="vs-loc">
+            <b class="vs-was">Oak St</b>
+            <b class="vs-now">Maple Ave</b>
+          </span>
+        </p>
+      </div>
+      <p class="vs-notice" data-enter style={stagger(10)}>Moved from Oak St. All 3 items are still here.</p>
+      {
+        CART.map((item) => (
+          <div class="vs-item">
+            <Food image={item.image} position={item.position} zoom={item.zoom} />
+            <span class="vs-item-name">
+              <b>{item.name}</b>
+              <small>{item.note}</small>
+            </span>
+            <span>{formatPrice(item.price)}</span>
+          </div>
+        ))
+      }
+      <div class="vs-upsell" data-enter style={stagger(15)}>
+        <span class="vs-item-name">
+          <b>Garlic knots</b>
+          <small>Goes with your pizza</small>
+        </span>
+        <span class="vs-upsell-add">+ {formatPrice(4.5)}</span>
+      </div>
+      <p class="sl-ticket-line sl-strong vs-line vs-sum">
+        <span>Subtotal</span>
+        <span>{formatPrice(SUBTOTAL)}</span>
+      </p>
+      <p class="sl-ticket-line vs-line vs-pickup">
+        <span>Pickup</span>
+        <span>Today, 7:10 PM</span>
+      </p>
+      <span class="sl-mini-btn vs-place">Place order</span>
+    </div>
+  </div>
+  <div class="sl-card vs-lb-pay" data-enter style={stagger(2)} aria-hidden="true">
+    <p class="sl-strong">Split payment</p>
+    <p class="sl-ticket-line vs-line">
+      <span>Gift card</span>
+      <span>{formatPrice(GIFT_CARD)}</span>
+    </p>
+    <p class="sl-ticket-line vs-line">
+      <span>Visa ending 4242</span>
+      <span>{formatPrice(CARD)}</span>
+    </p>
+    <p class="sl-ticket-line sl-strong vs-line vs-sum">
+      <span>One order</span>
+      <span>{formatPrice(SUBTOTAL)}</span>
+    </p>
+  </div>
+  <span class="badge sl-tag sl-tag--mint vs-lb-tag" data-enter style={stagger(12)} aria-hidden="true">Cart kept</span>
+  <ReadyCard class="vs-lb-ready" time="7:10 PM" place="Maple Ave, order #486" enter="pop" style={stagger(19)} />
+</SolutionHero>

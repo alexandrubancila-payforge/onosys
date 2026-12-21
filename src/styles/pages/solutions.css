@@ -210,6 +210,9 @@
   }
 
   /* Six white cards with a small product picture on top. */
+  .sl-grid-lead {
+    max-width: 640px;
+  }
   .sl-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1041,10 +1044,7 @@
     border-radius: 32px;
     background: var(--white);
     /* Softer than --shadow-card: four tiles in a row on paper, so the shade is spread thin over several layers */
-    box-shadow:
-      0 1px 2px rgb(10 42 32 / 0.03),
-      0 6px 16px rgb(10 42 32 / 0.04),
-      0 20px 48px rgb(10 42 32 / 0.07);
+    box-shadow: var(--shadow-tile);
     font: 400 15px/22px var(--font-text);
     color: var(--ink);
   }

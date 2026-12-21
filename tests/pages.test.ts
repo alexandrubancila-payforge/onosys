@@ -12,9 +12,15 @@ import ContactUs from '../src/pages/contact-us.astro'
 import Blog from '../src/pages/faq.astro'
 import BlogPostPage from '../src/pages/faq/[slug].astro'
 import Home from '../src/pages/index.astro'
+import GuideAfterCovid from '../src/pages/landing/6-things-weve-learned-about-online-ordering-after-covid.astro'
+import GuideOrdering from '../src/pages/landing/guide-to-online-ordering-and-delivery.astro'
+import VsLunchbox from '../src/pages/landing/onosys-vs-lunchbox.astro'
 import News from '../src/pages/news.astro'
 import NewsArticlePage from '../src/pages/news/[slug].astro'
 import InAction from '../src/pages/onosys-in-action.astro'
+import VsOlo from '../src/pages/onosys-vs-olo.astro'
+import DealRegistration from '../src/pages/partner-deal-registration.astro'
+import Partners from '../src/pages/partners.astro'
 import HomeA from '../src/pages/preview/home-a.astro'
 import HomeB from '../src/pages/preview/home-b.astro'
 import HomeC from '../src/pages/preview/home-c.astro'
@@ -47,6 +53,12 @@ const PAGES: { path: string; page: AstroComponentFactory; indexable: boolean; pr
   { path: '/solutions/catering-service-management', page: SolutionsCatering, indexable: true },
   { path: '/solutions/delivery', page: SolutionsDelivery, indexable: true },
   { path: '/solutions/pizza', page: SolutionsPizza, indexable: true },
+  { path: '/partners', page: Partners, indexable: true },
+  { path: '/partner-deal-registration', page: DealRegistration, indexable: true },
+  { path: '/onosys-vs-olo', page: VsOlo, indexable: true },
+  { path: '/landing/onosys-vs-lunchbox', page: VsLunchbox, indexable: true },
+  { path: '/landing/guide-to-online-ordering-and-delivery', page: GuideOrdering, indexable: true },
+  { path: '/landing/6-things-weve-learned-about-online-ordering-after-covid', page: GuideAfterCovid, indexable: true },
   { path: '/preview/home-a', page: HomeA, indexable: false },
   { path: '/preview/home-b', page: HomeB, indexable: false },
   { path: '/preview/home-c', page: HomeC, indexable: false },

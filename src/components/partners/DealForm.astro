@@ -1,0 +1,92 @@
+---
+import '../../styles/components/demo-form.css'
+import { DEAL_BRAND_FIELDS, DEAL_PARTNER_FIELDS } from '../../data/forms'
+import FormFields from '../forms/FormFields.astro'
+
+/**
+ * Partner deal registration in two steps: the partner, then the brand. Prototype only: nothing is sent.
+ * Without JavaScript both steps show and the form checks itself with `required`; with it, one step at a time.
+ */
+const STEPS = ['Your information', 'The brand']
+---
+
+<form class="demo-form demo-form--bare pt-deal" method="post" data-deal-form>
+  <ol class="pt-steps">
+    {
+      STEPS.map((step, i) => (
+        <li class="pt-step-name" aria-current={i === 0 ? 'step' : undefined}>
+          <span>{i + 1}</span>
+          {step}
+        </li>
+      ))
+    }
+  </ol>
+  <fieldset class="pt-step" data-step>
+    <legend class="pt-legend">{STEPS[0]}</legend>
+    <FormFields fields={DEAL_PARTNER_FIELDS} idPrefix="deal" />
+    <div class="demo-submit" data-step-only hidden>
+      <button class="btn btn--moss" type="button" data-next>Next</button>
+    </div>
+  </fieldset>
+  <fieldset class="pt-step" data-step>
+    <legend class="pt-legend">{STEPS[1]}</legend>
+    <FormFields fields={DEAL_BRAND_FIELDS} idPrefix="deal" />
+    <div class="demo-submit pt-step-actions">
+      <button class="btn btn--outline-ink" type="button" data-back data-step-only hidden>Back</button>
+      <button class="btn btn--moss" type="submit">Register the deal</button>
+    </div>
+  </fieldset>
+</form>
+
+<script>
+  import { checkAll, showDone, watchFields } from '../../lib/form-check'
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  // A step leaves in 350 ms and the next comes in over 500 ms (DESIGN.md, changing a view).
+  const OUT_MS = 350
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-deal-form]')) {
+    form.noValidate = true
+    const steps = [...form.querySelectorAll<HTMLFieldSetElement>('[data-step]')]
+    const names = [...form.querySelectorAll<HTMLElement>('.pt-step-name')]
+    const fieldsOf = (step: HTMLElement) => [...step.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-kind]')]
+    watchFields(steps.flatMap(fieldsOf))
+    form.querySelectorAll<HTMLElement>('[data-step-only]').forEach((part) => (part.hidden = false))
+    steps[1].hidden = true
+    let current = 0
+
+    const show = (next: number) => {
+      const leaving = steps[current]
+      const coming = steps[next]
+      current = next
+      names.forEach((name, i) => (i === next ? name.setAttribute('aria-current', 'step') : name.removeAttribute('aria-current')))
+      const swap = () => {
+        leaving.hidden = true
+        leaving.classList.remove('is-leaving')
+        coming.hidden = false
+        coming.classList.add('is-coming')
+        fieldsOf(coming)[0]?.focus({ preventScroll: true })
+      }
+      if (reduced) return swap()
+      leaving.classList.add('is-leaving')
+      setTimeout(swap, OUT_MS)
+    }
+
+    form.querySelector('[data-next]')?.addEventListener('click', () => {
+      if (checkAll(fieldsOf(steps[0]))) show(1)
+    })
+    form.querySelector('[data-back]')?.addEventListener('click', () => show(0))
+    steps.forEach((step) => step.addEventListener('animationend', () => step.classList.remove('is-coming')))
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault()
+      // Enter in a field of the first step means Next.
+      if (current === 0) {
+        if (checkAll(fieldsOf(steps[0]))) show(1)
+        return
+      }
+      if (!checkAll(fieldsOf(steps[1]))) return
+      showDone(form, 'Thanks. Onosys reviews every registration. This is a prototype, so nothing was sent.')
+    })
+  }
+</script>

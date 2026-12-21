@@ -1,0 +1,32 @@
+---
+import giordanos from '../../assets/images/screens/giordanos-ordering-site.png'
+import { LUNCHBOX_POINTS, LUNCHBOX_PDF } from '../../data/compare'
+import Checklist from '../solutions/Checklist.astro'
+import Band from '../ui/Band.astro'
+import Icon from '../ui/Icon.astro'
+import Photo from '../ui/Photo.astro'
+
+/** "Onosys delivers more" on Onosys vs. Lunchbox: a real brand's ordering site in a tray, the four promises beside it. */
+---
+
+<Band tone="paper" class="sl-block">
+  <div class="sl-split">
+    <div class="sl-tray sl-tray--butter" data-reveal="pop">
+      <Photo src={giordanos} alt="Giordano’s ordering site on a laptop and a phone" widths={[552, 1104]} sizes="(max-width: 1023px) 90vw, 552px" pictureClass="sl-screen" />
+    </div>
+    <div class="sl-side">
+      <h2 class="display" data-reveal>Onosys delivers more.</h2>
+      <p class="sl-body" data-reveal>Enterprise brands move beyond rigid templates, with ordering flexible enough for the real complexity of many locations.</p>
+      <div data-reveal>
+        <Checklist items={LUNCHBOX_POINTS} />
+      </div>
+      <p class="sl-caption" data-reveal>Giordano’s ordering site, built on Onosys.</p>
+      <div class="sl-cta" data-reveal>
+        <a class="text-link vs-out" href={LUNCHBOX_PDF}>
+          Download the full comparison (PDF)
+          <Icon name="next" size={18} />
+        </a>
+      </div>
+    </div>
+  </div>
+</Band>

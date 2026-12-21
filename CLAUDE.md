@@ -44,6 +44,9 @@ newer, or 26.3 or newer: Astro and the linters need those (`engines` in `package
 | `/news` | `src/pages/news.astro` | Not in Figma. The live onosys.com's announcements, word for word, in `data/news.ts`, grouped by year; sections in `components/news/`. With `/faq`, listed in `RESOURCE_PAGES`, the header's Resources menu, and shares its first screen (`sections/ResourcesHero`) |
 | `/faq/<slug>`, `/news/<slug>` | `src/pages/faq/[slug].astro`, `src/pages/news/[slug].astro` | Not in Figma. One page per post and announcement (66 and 20), at the live addresses. The text, word for word, is Markdown in `data/articles/`, one file per article: the address is the `slug` in its frontmatter, not the file name (some live addresses break the naming rules). The title, summary and search text are in `data/blog.ts` and `data/news.ts`. Sections in `components/article/`: beside the text, a bar that stays in view (`ArticleAside`: the sections, sharing, a demo) |
 | `/solutions/ordering`, `/solutions/marketplace`, `/solutions/call-center-technology`, `/solutions/catering-service-management`, `/solutions/delivery`, `/solutions/pizza` | `src/pages/solutions/` | Figma section `273:57260` (drawn in the seamless look). Built from `components/solutions/` and `data/solutions.ts`, styles in `pages/solutions.css`. Listed in `SOLUTION_PAGES`, the header's Solutions menu |
+| `/partners`, `/partner-deal-registration` | `src/pages/` | Not in Figma. The live site's partner logos by kind, and the deal registration form (two steps). Built from `components/partners/` and `data/partners.ts`, styles in `pages/partners.css`, with the Solutions pages' parts. Partners is the last item of the Solutions menu, as on the live site |
+| `/onosys-vs-olo`, `/landing/onosys-vs-lunchbox` | `src/pages/`, `src/pages/landing/` | Not in Figma. The live site's comparison pages, unlinked there too (listed in `COMPARE_PAGES`). Built from `components/compare/` and `data/compare.ts`, styles in `pages/compare.css` |
+| `/landing/guide-to-online-ordering-and-delivery`, `/landing/6-things-weve-learned-about-online-ordering-after-covid` | `src/pages/landing/` | Not in Figma. The live site's two guide downloads: a form, then a link to the guide's PDF. Built from `components/guides/`, styles in `pages/guides.css` |
 | `/privacy-policy`, `/terms-and-conditions-of-use`, `/cookie-policy` | `src/pages/` | Not in Figma. The text is Markdown in `src/data/legal/`: Privacy and Terms copied from the live onosys.com, the Cookie Policy written for this site |
 | `/preview/home-a` | `src/pages/preview/home-a.astro` | Homepage A, "Product first" (Figma `202:3`, iteration 2 `241:1710`), in the classic look. The homepage until 2026-12-19. Design preview: `noindex`, not in the sitemap |
 | `/preview/home-b`, `/preview/home-c` | `src/pages/preview/` | Homepages B "Bento" (`202:541`) and C "Editorial" (`202:1099`). Design previews: `noindex`, not in the sitemap, no phone layout. C is not offered in the switcher |
@@ -81,19 +84,24 @@ src/
   layouts/
     BaseLayout.astro  Every page: <head> and SEO, fonts, base styles, page scaling, entrance animations.
   components/
-    <page>/           Sections used by one page: home/, about/, in-action/, careers/, contact/, legal/,
-                      blog/ (the page at /faq), news/, article/ (a Blog post's or an announcement's page).
+    <page>/           Sections used by one page or one group of pages: home/, about/, in-action/, careers/,
+                      contact/, legal/, solutions/, partners/, compare/, guides/, blog/ (the page at /faq),
+                      news/, article/ (a Blog post's or an announcement's page).
     layout/           Site chrome: SiteHeader, NavMenu (the Solutions, Resources and Company menus), SiteFooter,
                       VersionSwitcher, CookieBanner,
                       PageGround (the seamless look's paper: fine grain and a soft light that follows the mouse).
     sections/         Whole sections shared by pages: ClosingBand, ResourcesHero (the Blog and News first screen).
     cards/            Product cards drawn in the design: MenuCard, Ticket, OrderCard, ReadyCard...
-    forms/            DemoForm.
+    forms/            DemoForm (also the guide forms, through its props), FormFields (the fields of a form,
+                      from a list in data/forms.ts), DemoDialog ("Schedule a demo" as a dialog on every page:
+                      BaseLayout renders it, and any link with `data-demo-open` opens it).
     brand/            Logo, Pin, Grain, ShaderGround (the moving mesh gradient, Paper Shaders),
                       TouchGround (the dots on every page's footer island, WebGL; SiteFooter renders it).
     ui/               Small building blocks: Band, Icon, Badge, Food, LogoImage, Photo.
   data/               Content lists, typed: brands.ts (logos, reviews), home.ts (features, news...),
                       solutions.ts (the Solutions pages, with their hero lights in HERO_GLOWS),
+                      partners.ts, compare.ts, guides.ts, forms.ts (the fields of every form),
+                      dishes.ts (the sample dishes' photos and crops, for every card that lists them),
                       blog.ts and news.ts (the live onosys.com's blog posts and announcements),
                       articles.ts (loads their text: Markdown in articles/blog/ and articles/news/).
                       legal/: the Privacy Policy, the Terms and the Cookie Policy, in Markdown.
@@ -102,7 +110,9 @@ src/
   lib/                Helpers: seo.ts (structured data), images.ts (photo formats and quality), style.ts,
                       paths.ts, motion.ts (stagger, step), icons.ts, money.ts (prices and totals),
                       pin.ts (the logo's shape, shared by Pin and TouchGround), version.ts (site versions),
-                      ids.ts (ids unique on the page, for SVG masks), articles.ts (dates, photos in an article's text).
+                      ids.ts (ids unique on the page, for SVG masks), articles.ts (dates, photos in an article's text),
+                      form-check.ts (the forms' checks and thank-you), dialog.ts (a dialog that closes softly;
+                      its look is styles/components/dialog.css).
   styles/
     tokens.css        Brand tokens: colours, fonts, easing, shadows.
     base.css          Reset, layout, type, buttons, entrance motion, phone scaling helpers.
@@ -145,7 +155,9 @@ Where a new piece goes:
 Never name a file after its position or a guess (`img_1.jpg`, `g_burger.jpg`, `action_2.jpg`, `Section3`).
 
 Class prefixes: homepages A and D and shared components have none. About `.ab-`, In action `.ia-`, Careers `.cr-`,
-Contact `.ct-`, the Solutions pages `.sl-`, the legal pages `.lg-`, Blog `.bl-`, News `.nw-`, an article `.ar-`, 404 `.nf-`, preview B `.hb-`, preview C `.hc-`. Homepage D has no
+Contact `.ct-`, the Solutions pages `.sl-`, Partners and deal registration `.pt-`, the comparison pages `.vs-`,
+the guide pages `.gd-`, the legal pages `.lg-`, Blog `.bl-`, News `.nw-`, an article `.ar-`, 404 `.nf-`, preview B
+`.hb-`, preview C `.hc-`. Homepage D has no
 stylesheet of its own (it is A's sections in `seamless.css`). A new
 page gets a new two-letter prefix.
 
@@ -475,7 +487,16 @@ typing them.
 
 ## Not real yet
 
-- The demo form sends nothing: it shows a thank-you message. It needs an endpoint before launch.
+- No form sends anything: the demo form, the deal registration and the two guide forms show a thank-you
+  message. Each needs an endpoint before launch (on the live site they are HubSpot forms).
+- The deal registration's second step ("The brand": brand, contact, phone, locations, notes) is a guess: the
+  live form only shows its first step until it is filled in, and nothing was sent to it to see the second.
+  Onosys should give the real fields.
+- The guide forms link to the guides' PDFs on the live site (`landing.onosys.com/hubfs/...`), and the Lunchbox
+  page to its comparison PDF on HubSpot. They break if Onosys moves those files.
+- The comparison pages keep the live site's claims about Olo and Lunchbox word for word. Onosys must confirm
+  them before launch: `docs/03-olo.md` found two of the Olo claims contradicted ("the same look for everyone",
+  "legacy components"). The partner logos are the live site's files, trimmed, not official brand files.
 - LinkedIn on About goes nowhere.
 - The Cookie Policy is a draft written for this site, from the cookies Google Analytics and HubSpot document.
   A lawyer must approve it before launch, and whether changing the cookie choice is easy enough: it is the
@@ -493,6 +514,10 @@ typing them.
   screens, the Pizza page's five pizza photos and the marketplace and delivery logos are the live onosys.com's
   files, not official brand files. The 15 to 20% marketplace cut on Catering and Pizza is Onosys's own claim, from
   the live site.
+- AI on the homepage: the headline "AI-powered ordering. Human-first hospitality.", the "AI suggestion" card
+  beside All locations (raise Elm Street's lead time, approved), and the "With Onosys AI:" lines (`AiNote`) in
+  the Solutions intro, under each Solutions card and in the Demand and capacity story (Figma 356:5780) describe
+  AI features Onosys does not have yet. Onosys must confirm them, or they go, before launch.
 - Sample content: the brand "Fennel & Fire" (with every number in the homepage's app screens, devices and
   feature stories), two of the three Careers roles, and the reworded reviews.
 - Homepage A's first screen (the app window and the guest's phone) and its six feature stories are code
@@ -506,7 +531,8 @@ typing them.
   sites without a click. Three links still go to the Webflow site and break when it closes: the Pizza Ranch and Rudy's
   case study PDFs (on `cdn.prod.website-files.com`) and `/landing/6-things-weve-learned-about-online-ordering-after-covid`.
   The Blog cards keep the live order, which gives no dates, and the Blog's own pages show no date either, like the
-  live ones. The covers are the live ones, in one 16:9 frame (the live ones run from 1:1 to 1.9:1). Where a live
+  live ones. The covers are the live ones, in one 16:9 frame (the live ones run from 1:1 to 1.9:1), except ten
+  AI-generated ones, replaced with Unsplash photos (free license), one shoot per post. Where a live
   cover is a video's YouTube thumbnail at 320 px, the same thumbnail is here at its largest, from YouTube; and
   "How Does a Restaurant Brand Enable Delivery" shows its own video's thumbnail, where the live page shows another
   video's. The "drive-by ORDER" cover exists only at 320 px.

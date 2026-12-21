@@ -6,12 +6,13 @@ import DemoForm from '../forms/DemoForm.astro'
 import Band from '../ui/Band.astro'
 import ContactLinks from './ContactLinks.astro'
 
-/** The demo form on its moss band, at the end of the homepages and the Solutions pages. */
+/** The demo form on its moss band, at the end of the homepages, the Solutions pages and the comparison pages. */
 interface Props {
   title?: string
+  text?: string
 }
 
-const { title = 'See it with your own menu.' } = Astro.props
+const { title = 'See it with your own menu.', text = 'Tell us about your brand. We will show you Onosys set up for it.' } = Astro.props
 ---
 
 <Band tone="moss" id="demo">
@@ -19,7 +20,7 @@ const { title = 'See it with your own menu.' } = Astro.props
   <div class="demo-row">
     <div class="demo-copy" data-reveal>
       <h2 class="display display--64 on-dark">{title}</h2>
-      <p>Tell us about your brand. We will show you Onosys set up for it.</p>
+      <p>{text}</p>
       <ContactLinks />
     </div>
     <DemoForm style={stagger(1)} />

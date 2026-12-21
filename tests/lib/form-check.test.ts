@@ -21,3 +21,10 @@ describe('fieldProblem', () => {
     for (const phone of ['123-4567', 'call me', '1234567890123456']) expect(fieldProblem('tel', phone, 'x'), phone).toMatch(/area code/)
   })
 })
+
+describe('fieldProblem, counts', () => {
+  test('a count of locations is a whole number, with or without a thousands comma', () => {
+    for (const count of ['1', '42', '1500', '1,500', ' 220 ']) expect(fieldProblem('count', count, 'x'), count).toBe('')
+    for (const count of ['0', '4.5', 'forty', '-3', '1,50', '12 locations']) expect(fieldProblem('count', count, 'x'), count).toMatch(/whole number/)
+  })
+})

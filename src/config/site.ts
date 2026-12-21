@@ -57,7 +57,17 @@ export const SOLUTION_PAGES = [
   { path: '/solutions/catering-service-management', label: 'Catering', icon: 'cloche' },
   { path: '/solutions/delivery', label: 'Delivery', icon: 'truck' },
   { path: '/solutions/pizza', label: 'Pizza', icon: 'pizza' },
+  { path: '/partners', label: 'Partners & integrations', icon: 'plug' },
 ] satisfies MenuPage[]
+
+/**
+ * The comparison pages, at the live onosys.com's addresses. No menu links to them (the live site doesn't either):
+ * sales sends them, and search finds them.
+ */
+export const COMPARE_PAGES = [
+  { path: '/onosys-vs-olo', rival: 'Olo' },
+  { path: '/landing/onosys-vs-lunchbox', rival: 'Lunchbox' },
+]
 
 /**
  * The legal pages, linked from the footer. Their text is in src/data/legal/: Privacy and Terms copied from the
@@ -110,9 +120,9 @@ export function isHomePath(path: string): boolean {
 
 /**
  * Where "Schedule a demo" goes from the page at `path`, in the header and the footer: the form at the end of the
- * page on the homepages and the Solutions pages, Contact us elsewhere.
+ * page on the homepages, the Solutions pages and the comparison pages, Contact us elsewhere.
  */
 export function demoHref(path: string): string {
-  const endsInDemo = isHomePath(path) || SOLUTION_PAGES.some((page) => page.path === path)
+  const endsInDemo = isHomePath(path) || [...SOLUTION_PAGES, ...COMPARE_PAGES].some((page) => page.path === path)
   return endsInDemo ? `${path}#demo` : '/contact-us'
 }

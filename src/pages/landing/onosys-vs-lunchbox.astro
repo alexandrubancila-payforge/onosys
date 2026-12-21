@@ -1,0 +1,29 @@
+---
+// The homepage's stylesheet for "Trusted by", the Solutions one for the first screen and the tray.
+import '../../styles/pages/home.css'
+import '../../styles/pages/solutions.css'
+import '../../styles/pages/compare.css'
+import CompareTable from '../../components/compare/CompareTable.astro'
+import DeliversMore from '../../components/compare/DeliversMore.astro'
+import LunchboxHero from '../../components/compare/LunchboxHero.astro'
+import DemoSection from '../../components/home/DemoSection.astro'
+import TrustedBrands from '../../components/home/TrustedBrands.astro'
+import SiteFooter from '../../components/layout/SiteFooter.astro'
+import { LUNCHBOX_ROWS } from '../../data/compare'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Onosys vs. Lunchbox: guest ordering compared | Onosys"
+  description="See how Onosys and Lunchbox compare across the guest ordering experience: speed, menus, carts, upsells, promotions, multi-concept support and payments."
+  breadcrumb="Onosys vs. Lunchbox"
+>
+  <LunchboxHero />
+  <main>
+    <DeliversMore />
+    <CompareTable title="Side by side." lead="How the two compare across the guest ordering experience." rival="Lunchbox" rows={LUNCHBOX_ROWS} areaLabel="Experience" />
+    <TrustedBrands />
+    <DemoSection title="Let’s build ordering your guests enjoy using." />
+  </main>
+  <SiteFooter />
+</BaseLayout>

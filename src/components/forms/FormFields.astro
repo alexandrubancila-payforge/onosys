@@ -1,0 +1,43 @@
+---
+import type { FormField } from '../../data/forms'
+
+/**
+ * The fields of a form, two to a row, each with its label above and its message below. The checks in
+ * lib/form-check.ts read `data-kind` and `data-missing`; a field without `missing` may stay empty.
+ */
+interface Props {
+  fields: FormField[]
+  /** Starts the ids of the error messages, so two forms on one page never share one. */
+  idPrefix: string
+}
+
+const { fields, idPrefix } = Astro.props
+
+const INPUT_TYPE = { text: 'text', email: 'email', tel: 'tel', count: 'text', long: 'text' } as const
+const MAX_LENGTH = { text: 120, email: 254, tel: 30, count: 7, long: 1000 }
+---
+
+{
+  fields.map((field) => {
+    const kind = field.type ?? 'text'
+    const shared = {
+      name: field.name,
+      autocomplete: field.autocomplete,
+      placeholder: field.placeholder,
+      maxlength: MAX_LENGTH[kind],
+      required: field.missing !== undefined,
+      'aria-describedby': `${idPrefix}-${field.name}-error`,
+      'data-kind': kind,
+      'data-missing': field.missing,
+    }
+    return (
+      <div class:list={['field', { 'field--wide': field.wide }]}>
+        <label>
+          <span>{field.label}</span>
+          {kind === 'long' ? <textarea rows="3" {...shared} /> : <input type={INPUT_TYPE[kind]} inputmode={kind === 'count' ? 'numeric' : undefined} {...shared} />}
+        </label>
+        <p class="field-error" id={`${idPrefix}-${field.name}-error`} />
+      </div>
+    )
+  })
+}

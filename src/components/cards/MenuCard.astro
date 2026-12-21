@@ -1,8 +1,6 @@
 ---
 import '../../styles/components/cards.css'
-import pepperoni from '../../assets/images/food/pepperoni-pizza.jpg'
-import burger from '../../assets/images/food/smash-burger.jpg'
-import ramen from '../../assets/images/food/tonkotsu-ramen.jpg'
+import { DISHES } from '../../data/dishes'
 import Food from '../ui/Food.astro'
 
 /** Ordering menu of the sample brand Fennel & Fire. */
@@ -13,9 +11,9 @@ interface Props {
 const { width } = Astro.props
 
 const ITEMS = [
-  { image: pepperoni, name: 'Pepperoni, 14 in', detail: 'Left half extra cheese', price: '$16.00', position: '47% 50%', zoom: '122%' },
-  { image: burger, name: 'Double smash burger', detail: 'With crinkle fries', price: '$11.50', position: '42% 62%', zoom: '210%' },
-  { image: ramen, name: 'Tonkotsu ramen', detail: 'Soft egg, nori', price: '$13.00', position: '46% 52%', zoom: '118%' },
+  { name: 'Pepperoni, 14 in', detail: 'Left half extra cheese', price: '$16.00', ...DISHES.pepperoni },
+  { name: 'Double smash burger', detail: 'With crinkle fries', price: '$11.50', ...DISHES.burger },
+  { name: 'Tonkotsu ramen', detail: 'Soft egg, nori', price: '$13.00', ...DISHES.ramen },
 ]
 ---
 

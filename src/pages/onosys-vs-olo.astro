@@ -1,0 +1,37 @@
+---
+// The homepage's stylesheet for "Great product. Better people." and "Trusted by", the Solutions one for the first screen and the cards.
+import '../styles/pages/home.css'
+import '../styles/pages/solutions.css'
+import '../styles/pages/compare.css'
+import CompareTable from '../components/compare/CompareTable.astro'
+import OloHero from '../components/compare/OloHero.astro'
+import OloVisual from '../components/compare/OloVisual.astro'
+import DemoSection from '../components/home/DemoSection.astro'
+import PeopleSection from '../components/home/PeopleSection.astro'
+import TrustedBrands from '../components/home/TrustedBrands.astro'
+import SiteFooter from '../components/layout/SiteFooter.astro'
+import FeatureGrid from '../components/solutions/FeatureGrid.astro'
+import { OLO_DIFFERENCES, OLO_ROWS } from '../data/compare'
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Onosys vs. Olo: online ordering compared | Onosys"
+  description="Compare Onosys and Olo on ownership, branding, architecture, service, pricing and launch time. Switch in 3 to 6 weeks, with no payment lock-in."
+  breadcrumb="Onosys vs. Olo"
+>
+  <OloHero />
+  <main>
+    <FeatureGrid
+      title="Key differentiators."
+      lead="You built your brand to stand out, not blend in. Onosys does what Olo does, with faster support, better customization and pricing that makes sense."
+      features={OLO_DIFFERENCES}
+      visual={OloVisual}
+    />
+    <CompareTable title="Side by side." lead="Where Onosys and Olo differ, category by category." rival="Olo" rows={OLO_ROWS} />
+    <PeopleSection />
+    <TrustedBrands />
+    <DemoSection title="Ready to own your digital ordering?" text="Let’s talk about moving from Olo to Onosys: faster, with less risk, at a fraction of the cost." />
+  </main>
+  <SiteFooter />
+</BaseLayout>

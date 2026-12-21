@@ -1,0 +1,448 @@
+/* Partners (/partners) and Partner deal registration (/partner-deal-registration). Not in Figma: built from the
+   Solutions pages' parts (solutions.css) and Contact us's first screen, in the seamless look, 1440 wide. */
+
+@layer pages {
+  /* ---------- Partners, first screen: Onosys joined to one partner of each kind ---------- */
+
+  /* The hub's own layer, the size of the 1440 frame, so the script can watch it come into view. It lies over the
+     header, so it must not catch clicks (the logo and menu could not be clicked): nothing in it is interactive,
+     and its children inherit pointer-events. */
+  .pt-hub {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1440px;
+    height: 760px;
+    pointer-events: none;
+  }
+  .pt-hub-lines {
+    position: absolute;
+    inset: 0;
+  }
+  .pt-hub-lines line {
+    stroke: color-mix(in srgb, var(--paper) 45%, transparent);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 6;
+  }
+  /* The links flow out from Onosys to every partner, slowly and without end (Daniel, 2026-12-21): one dash step
+     (10 px) a second, at an even speed. Only while the hub is on screen (PartnersHero sets data-running), and never
+     under reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .pt-hub[data-running] .pt-hub-lines line {
+      animation: pt-flow 1s linear infinite;
+    }
+  }
+  @keyframes pt-flow {
+    to {
+      stroke-dashoffset: -10;
+    }
+  }
+  .pt-hub-tile {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 168px;
+    height: 88px;
+    border-radius: 18px;
+    background: var(--white);
+    box-shadow: var(--shadow-float);
+  }
+  .pt-hub-tile span {
+    font: 600 12px/16px var(--font-text);
+    color: var(--slate);
+  }
+  /* A tile's partners, stacked; one shows at a time. The one leaving fades in 0.35 s, the next comes in over 0.55 s
+     once it has gone, rising a little, so two logos are never half-lit together (DESIGN.md, Motion). */
+  .pt-hub-faces {
+    display: grid;
+    place-items: center;
+  }
+  .pt-hub-face {
+    display: flex;
+    flex-direction: column;
+    grid-area: 1 / 1;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 6px;
+    transition:
+      opacity 350ms var(--ease-out),
+      visibility 0s 350ms,
+      translate 0s 350ms;
+  }
+  .pt-hub-face[data-on] {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition:
+      opacity 550ms var(--ease-out) 300ms,
+      visibility 0s 300ms,
+      translate 550ms var(--ease-out) 300ms;
+  }
+  /* The dot that runs from Onosys to a tile: crisp butter, no glow. Under the tiles and the centre. */
+  .pt-hub-pulse {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--butter);
+    opacity: 0;
+  }
+  .pt-hub-core {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 180px;
+    height: 76px;
+    border-radius: 20px;
+    background: var(--paper);
+    box-shadow: var(--shadow-card);
+    font: 800 28px/1 var(--font-head);
+    letter-spacing: -0.03em;
+    color: var(--moss);
+  }
+
+  /* ---------- Partners, the logos by kind ---------- */
+
+  .pt-group {
+    margin-top: 72px;
+  }
+  .pt-group-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  /* The count beside a group's name: white with a fine border, like the logo tiles below it (Daniel, 2026-12-21:
+     oat blended into the page, mint was not it) */
+  .pt-count {
+    border: 1px solid var(--rule);
+    background: var(--white);
+    color: var(--ink);
+  }
+  .pt-logos {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* The logo files have white grounds, so the tiles are white */
+  .pt-logo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-width: 0;
+    height: 120px;
+    padding: 16px;
+    border-radius: 24px;
+    background: var(--white);
+    box-shadow: var(--shadow-tile);
+  }
+  .pt-logos--roles .pt-logo {
+    height: 156px;
+  }
+  .pt-role {
+    font: 500 13px/18px var(--font-text);
+    color: var(--slate);
+    text-align: center;
+  }
+  .pt-soon {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    height: 24px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  /* ---------- Partners, "Bring us a deal" ---------- */
+
+  /* A neutral oat tray: the photo in a circle, one approved registration floating over its lower left */
+  .sl-tray.pt-deal-tray {
+    display: block;
+    background: var(--oat);
+  }
+  .pt-deal-photo {
+    position: absolute;
+    right: 48px;
+    top: 44px;
+    display: block;
+    width: 380px;
+    height: 380px;
+    overflow: hidden;
+    border-radius: 50%;
+  }
+  .pt-deal-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pt-deal-tag {
+    left: 24px;
+    top: -14px;
+  }
+  .pt-deal-card {
+    position: absolute;
+    left: 40px;
+    bottom: 48px;
+    width: 300px;
+    padding: 24px 28px;
+    border-radius: 24px;
+    background: var(--white);
+    box-shadow: var(--shadow-card);
+    font: 400 15px/22px var(--font-text);
+    color: var(--ink);
+  }
+  .pt-deal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .pt-deal-head .sl-strong {
+    font-size: 18px;
+  }
+  /* In a row the status sits at the end, not right after the label */
+  :is(.pt-deal-head, .pt-rows .sl-row) .status {
+    flex: none;
+  }
+  .pt-deal-card .sl-row {
+    min-height: 44px;
+  }
+
+  /* ---------- Partner deal registration, first screen: words left, the form on a white card ---------- */
+
+  .pt-first .wrap {
+    padding: 0 0 96px;
+  }
+  .pt-first :where(a):focus-visible {
+    outline-color: var(--butter);
+  }
+  .pt-first-glow {
+    position: absolute;
+    z-index: -1;
+    left: 120px;
+    bottom: -380px;
+    width: 680px;
+    height: 680px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--deep) 70%, transparent), transparent);
+  }
+  .pt-first-row {
+    display: grid;
+    grid-template-columns: 1fr 600px;
+    gap: 64px;
+    align-items: start;
+    padding: 40px 96px 0;
+  }
+  .pt-first-copy {
+    padding-top: 32px;
+  }
+  .pt-first-copy h1 {
+    margin-top: 16px;
+  }
+  .pt-first-lead {
+    max-width: 520px;
+    margin: 24px 0 36px;
+    font: 400 20px/30px var(--font-text);
+    color: var(--paper);
+    opacity: 0.92;
+  }
+  .pt-form-card {
+    padding: 48px;
+    border-radius: 32px;
+    background: var(--white);
+  }
+  .pt-form-title {
+    font: 800 44px/1 var(--font-head);
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  /* The two steps: names on top, one set of fields at a time */
+  .pt-steps {
+    display: flex;
+    gap: 24px;
+    width: 100%;
+    margin: 20px 0 12px;
+    padding: 0;
+    list-style: none;
+  }
+  .pt-step-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 600 14px/20px var(--font-text);
+    color: var(--slate);
+    transition: color 300ms ease;
+  }
+  .pt-step-name span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+    font-size: 13px;
+    transition:
+      background-color 300ms ease,
+      border-color 300ms ease,
+      color 300ms ease;
+  }
+  .pt-step-name[aria-current='step'] {
+    color: var(--ink);
+  }
+  .pt-step-name[aria-current='step'] span {
+    border-color: var(--moss);
+    background: var(--moss);
+    color: var(--paper);
+  }
+  .pt-step {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .pt-step[hidden] {
+    display: none;
+  }
+  .pt-legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 4px;
+    font: 700 20px/28px var(--font-head);
+    color: var(--ink);
+  }
+  .pt-step-actions {
+    display: flex;
+    gap: 12px;
+  }
+  .pt-step.is-leaving {
+    opacity: 0;
+    transition: opacity 350ms ease;
+  }
+  .pt-step.is-coming {
+    animation: rise 500ms var(--ease-out) backwards;
+  }
+
+  /* ---------- Partner deal registration, below the first screen ---------- */
+
+  .pt-progress {
+    height: 8px;
+    margin-top: 12px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--oat);
+  }
+  /* Month 2 of 6 */
+  .pt-progress i {
+    display: block;
+    width: 33%;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--moss);
+  }
+  .pt-terms .wrap {
+    padding-bottom: 128px;
+  }
+  .pt-terms-text {
+    max-width: 840px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pt-step.is-coming {
+      animation: fade 200ms ease backwards;
+    }
+  }
+
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). */
+  @container page (max-width: 1023px) {
+    .pt-hub-art {
+      --art-x: 690px;
+      --art-y: 100px;
+      --art-w: 700px;
+      --art-h: 590px;
+    }
+
+    .pt-group {
+      margin-top: 48px;
+    }
+    .pt-logos {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .pt-logo,
+    .pt-logos--roles .pt-logo {
+      height: auto;
+      min-height: 104px;
+      padding: 16px 12px;
+      border-radius: 20px;
+    }
+    .sl-tray.pt-deal-tray {
+      height: 420px;
+    }
+    .pt-deal-photo {
+      right: 20px;
+      top: 24px;
+      width: 260px;
+      height: 260px;
+    }
+    .pt-deal-card {
+      left: 16px;
+      bottom: 20px;
+      width: min(290px, calc(100% - 32px));
+      padding: 20px;
+    }
+
+    .pt-first .wrap {
+      padding-bottom: 12px;
+    }
+    .pt-first-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+      padding: 8px 12px 0;
+    }
+    .pt-first-copy {
+      padding: 16px 8px 0;
+    }
+    .pt-first-lead {
+      font-size: 18px;
+      line-height: 27px;
+    }
+    .pt-form-card {
+      padding: 36px 20px 28px;
+      border-radius: 24px;
+    }
+    .pt-form-title {
+      font-size: 34px;
+    }
+    .pt-step-actions .btn {
+      flex: 1;
+      justify-content: center;
+    }
+    .pt-terms .wrap {
+      padding-bottom: 72px;
+    }
+  }
+
+  @container page (min-width: 640px) and (max-width: 1023px) {
+    .pt-logos {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+}

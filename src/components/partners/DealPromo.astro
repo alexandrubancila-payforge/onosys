@@ -1,0 +1,48 @@
+---
+import '../../styles/components/cards.css'
+import manager from '../../assets/images/people/manager-with-tablet.jpg'
+import { FINE_QUALITY } from '../../lib/images'
+import { withBase } from '../../lib/paths'
+import Band from '../ui/Band.astro'
+import Photo from '../ui/Photo.astro'
+
+/**
+ * On Partners: partners who bring Onosys a deal register it. The picture: a restaurant manager in a circle on a
+ * neutral oat tray, and one approved registration floating over it.
+ */
+const ROWS = [
+  ['Restaurant brand', 'Fennel & Fire'],
+  ['Locations', '42'],
+  ['Valid until', 'Jun 21, 2027'],
+]
+---
+
+<Band tone="paper" class="sl-block">
+  <div class="sl-split">
+    <div class="sl-tray pt-deal-tray" data-reveal="pop" aria-hidden="true">
+      <Photo src={manager} alt="" widths={[380, 640]} sizes="380px" quality={FINE_QUALITY} pictureClass="pt-deal-photo" />
+      <div class="pt-deal-card">
+        <span class="badge sl-tag sl-tag--butter pt-deal-tag">Partner deal</span>
+        <div class="pt-deal-head">
+          <p class="sl-strong">Deal #1042</p>
+          <span class="status">Approved</span>
+        </div>
+        {
+          ROWS.map(([label, value]) => (
+            <div class="sl-row">
+              <span class="sl-note">{label}</span>
+              <span>{value}</span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+    <div class="sl-side">
+      <h2 class="display" data-reveal>Bring us a deal.</h2>
+      <p class="sl-body" data-reveal>Our deal registration program recognizes and rewards partners who bring new opportunities to Onosys. Register a qualified sales opportunity or referral in two steps.</p>
+      <div class="sl-cta" data-reveal>
+        <a class="btn btn--moss" href={withBase('/partner-deal-registration')}>Register a deal</a>
+      </div>
+    </div>
+  </div>
+</Band>
