@@ -29,7 +29,8 @@ A release (`dev` into `main`) is opened only when the reviewer asks for one, wit
    quotes and semicolons by itself. Never silence a lint rule in the code to get it through. Then
    `npm run test:phone`: no page may scroll sideways on phones and tablets (GitHub runs it too).
 2. Look at every page the change touches, at 1440 wide and at 390 wide, with the dev server
-   (`npm run dev`). No sideways scroll on the phone. Take a screenshot of each at both widths.
+   (`npm run dev`). No sideways scroll on the phone. Take a screenshot of each at both widths. Then run the
+   `mobile-check` agent on those pages (phones and tablets, 360 to 1023 wide) and fix what it finds.
 3. Run the `code-reviewer` agent and fix what it finds.
 4. If a page's text, headings, images, links or SEO changed, run `npm run build` then the `seo-auditor`
    agent, and fix what it finds.
