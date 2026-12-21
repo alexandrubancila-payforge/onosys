@@ -39,9 +39,9 @@ newer, or 26.3 or newer: Astro and the linters need those (`engines` in `package
 | `/onosys-in-action` | `src/pages/onosys-in-action.astro` | Figma `202:2289` |
 | `/careers` | `src/pages/careers.astro` | Figma `202:2520` |
 | `/contact-us` | `src/pages/contact-us.astro` | Figma `202:2853` |
-| `/faq` | `src/pages/faq.astro` | The blog: the live onosys.com keeps it at `/faq` (its first posts answered common questions). Not in Figma. Every post's title and summary, word for word, in `data/blog.ts`; sections in `components/blog/`. Each card opens the post's page |
+| `/faq` | `src/pages/faq.astro` | The blog: the live onosys.com keeps it at `/faq` (its first posts answered common questions). Not in Figma. Every post's title and summary, word for word, in `data/blog.ts`; sections in `components/blog/`. Each card shows the post's cover (`cover` in `data/blog.ts`) and opens the post's page |
 | `/news` | `src/pages/news.astro` | Not in Figma. The live onosys.com's announcements, word for word, in `data/news.ts`, grouped by year; sections in `components/news/`. With `/faq`, listed in `RESOURCE_PAGES`, the header's Resources menu, and shares its first screen (`sections/ResourcesHero`) |
-| `/faq/<slug>`, `/news/<slug>` | `src/pages/faq/[slug].astro`, `src/pages/news/[slug].astro` | Not in Figma. One page per post and announcement (66 and 20), at the live addresses. The text, word for word, is Markdown in `data/articles/`, one file per article: the address is the `slug` in its frontmatter, not the file name (some live addresses break the naming rules). The title, summary and search text are in `data/blog.ts` and `data/news.ts`. Sections in `components/article/` |
+| `/faq/<slug>`, `/news/<slug>` | `src/pages/faq/[slug].astro`, `src/pages/news/[slug].astro` | Not in Figma. One page per post and announcement (66 and 20), at the live addresses. The text, word for word, is Markdown in `data/articles/`, one file per article: the address is the `slug` in its frontmatter, not the file name (some live addresses break the naming rules). The title, summary and search text are in `data/blog.ts` and `data/news.ts`. Sections in `components/article/`: beside the text, a bar that stays in view (`ArticleAside`: the sections, sharing, a demo) |
 | `/solutions/ordering`, `/solutions/marketplace`, `/solutions/call-center-technology`, `/solutions/catering-service-management`, `/solutions/delivery`, `/solutions/pizza` | `src/pages/solutions/` | Figma section `273:57260` (drawn in the seamless look). Built from `components/solutions/` and `data/solutions.ts`, styles in `pages/solutions.css`. Listed in `SOLUTION_PAGES`, the header's Solutions menu |
 | `/privacy-policy`, `/terms-and-conditions-of-use`, `/cookie-policy` | `src/pages/` | Not in Figma. The text is Markdown in `src/data/legal/`: Privacy and Terms copied from the live onosys.com, the Cookie Policy written for this site |
 | `/preview/home-a` | `src/pages/preview/home-a.astro` | Homepage A, "Product first" (Figma `202:3`, iteration 2 `241:1710`), in the classic look. The homepage until 2026-12-19. Design preview: `noindex`, not in the sitemap |
@@ -110,7 +110,7 @@ src/
     pages/            One stylesheet per page.
   assets/images/      Pictures, optimised at build: food/, people/, team/, cases/, logos/ (trusted/, reviews/,
                       marketplaces/, delivery/), screens/ (the live onosys.com's screens), articles/ (the Blog's and
-                      News's pictures, from the live onosys.com), textures/.
+                      News's pictures, from the live onosys.com; covers/, the Blog's), textures/.
 public/               Files served as they are, at fixed URLs: favicon, touch icon, logo.png, social card.
 tests/                Vitest: lib/, components/, pages, conventions, data, hooks (see Tests).
 .github/              The pull request template, dependabot.yml, and the workflows: pages.yml (GitHub
@@ -229,6 +229,7 @@ SSIM 0.99 or more against the original, so the loss can't be seen. Don't lower t
 - A photo in an article's Markdown (`data/articles/`): a paragraph of its own,
   `![What it shows](photo:articles/file.jpg)`, with `"small"` after the file for a portrait beside the text.
   `ArticleText` draws it with `Photo`; Markdown alone would make neither AVIF nor the measured qualities.
+- A Blog post's cover: `articles/covers/<the post's Markdown file name>.jpg`, as `cover` in `data/blog.ts`.
 - Tiling textures (`textures/grain.webp`) are the one exception: stored in their final format, linked
   from CSS.
 - `public/` is only for files that need a fixed URL.
@@ -238,7 +239,7 @@ SSIM 0.99 or more against the original, so the loss can't be seen. Don't lower t
 
 - **Scripts.** Interactive behaviour is a `<script>` in the component that needs it, in TypeScript. Astro
   bundles it and runs it once per page, so it must find every copy of the component by its `data-`
-  attribute. See `SiteHeader` (phone menu), `NavMenu`, `RoleCard` and `DemoForm`.
+  attribute. See `SiteHeader` (phone menu), `NavMenu`, `RoleCard`, `DemoForm` and `ArticleAside`.
 - **Entrances.** Put `data-reveal` on an element (or `data-reveal="pop"`, `"turn"`, `"drop"`,
   `"surface"`), plus `style={stagger(i)}` for its place in a stagger. BaseLayout adds `.is-in` when it
   scrolls into view. Elements are only hidden once `.js` is on `<html>`, so the page reads without
@@ -500,8 +501,11 @@ typing them.
   The videos the live articles embed (24 on YouTube, one on Vimeo) are links here, so nothing loads from those
   sites without a click. Three links still go to the Webflow site and break when it closes: the Pizza Ranch and Rudy's
   case study PDFs (on `cdn.prod.website-files.com`) and `/landing/6-things-weve-learned-about-online-ordering-after-covid`.
-  The Blog cards are text only (the live covers were not copied) and keep the live order, which gives no dates;
-  the Blog's own pages show no date either, like the live ones.
+  The Blog cards keep the live order, which gives no dates, and the Blog's own pages show no date either, like the
+  live ones. The covers are the live ones, in one 16:9 frame (the live ones run from 1:1 to 1.9:1). Where a live
+  cover is a video's YouTube thumbnail at 320 px, the same thumbnail is here at its largest, from YouTube; and
+  "How Does a Restaurant Brand Enable Delivery" shows its own video's thumbnail, where the live page shows another
+  video's. The "drive-by ORDER" cover exists only at 320 px.
 - Link previews (Slack, LinkedIn) show no picture yet: the social card's address is on www.onosys.com,
   which still serves the Webflow site.
 

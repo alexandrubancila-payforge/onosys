@@ -38,7 +38,17 @@ export function articleText(texts: Map<string, ArticleText>, slug: string): Arti
   return text
 }
 
-const photos = import.meta.glob<ImageMetadata>('../assets/images/articles/*.{jpg,png}', { eager: true, import: 'default' })
+const photos = import.meta.glob<ImageMetadata>('../assets/images/articles/**/*.{jpg,png}', { eager: true, import: 'default' })
 
-/** The articles' photos, by the path their Markdown gives: "articles/pizza-ranch-restaurant.jpg". */
+/**
+ * The articles' photos, by the path their Markdown gives ("articles/pizza-ranch-restaurant.jpg"), and the Blog's
+ * covers, by the path in blog.ts ("articles/covers/<file>.jpg").
+ */
 export const ARTICLE_PHOTOS = new Map(Object.entries(photos).map(([path, image]) => [path.replace('../assets/images/', ''), image]))
+
+/** A picture from ARTICLE_PHOTOS, or a build error that names the missing file. */
+export function articlePhoto(path: string): ImageMetadata {
+  const image = ARTICLE_PHOTOS.get(path)
+  if (!image) throw new Error(`An article or a Blog card shows a picture that is not in src/assets/images/: ${path}`)
+  return image
+}

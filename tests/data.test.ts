@@ -120,6 +120,15 @@ describe('articles', () => {
       }
     }
   })
+
+  test('every Blog post has a cover of its own, among the pictures in assets/images/articles/covers/', () => {
+    const covers = BLOG_POSTS.map((post) => post.cover)
+    for (const cover of covers) {
+      expect(cover).toMatch(/^articles\/covers\/[a-z0-9]+(-[a-z0-9]+)*\.jpg$/)
+      expect(ARTICLE_PHOTOS.has(cover), cover).toBe(true)
+    }
+    expect(new Set(covers).size).toBe(covers.length)
+  })
 })
 
 describe('robots.txt', () => {

@@ -1,0 +1,135 @@
+---
+import type { MarkdownHeading } from 'astro'
+import { CONTACT, SITE } from '../../config/site'
+import { articlePath, type ArticleKind } from '../../data/articles'
+import { withBase } from '../../lib/paths'
+import Icon from '../ui/Icon.astro'
+
+/**
+ * The bar beside an article's text, kept in view while it scrolls: the article's sections, with the one being read
+ * marked; ways to share it; and a demo. On phones only the sharing shows, under the text.
+ */
+interface Props {
+  kind: ArticleKind
+  slug: string
+  title: string
+  /** The headings of the article's Markdown (getHeadings()). Its sections are listed from two up. */
+  headings: MarkdownHeading[]
+  /** How long the article takes to read, in minutes. */
+  minutes: number
+}
+
+const { kind, slug, title, headings, minutes } = Astro.props
+const sections = headings.filter((heading) => heading.depth === 2)
+const listed = sections.length >= 2
+// Shared links name the article's address on www.onosys.com, like its canonical.
+const url = new URL(articlePath(kind, slug), SITE.url).href
+const share = {
+  linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+  email: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`,
+}
+const readTime = `${minutes} min read`
+---
+
+<aside class="ar-aside" aria-label="About this article">
+  {
+    listed && (
+      <nav class="ar-panel ar-toc" aria-label="On this page" data-toc>
+        <p class="ar-panel-head">
+          <span class="ar-panel-title">On this page</span>
+          <span class="ar-aside-time">{readTime}</span>
+        </p>
+        <ol class="ar-toc-list">
+          {sections.map((section) => (
+            <li>
+              <a class="ar-toc-link" href={`#${section.slug}`}>
+                <span class="ar-toc-text">{section.text}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )
+  }
+  <div class="ar-panel ar-share">
+    <p class="ar-panel-head">
+      <span class="ar-panel-title">Share</span>
+      {/* With sections, the time shows beside them; on phones, where they don't show, it shows here. */}
+      <span class:list={['ar-aside-time', listed && 'ar-aside-time--phone']}>{readTime}</span>
+    </p>
+    <div class="ar-share-row">
+      <a class="ar-share-button" href={share.linkedin}>
+        <Icon name="linkedin" size={18} />
+        LinkedIn
+      </a>
+      <a class="ar-share-button" href={share.email}>
+        <Icon name="mail" size={18} />
+        Email
+      </a>
+      <button class="ar-share-button" type="button" data-copy-link={url} hidden>
+        <Icon name="link" size={18} />
+        <span data-copy-label>Copy link</span>
+      </button>
+      <span class="ar-copy-status" role="status" data-copy-status></span>
+    </div>
+  </div>
+  <div class="ar-panel ar-demo">
+    <p class="ar-demo-title">See Onosys with your menu.</p>
+    <p class="ar-demo-text">Tell us about your brand, or call <a href={CONTACT.phoneHref}>{CONTACT.phoneLabel}</a>.</p>
+    <a class="btn btn--butter ar-demo-button" href={withBase('/contact-us')}>Schedule a demo</a>
+  </div>
+</aside>
+
+<script>
+  // Marks the section being read: the last heading above the top third of the window.
+  for (const toc of document.querySelectorAll<HTMLElement>('[data-toc]')) {
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
+    const headings = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+    let frame = 0
+    const mark = () => {
+      frame = 0
+      const line = window.innerHeight / 3
+      const current = headings.findLastIndex((heading) => heading !== null && heading.getBoundingClientRect().top <= line)
+      links.forEach((link, i) => {
+        if (i === current) link.setAttribute('aria-current', 'location')
+        else link.removeAttribute('aria-current')
+      })
+    }
+    addEventListener(
+      'scroll',
+      () => {
+        frame ||= requestAnimationFrame(mark)
+      },
+      { passive: true },
+    )
+    addEventListener('resize', mark)
+    mark()
+  }
+
+  // Copy link: shown only where the browser can copy. It says how the copy went for two seconds, on the button and
+  // to screen readers (the status beside it).
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-link]')) {
+    if (!navigator.clipboard) continue
+    const label = button.querySelector<HTMLElement>('[data-copy-label]')
+    const status = button.parentElement?.querySelector<HTMLElement>('[data-copy-status]')
+    button.hidden = false
+    let timer = 0
+    const say = (text: string) => {
+      if (label) label.textContent = text
+      if (status) status.textContent = text
+      clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        if (label) label.textContent = 'Copy link'
+        if (status) status.textContent = ''
+      }, 2000)
+    }
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copyLink ?? location.href)
+        say('Link copied')
+      } catch {
+        say('Couldn’t copy')
+      }
+    })
+  }
+</script>

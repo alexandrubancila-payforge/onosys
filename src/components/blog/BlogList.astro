@@ -1,14 +1,19 @@
 ---
-import { articlePath } from '../../data/articles'
+import { articlePath, articlePhoto } from '../../data/articles'
 import { BLOG_POSTS } from '../../data/blog'
 import { stagger } from '../../lib/motion'
+import { FINE_QUALITY } from '../../lib/images'
 import { withBase } from '../../lib/paths'
 import Band from '../ui/Band.astro'
 import Icon from '../ui/Icon.astro'
+import Photo from '../ui/Photo.astro'
 
-// The newest post leads, wide, with its whole summary. The others show the first paragraph of theirs.
+// The newest post leads, across the page, its cover beside its whole summary. The others, three to a row, show
+// their cover above the first paragraph of theirs. A cover pictures the title beside it, so its alt is empty.
 const [latest, ...older] = BLOG_POSTS
 const postUrl = (slug: string) => withBase(articlePath('blog', slug))
+// A few covers are YouTube thumbnails 480 px wide or less: those get the finer quality, like any small photo.
+const quality = (cover: string) => (articlePhoto(cover).width <= 480 ? FINE_QUALITY : undefined)
 ---
 
 <Band tone="paper" class="bl-list">
@@ -18,23 +23,29 @@ const postUrl = (slug: string) => withBase(articlePath('blog', slug))
   </div>
   <div class="bl-grid">
     <article class="bl-card bl-card--latest" data-reveal>
-      <p class="bl-card-tag">Latest article</p>
-      <h3 class="bl-card-title"><a href={postUrl(latest.slug)}>{latest.title}</a></h3>
-      {latest.summary.map((paragraph) => <p class="bl-card-summary">{paragraph}</p>)}
-      <span class="bl-card-more" aria-hidden="true">
-        Read the article <Icon name="next" size={18} />
-      </span>
+      <Photo src={articlePhoto(latest.cover)} alt="" widths={[640, 960, 1280]} sizes="(min-width: 1024px) 640px, (min-width: 640px) calc(50vw - 40px), calc(100vw - 40px)" quality={quality(latest.cover)} pictureClass="bl-card-picture" class="bl-card-cover" loading="eager" />
+      <div class="bl-card-body">
+        <p class="bl-card-tag">Latest article</p>
+        <h3 class="bl-card-title"><a href={postUrl(latest.slug)}>{latest.title}</a></h3>
+        {latest.summary.map((paragraph) => <p class="bl-card-summary">{paragraph}</p>)}
+        <span class="bl-card-more" aria-hidden="true">
+          Read the article <Icon name="next" size={18} />
+        </span>
+      </div>
     </article>
     {
       older.map((post, i) => (
-        <article class="bl-card" data-reveal style={stagger((i + 2) % 3)}>
-          <h3 class="bl-card-title">
-            <a href={postUrl(post.slug)}>{post.title}</a>
-          </h3>
-          <p class="bl-card-summary bl-card-summary--short">{post.summary[0]}</p>
-          <span class="bl-card-more" aria-hidden="true">
-            Read the article <Icon name="next" size={18} />
-          </span>
+        <article class="bl-card" data-reveal style={stagger(i % 3)}>
+          <Photo src={articlePhoto(post.cover)} alt="" widths={[384, 600, 768]} sizes="(min-width: 1024px) 384px, (min-width: 640px) calc(50vw - 34px), calc(100vw - 40px)" quality={quality(post.cover)} pictureClass="bl-card-picture" class="bl-card-cover" />
+          <div class="bl-card-body">
+            <h3 class="bl-card-title">
+              <a href={postUrl(post.slug)}>{post.title}</a>
+            </h3>
+            <p class="bl-card-summary bl-card-summary--short">{post.summary[0]}</p>
+            <span class="bl-card-more" aria-hidden="true">
+              Read the article <Icon name="next" size={18} />
+            </span>
+          </div>
         </article>
       ))
     }

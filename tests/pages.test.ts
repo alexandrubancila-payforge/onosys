@@ -198,6 +198,26 @@ describe('articles', () => {
       expect(img.getAttribute('src'), path).not.toMatch(/^photo:/)
     }
   })
+  test('every Blog card shows its cover, as AVIF with WebP', () => {
+    const cards = rendered.get('/faq')!.querySelectorAll('.bl-card')
+    expect(cards).toHaveLength(BLOG_POSTS.length)
+    for (const card of cards) expect(card.querySelector('picture source[type="image/avif"]'), card.querySelector('h3')!.text).toBeTruthy()
+  })
+
+  test('the bar beside the text lists its sections, from two up, and shares the canonical address', () => {
+    let listed = 0
+    for (const { path } of articles) {
+      const page = rendered.get(path)!
+      const sections = page.querySelectorAll('.ar-text h2[id]').map((h2) => `#${h2.getAttribute('id')}`)
+      const links = page.querySelectorAll('.ar-toc-link').map((a) => a.getAttribute('href'))
+      expect(links, path).toEqual(sections.length >= 2 ? sections : [])
+      if (links.length) listed++
+      const canonical = page.querySelector('link[rel="canonical"]')!.getAttribute('href')!
+      expect(page.querySelector('[data-copy-link]')!.getAttribute('data-copy-link'), path).toBe(canonical)
+      expect(page.querySelector('.ar-share a[href*="linkedin.com"]')!.getAttribute('href'), path).toContain(encodeURIComponent(canonical))
+    }
+    expect(listed).toBeGreaterThan(40)
+  })
 })
 
 describe('footer', () => {

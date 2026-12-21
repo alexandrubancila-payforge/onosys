@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { following, longDate, splitPhotos, videoHost } from '../../src/lib/articles'
+import { following, longDate, readingMinutes, splitPhotos, videoHost } from '../../src/lib/articles'
 
 describe('articles', () => {
   test('a date reads as the page shows it, whatever the time zone', () => {
@@ -36,5 +36,14 @@ describe('articles', () => {
   test('a video link names where it goes', () => {
     expect(videoHost('https://www.youtube.com/watch?v=82cwqnbLyCk')).toBe('YouTube')
     expect(videoHost('https://vimeo.com/1090145352')).toBe('Vimeo')
+  })
+
+  test('reading time counts the words, not the photos, the link addresses or the marks', () => {
+    const words = (count: number) => Array.from({ length: count }, () => 'word').join(' ')
+    expect(readingMinutes('')).toBe(1)
+    expect(readingMinutes(words(230))).toBe(1)
+    expect(readingMinutes(words(690))).toBe(3)
+    const marked = `---\nslug: a-long-slug-with-many-words\n---\n## ${words(100)}\n\n![${words(200)}](photo:articles/a.jpg)\n\n[${words(360)}](https://www.onosys.com/a/b/c/d)`
+    expect(readingMinutes(marked)).toBe(2)
   })
 })
