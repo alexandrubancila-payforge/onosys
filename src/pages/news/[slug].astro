@@ -1,5 +1,6 @@
 ---
 import '../../styles/pages/article.css'
+import ArticleAside from '../../components/article/ArticleAside.astro'
 import ArticleHero from '../../components/article/ArticleHero.astro'
 import ArticleText from '../../components/article/ArticleText.astro'
 import MoreArticles from '../../components/article/MoreArticles.astro'
@@ -8,6 +9,7 @@ import ClosingBand from '../../components/sections/ClosingBand.astro'
 import { articleText, NEWS_TEXTS } from '../../data/articles'
 import { NEWS_ARTICLES, type NewsArticle } from '../../data/news'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { readingMinutes } from '../../lib/articles'
 import { withBase } from '../../lib/paths'
 
 // One page per announcement, at the live onosys.com's address for it: /news/<slug>.
@@ -20,7 +22,7 @@ interface Props {
 }
 
 const { article } = Astro.props
-const { Content } = articleText(NEWS_TEXTS, article.slug)
+const { Content, getHeadings, rawContent } = articleText(NEWS_TEXTS, article.slug)
 ---
 
 <BaseLayout
@@ -32,7 +34,10 @@ const { Content } = articleText(NEWS_TEXTS, article.slug)
 >
   <ArticleHero kind="news" title={article.title} date={article.date} />
   <main>
-    <ArticleText><Content /></ArticleText>
+    <ArticleText>
+      <Content />
+      <ArticleAside slot="aside" kind="news" slug={article.slug} title={article.title} headings={getHeadings()} minutes={readingMinutes(rawContent())} />
+    </ArticleText>
     <MoreArticles kind="news" slug={article.slug} />
     <ClosingBand tone="moss" title="Be the next brand on Onosys." text="Tell us about your brand and we will show you Onosys with your menu.">
       <a class="btn btn--butter" href={withBase('/contact-us')}>Schedule a demo</a>

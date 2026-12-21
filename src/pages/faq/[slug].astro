@@ -1,5 +1,6 @@
 ---
 import '../../styles/pages/article.css'
+import ArticleAside from '../../components/article/ArticleAside.astro'
 import ArticleHero from '../../components/article/ArticleHero.astro'
 import ArticleText from '../../components/article/ArticleText.astro'
 import MoreArticles from '../../components/article/MoreArticles.astro'
@@ -9,6 +10,7 @@ import { CONTACT } from '../../config/site'
 import { articleText, BLOG_TEXTS } from '../../data/articles'
 import { BLOG_POSTS, type BlogPost } from '../../data/blog'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { readingMinutes } from '../../lib/articles'
 import { withBase } from '../../lib/paths'
 
 // One page per Blog post, at the live onosys.com's address for it: /faq/<slug>.
@@ -21,7 +23,7 @@ interface Props {
 }
 
 const { post } = Astro.props
-const { Content } = articleText(BLOG_TEXTS, post.slug)
+const { Content, getHeadings, rawContent } = articleText(BLOG_TEXTS, post.slug)
 ---
 
 <BaseLayout
@@ -33,7 +35,10 @@ const { Content } = articleText(BLOG_TEXTS, post.slug)
 >
   <ArticleHero kind="blog" title={post.title} video={post.video} />
   <main>
-    <ArticleText><Content /></ArticleText>
+    <ArticleText>
+      <Content />
+      <ArticleAside slot="aside" kind="blog" slug={post.slug} title={post.title} headings={getHeadings()} minutes={readingMinutes(rawContent())} />
+    </ArticleText>
     <MoreArticles kind="blog" slug={post.slug} />
     <ClosingBand
       tone="moss"

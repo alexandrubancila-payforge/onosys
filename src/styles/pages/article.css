@@ -1,5 +1,6 @@
 /* A Blog or News article: /faq/<slug> and /news/<slug>. Not in Figma: the legal pages' first screen with the
-   article's title, its text on a white sheet like a legal page's, and the next three articles as cards. */
+   article's title, its text on a white sheet like a legal page's with a bar beside it that stays in view (its
+   sections, sharing, a demo), and the next three articles as cards. */
 
 @layer pages {
   /* First screen: the way back to the list, the date, the title and the video. */
@@ -46,14 +47,22 @@
     margin-top: 36px;
   }
 
-  /* The text, on a white sheet, at a width that reads well. */
+  /* The text, on a white sheet, and the bar beside it. The band clips what overflows instead of hiding it: a band
+     that hides its overflow scrolls on its own, and the bar could not stay in view. */
+  .ar-body {
+    overflow: clip;
+  }
   .ar-body .wrap {
     padding: 72px 96px 96px;
   }
+  .ar-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 40px;
+    align-items: start;
+  }
   .ar-text {
     display: flow-root;
-    max-width: 880px;
-    margin: 0 auto;
     padding: 72px 88px 80px;
     border-radius: 32px;
     background: var(--white);
@@ -68,6 +77,7 @@
   }
   .ar-text h2 {
     margin: 48px 0 16px;
+    scroll-margin-top: 32px;
     font: 700 30px/36px var(--font-head);
     letter-spacing: -0.02em;
     color: var(--ink);
@@ -147,6 +157,132 @@
     width: 100%;
   }
 
+  /* The bar: white panels, and a demo in the brand's green, kept in view while the text scrolls. */
+  .ar-aside {
+    position: sticky;
+    top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .ar-panel {
+    padding: 24px 24px 26px;
+    border-radius: 24px;
+    background: var(--white);
+  }
+  .ar-panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .ar-panel-title {
+    font: 500 12px/16px var(--font-ticket);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--moss);
+  }
+  .ar-aside-time {
+    font: 500 12px/16px var(--font-ticket);
+    letter-spacing: 0.02em;
+    color: var(--slate);
+  }
+
+  /* The sections, on a rail: the one being read is marked in green. A long heading is cut at two lines. */
+  .ar-toc-list {
+    margin: 0;
+    padding: 0;
+    border-left: 2px solid rgb(10 42 32 / 0.08);
+    list-style: none;
+  }
+  .ar-toc-link {
+    display: block;
+    margin-left: -2px;
+    padding: 7px 0 7px 16px;
+    border-left: 2px solid transparent;
+    font: 500 14px/20px var(--font-text);
+    color: var(--slate);
+    transition:
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+  /* The cut is on the text, so the link's focus ring isn't cut with it. */
+  .ar-toc-text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .ar-toc-link[aria-current] {
+    border-left-color: var(--moss);
+    color: var(--ink);
+  }
+
+  .ar-share-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ar-share-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px 0 12px;
+    border: 1px solid rgb(10 42 32 / 0.12);
+    border-radius: 999px;
+    background: transparent;
+    font: 600 14px/20px var(--font-text);
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+  .ar-share-button svg {
+    color: var(--moss);
+  }
+  .ar-share-button[hidden] {
+    display: none;
+  }
+  .ar-aside-time--phone {
+    display: none;
+  }
+  /* Read out, not shown: the button itself says how the copy went. */
+  .ar-copy-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ar-demo {
+    background: var(--moss);
+  }
+  .ar-demo-title {
+    font: 700 22px/28px var(--font-head);
+    letter-spacing: -0.01em;
+    color: var(--paper);
+  }
+  .ar-demo-text {
+    margin-top: 8px;
+    font: 400 15px/22px var(--font-text);
+    color: var(--mint);
+  }
+  .ar-demo-text a {
+    color: var(--paper);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ar-demo-button {
+    justify-content: center;
+    width: 100%;
+    margin-top: 20px;
+  }
+
   /* The next three articles, as cards. A card is one link: its title's link covers the whole card. */
   .ar-more .wrap {
     padding: 0 96px 112px;
@@ -212,6 +348,13 @@
       background: rgb(246 241 228 / 0.12);
       color: var(--paper);
     }
+    .ar-toc-link:hover {
+      color: var(--ink);
+    }
+    .ar-share-button:hover {
+      border-color: rgb(10 42 32 / 0.24);
+      background: var(--paper);
+    }
     .ar-card:hover {
       box-shadow: 0 18px 40px rgb(10 42 32 / 0.1);
       transform: translateY(-3px);
@@ -255,6 +398,25 @@
 
     .ar-body .wrap {
       padding: 24px 12px 48px;
+    }
+    /* One column: the sharing under the text. The sections and the demo stay on wide screens: the page ends
+       with a demo already, and a list of sections would push the text down. */
+    .ar-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .ar-aside {
+      position: static;
+    }
+    .ar-toc,
+    .ar-demo {
+      display: none;
+    }
+    .ar-aside-time--phone {
+      display: inline;
+    }
+    .ar-panel {
+      padding: 20px 20px 22px;
     }
     .ar-text {
       padding: 32px 20px 40px;
