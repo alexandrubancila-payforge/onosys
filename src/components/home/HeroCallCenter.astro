@@ -5,7 +5,8 @@ import HeroPanel from './HeroPanel.astro'
 
 /*
  * Call center (sample data): a returning guest calls Downtown. The agent sees the last order and sends it again
- * in one step. 11.50 + 6.50 + 7.00 = 25.00. The phone number is in the 555-01xx range kept for fiction.
+ * in one step. 11.50 + 6.50 + 7.00 = 25.00. The phone number is in the 555-01xx range kept for fiction. The button
+ * shows "Reorder" long enough to read, is pressed, then confirms on itself (Daniel, 2026-12-21: it was too fast).
  */
 const LAST_ORDER = [
   ['1 Smash burger', '$11.50'],
@@ -39,7 +40,9 @@ const LAST_ORDER = [
     <b>$25.00</b>
   </div>
   <div class="hp-action hp-in" style={step(2.5)}>
-    <span class="hp-was hp-btn" style={step(3.6)}>Reorder</span>
-    <span class="hp-now hp-done" style={step(3.6)}><Icon name="check" size={16} /> Sent to Downtown</span>
+    <span class="hp-btn" style={step(9)}>
+      <span class="hp-btn-was">Reorder</span>
+      <span class="hp-btn-now"><Icon name="check" size={16} /> Sent to Downtown</span>
+    </span>
   </div>
 </HeroPanel>

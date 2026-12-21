@@ -11,6 +11,7 @@ import MarketplacesLaptop from '../cards/MarketplacesLaptop.astro'
 import OrderingPhone from '../cards/OrderingPhone.astro'
 import Band from '../ui/Band.astro'
 import Photo from '../ui/Photo.astro'
+import AiNote from './AiNote.astro'
 
 // The photo in each card's arch, in the order of SOLUTIONS. Positions and crops are in home.css.
 const PHOTOS = [
@@ -40,7 +41,7 @@ const shown = PHOTOS.map((photo, i) => coverWidth(photo.src, ARCHES[i]))
 
 <Band tone="paper" class:list={['solutions', { 'solutions--stack': stack }]} id="solutions">
   <h2 class="display" data-reveal>Solutions</h2>
-  <p class="lead" data-reveal style={stagger(1)}>Every order lands in the same place, whichever way the guest chose.</p>
+  <p class="lead" data-reveal style={stagger(1)}>Every order lands in the same place, and Onosys AI helps at each step.</p>
   <div class="solution-row" data-solution-stack={stack ? '' : undefined}>
     {
       SOLUTIONS.map((solution, i) => (
@@ -58,6 +59,7 @@ const shown = PHOTOS.map((photo, i) => coverWidth(photo.src, ARCHES[i]))
           <div class="solution-body">
             <h3>{solution.title}</h3>
             <p class="body">{solution.text}</p>
+            <AiNote text={solution.ai} />
             <a class:list={['text-link', { 'text-link--ink': stack }]} href={withBase(solution.path)}>
               {solution.link}
             </a>

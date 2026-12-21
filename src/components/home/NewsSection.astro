@@ -1,23 +1,31 @@
 ---
 import hands from '../../assets/images/people/hands-on-phone.jpg'
-import { NEWS } from '../../data/home'
+import { articlePath } from '../../data/articles'
+import { NEWS_ARTICLES } from '../../data/news'
+import { longDate } from '../../lib/articles'
 import { stagger } from '../../lib/motion'
 import { withBase } from '../../lib/paths'
 import Band from '../ui/Band.astro'
+import Icon from '../ui/Icon.astro'
 import Photo from '../ui/Photo.astro'
+
+// The three newest announcements, as the News page lists them (Daniel, 2026-12-21: "put instead latest news
+// here"). The covers are drawn for the homepage and go by place: the announcements have no pictures of their own.
+const COVERS = ['photo', 'rings', 'circles'] as const
+const latest = NEWS_ARTICLES.slice(0, COVERS.length).map((article, i) => ({ ...article, cover: COVERS[i] }))
 ---
 
 <Band tone="oat" id="news">
   <div class="head-row" data-reveal>
     <h2 class="display">Latest news.</h2>
-    <a class="text-link" href={withBase('/news')}>All articles</a>
+    <a class="text-link" href={withBase('/news')}>All news</a>
   </div>
   <div class="news-row">
     {
-      NEWS.map((item, i) => (
+      latest.map((item, i) => (
         <article class="news" data-reveal style={stagger(i)}>
           <div class={`news-cover news-cover--${item.cover}`} aria-hidden="true">
-            {item.cover === 'photo' && <Photo src={hands} alt="" widths={[343, 686]} sizes="(max-width: 1023px) 100vw, 343px" />}
+            {item.cover === 'photo' && <Photo src={hands} alt="" widths={[384, 768]} sizes="(max-width: 1023px) 100vw, 384px" />}
             {item.cover === 'rings' && (
               <svg viewBox="0 0 344 200" preserveAspectRatio="xMidYMid slice">
                 <circle cx="172" cy="100" r="193" />
@@ -34,9 +42,18 @@ import Photo from '../ui/Photo.astro'
               </svg>
             )}
           </div>
-          <time datetime={item.iso}>{item.date}</time>
-          <h3>{item.title}</h3>
-          <p class="body">{item.text}</p>
+          <div class="news-body">
+            <time class="news-date" datetime={item.date}>
+              {longDate(item.date)}
+            </time>
+            <h3>
+              <a href={withBase(articlePath('news', item.slug))}>{item.title}</a>
+            </h3>
+            {item.summary && <p class="news-text">{item.summary}</p>}
+            <span class="news-more" aria-hidden="true">
+              Read the announcement <Icon name="next" size={18} />
+            </span>
+          </div>
         </article>
       ))
     }

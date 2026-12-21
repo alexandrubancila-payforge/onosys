@@ -38,6 +38,15 @@
     max-width: 480px;
     margin: 28px 0 36px;
   }
+  /* One sentence a line, a little smaller than the closing headlines (Daniel, 2026-12-21: 64, then "minimize the
+     text just a bit more"). At 58 px the longer line is about 600 px, inside the 620 px column. */
+  .hero-copy h1 {
+    font-size: 58px;
+  }
+  .hero-line {
+    display: block;
+    white-space: nowrap;
+  }
 
   /* Drawn 48 px past the column's right edge and 44 px up, so the guest's phone keeps clear of the headline */
   .hero-product {
@@ -68,6 +77,36 @@
     top: 462px;
     width: max-content;
   }
+  /* The AI's suggestion, in place of the result card on All locations: a small label with the pin's light, what
+     it noticed, what it suggests, and the approval it waits for. The button hugs its longer label. */
+  .hero-ai {
+    padding: 16px 20px 18px;
+  }
+  .hero-ai-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font: 600 12px/16px var(--font-text);
+    color: var(--slate);
+  }
+  .hero-ai-title {
+    margin-top: 10px;
+    font: 700 18px/24px var(--font-head);
+    color: var(--ink);
+  }
+  .hero-ai-text {
+    margin-top: 2px;
+    font: 400 14px/20px var(--font-text);
+    color: var(--slate);
+  }
+  .hero-ai-btn {
+    justify-self: start;
+    width: max-content;
+    height: 36px;
+    margin-top: 14px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
 
   /* The guest's phone: the brand's own app, with the order that lands in the window. It stands whole in front
      of the window's lower left corner, below the sidebar's buttons, tagged so it reads as the guest's. */
@@ -88,84 +127,115 @@
   .hero-phone-screen {
     display: flex;
     flex-direction: column;
-    gap: 7px;
     height: 100%;
-    padding: 10px 12px 12px;
+    padding: 9px 12px 6px;
     border-radius: 27px;
     background: var(--white);
     overflow: hidden;
     color: var(--ink);
   }
+  /* iOS's status bar, small: the time on the left of the island, the battery on the right */
   .hero-phone-status {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
-    padding: 0 6px;
-    font: 600 11px/14px var(--font-text);
+    height: 14px;
+    padding: 0 4px;
+    font: 600 10px/14px var(--font-text);
+    font-variant-numeric: tabular-nums;
   }
-  .hero-phone-status i {
-    width: 16px;
-    height: 8px;
-    border-radius: 3px;
+  .hero-phone-island {
+    width: 42px;
+    height: 13px;
+    border-radius: 7px;
     background: var(--ink);
   }
-  .hero-phone-brand {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 2px 2px 0;
-    font: 700 14px/20px var(--font-head);
+  .hero-phone-battery {
+    position: relative;
+    justify-self: end;
+    width: 15px;
+    height: 7px;
+    margin-right: 2px;
+    border-radius: 2px;
+    background: var(--ink);
   }
-  .hero-phone-logo {
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--apricot);
-    font: 800 11px/1 var(--font-head);
+  .hero-phone-battery::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    top: 2px;
+    width: 1.5px;
+    height: 3px;
+    margin-left: 1px;
+    border-radius: 0 1px 1px 0;
+    background: rgb(19 32 27 / 0.45);
+  }
+  .hero-phone-brand {
+    margin-top: 8px;
+    font: 700 13px/18px var(--font-head);
+    text-align: center;
   }
   .hero-phone-photo {
     display: block;
-    height: 68px;
+    flex: none;
+    height: 72px;
+    margin-top: 8px;
     overflow: hidden;
-    border-radius: 16px;
+    border-radius: 14px;
   }
   .hero-phone-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
-  .hero-phone-done {
+  .hero-phone-in {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 4px;
-    font: 700 17px/22px var(--font-head);
+    gap: 6px;
+    margin-top: 12px;
+    font: 500 11px/14px var(--font-text);
+    color: var(--slate);
   }
   .hero-phone-check {
     display: grid;
     flex: none;
     place-items: center;
-    width: 22px;
-    height: 22px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
     background: var(--mint);
     color: var(--moss);
   }
-  .hero-phone-note {
-    font: 400 12px/16px var(--font-text);
+  .hero-phone-done {
+    margin-top: 4px;
+    font: 700 16px/20px var(--font-head);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  /* What is happening and when it is ready, over the progress it describes */
+  .hero-phone-eta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    font: 500 11px/14px var(--font-text);
+    white-space: nowrap;
     color: var(--slate);
+  }
+  .hero-phone-eta b {
+    font-weight: 600;
+    color: var(--moss);
   }
   /* Placed, being made, ready: the middle step fills while the first screen is open */
   .hero-phone-steps {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 4px;
+    margin-top: 6px;
   }
   .hero-phone-steps i {
     position: relative;
-    height: 6px;
+    height: 5px;
     overflow: hidden;
     border-radius: 3px;
     background: var(--oat);
@@ -189,19 +259,31 @@
       transform: scaleX(0);
     }
   }
+  /* The order itself, quiet: a receipt line, not a button (the guest has already ordered) */
   .hero-phone-total {
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin-top: auto;
-    padding: 9px 12px;
-    border-radius: 12px;
-    background: var(--moss);
-    font: 500 13px/18px var(--font-text);
-    color: var(--paper);
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--paper);
+    font: 500 12px/16px var(--font-text);
+    color: var(--slate);
   }
   .hero-phone-total b {
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .hero-phone-home {
+    flex: none;
+    align-self: center;
+    width: 44px;
+    height: 4px;
+    margin-top: 8px;
+    border-radius: 2px;
+    background: var(--ink);
   }
   /* Whose screen is whose: the guest's phone and the team's window each carry a tag on their top edge */
   .hero-tag {
@@ -217,9 +299,10 @@
     white-space: nowrap;
     color: var(--ink);
   }
+  /* Higher than the team's tag, so it clears the phone's status bar and island by a clear gap */
   .hero-tag--guest {
     left: 16px;
-    top: -14px;
+    top: -19px;
     background: var(--butter);
   }
   /* Sits on the window's top edge and moves with it (the window clips its own content) */
@@ -516,14 +599,18 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     height: 28px;
     padding: 0 8px 0 10px;
     border-radius: 10px;
     background: var(--paper);
   }
   .hs-menu .hs-name {
-    font: 600 13px/16px var(--font-text);
+    min-width: 0;
+    overflow: hidden;
+    font: 600 12px/16px var(--font-text);
     white-space: nowrap;
+    text-overflow: ellipsis;
     color: var(--ink);
   }
   .hs-menu li.is-out .hs-name {
@@ -539,11 +626,11 @@
     justify-self: end;
   }
   .hs-price {
-    font: 600 13px/18px var(--font-text);
+    font: 600 12px/18px var(--font-text);
     color: var(--ink);
   }
   .hs-sold {
-    padding: 2px 6px;
+    padding: 1px 6px;
     border-radius: 6px;
     background: var(--ink);
     font: 600 11px/14px var(--font-text);
@@ -705,19 +792,21 @@
   }
 
   /* All locations */
+  /* Lists in the window are plain rows on hairlines, as in a real app: no card behind every row (Daniel,
+     2026-12-21: "a bit clean"). */
   .hp-locs {
     display: grid;
-    gap: 6px;
   }
   .hp-loc {
     display: grid;
     grid-template-columns: 80px 1fr 26px 50px;
     align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 0 12px;
-    border-radius: 14px;
-    background: var(--paper);
+    gap: 12px;
+    min-height: 48px;
+    border-bottom: 1px solid rgb(19 32 27 / 0.08);
+  }
+  .hp-loc:last-child {
+    border-bottom: 0;
   }
   .hp-loc-name {
     font: 600 13px/18px var(--font-text);
@@ -768,17 +857,56 @@
     color: var(--ink);
   }
   .hp-item-text span,
-  .hp-flip--label {
+  .hp-switch-label {
     font: 500 12px/16px var(--font-text);
     color: var(--slate);
   }
+  /* On: the item is sold out. It turns on as the view plays, and it works (HomeHero's script). */
   .hp-switch {
     position: relative;
     flex: none;
     width: 40px;
     height: 24px;
+    padding: 0;
+    border: 0;
     border-radius: 12px;
+    background: var(--moss);
+    transition: background 300ms ease;
+  }
+  .hero-view[data-on] .hp-switch {
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .hp-switch:focus-visible {
+    outline: 2px solid var(--moss);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hp-switch:hover {
+      background: var(--bottle);
+    }
+  }
+  [data-stock='in'] .hp-switch {
     background: rgb(19 32 27 / 0.2);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    [data-stock='in'] .hp-switch:hover {
+      background: rgb(19 32 27 / 0.3);
+    }
+  }
+  [data-stock='in'] .hp-switch i {
+    translate: 0 0;
+  }
+  /* Back on sale: every channel goes live again, one after another, and the menu card loses its strike */
+  [data-stock='in'] :is(.hp-flip, .hs-flip) .hp-was {
+    opacity: 1;
+  }
+  [data-stock='in'] :is(.hp-flip, .hs-flip) .hp-now {
+    opacity: 0;
+  }
+  [data-stock='in'] .hs-menu li.is-out .hs-name {
+    color: var(--ink);
+    text-decoration-color: transparent;
   }
   .hp-switch i {
     position: absolute;
@@ -789,6 +917,8 @@
     border-radius: 50%;
     background: var(--white);
     box-shadow: 0 1px 3px rgb(10 42 32 / 0.25);
+    translate: 16px 0;
+    transition: translate 300ms var(--ease-out);
   }
   .hp-channels {
     display: grid;
@@ -797,14 +927,40 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    min-height: 38px;
-    padding: 0 4px;
+    min-height: 40px;
     border-bottom: 1px solid rgb(19 32 27 / 0.08);
     font: 600 13px/18px var(--font-text);
     color: var(--ink);
   }
   .hp-channel:last-child {
     border-bottom: 0;
+  }
+  .hp-channel-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hp-channel-logo,
+  .hp-channel-own {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    overflow: hidden;
+    border: 1px solid rgb(19 32 27 / 0.08);
+    border-radius: 7px;
+  }
+  /* The logo files are square with a wide white margin: cropped in, the mark fills its tile */
+  .hp-channel-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    scale: 1.35;
+  }
+  .hp-channel-own {
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    color: var(--moss);
   }
   .hp-foot {
     display: flex;
@@ -820,7 +976,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     padding: 12px;
     border-radius: 16px;
     background: var(--mint);
@@ -866,79 +1022,87 @@
     font: 600 12px/16px var(--font-text);
     color: var(--slate);
   }
+  /* Set tight enough that the button clears the result card on the window's lower edge */
   .hp-lines li,
   .hp-sum {
     display: flex;
     justify-content: space-between;
-    font: 500 13px/24px var(--font-text);
+    font: 500 13px/22px var(--font-text);
     font-variant-numeric: tabular-nums;
     color: var(--ink);
   }
   .hp-sum {
-    margin-top: 6px;
-    padding-top: 8px;
+    margin-top: 4px;
+    padding-top: 6px;
     border-top: 1px dashed rgb(19 32 27 / 0.2);
     font-weight: 600;
   }
   .hp-action {
-    margin-top: 14px;
+    margin-top: 12px;
   }
-  .hp-btn,
-  .hp-done {
+  /* One button with both labels on top of each other: it rests confirmed (mint), the press plays from moss */
+  .hp-btn {
+    display: grid;
+    height: 40px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--mint);
+    font: 600 14px/18px var(--font-text);
+    color: var(--bottle);
+  }
+  .hp-btn > * {
     display: flex;
+    grid-area: 1 / 1;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    height: 40px;
-    border-radius: 10px;
-    font: 600 14px/18px var(--font-text);
   }
-  .hp-btn {
-    background: var(--moss);
-    color: var(--paper);
-  }
-  .hp-done {
-    background: var(--mint);
-    color: var(--bottle);
+  .hp-btn-was {
+    opacity: 0;
   }
 
   /* Catering */
   .hp-orders {
     display: grid;
-    gap: 6px;
   }
   .hp-order {
     display: grid;
-    grid-template-columns: 58px 1fr auto;
+    grid-template-columns: 40px 1fr auto;
     align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 14px;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgb(19 32 27 / 0.08);
+  }
+  .hp-order:last-child {
+    border-bottom: 0;
+  }
+  /* The day as a small calendar tile */
+  .hp-day {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
     background: var(--paper);
+    font: 700 12px/16px var(--font-text);
+    color: var(--ink);
   }
-  .hp-order:first-child {
-    box-shadow: inset 0 0 0 1.5px var(--moss);
-  }
-  .hp-when,
-  .hp-what,
-  .hp-price {
+  .hp-what {
     display: grid;
     gap: 2px;
   }
-  .hp-price {
-    justify-items: end;
-  }
-  .hp-when b,
-  .hp-what b,
-  .hp-price b {
+  .hp-what b {
     font: 700 13px/18px var(--font-text);
-    font-variant-numeric: tabular-nums;
     color: var(--ink);
   }
-  .hp-when span,
   .hp-what span {
     font: 500 12px/16px var(--font-text);
     color: var(--slate);
+  }
+  .hp-price {
+    font: 700 14px/18px var(--font-text);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
   }
 
   /* The pulses play three times when their view opens, then rest: ambient motion steps back (DESIGN.md). They
@@ -973,10 +1137,62 @@
     animation: hp-now 320ms var(--ease-out) calc(var(--d) * 160ms + 300ms) both;
   }
   .hero-slide[data-on] .hp-switch {
-    animation: hp-switch 260ms ease calc(var(--d) * 160ms + 260ms) both;
+    animation: hp-switch 380ms ease calc(var(--d) * 160ms + 260ms) both;
   }
   .hero-slide[data-on] .hp-switch i {
-    animation: hp-knob 260ms var(--ease-out) calc(var(--d) * 160ms + 260ms) both;
+    animation: hp-knob 380ms var(--ease-out) calc(var(--d) * 160ms + 260ms) both;
+  }
+  /* A button pressed, then confirming on itself: a small press, the green deepening into mint, the label
+     rising out as the new one rises in. About a second in all, after the old label has been read. */
+  .hero-slide[data-on] .hp-btn {
+    animation: hp-press 1100ms ease-in-out calc(var(--d) * 160ms + 260ms) both;
+  }
+  .hero-slide[data-on] .hp-btn-was {
+    animation: hp-label-out 320ms var(--ease-out) calc(var(--d) * 160ms + 520ms) both;
+  }
+  .hero-slide[data-on] .hp-btn-now {
+    animation: hp-label-in 480ms var(--ease-out) calc(var(--d) * 160ms + 600ms) both;
+  }
+  /* Once the switch has been used, its view stops replaying the entrance and each change eases instead */
+  .hero-slide[data-touched] :is(.hp-switch, .hp-switch i, .hp-flip > *, .hs-flip > *, .hs-menu li.is-out .hs-name) {
+    animation: none;
+  }
+  .hero-slide[data-touched] :is(.hp-flip > *, .hs-flip > *) {
+    transition: opacity 300ms ease max(0ms, (var(--d) - 4.5) * 200ms);
+  }
+  .hero-slide[data-touched] .hs-menu li.is-out .hs-name {
+    transition:
+      color 300ms ease,
+      text-decoration-color 300ms ease;
+  }
+  @keyframes hp-press {
+    0% {
+      background: var(--moss);
+      color: var(--paper);
+    }
+    9% {
+      scale: 0.96;
+    }
+    22% {
+      background: var(--moss);
+      color: var(--paper);
+      scale: 1;
+    }
+  }
+  @keyframes hp-label-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      translate: 0 -10px;
+    }
+  }
+  @keyframes hp-label-in {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
   }
   .hero-slide[data-on] .hs-pin {
     animation: drop 500ms var(--ease-out) calc(var(--d) * 160ms + 260ms) both;
@@ -1020,12 +1236,12 @@
   }
   @keyframes hp-switch {
     from {
-      background: var(--moss);
+      background: rgb(19 32 27 / 0.2);
     }
   }
   @keyframes hp-knob {
     from {
-      translate: 16px 0;
+      translate: 0 0;
     }
   }
   @keyframes hp-live {
@@ -1228,6 +1444,45 @@
   .solution-body p {
     flex: 1;
     margin: 8px 0 20px;
+  }
+  /* What Onosys AI does here: right under the text, and the space left over goes below it, above the link */
+  .solution-body p:has(+ .ai-note) {
+    flex: none;
+  }
+  .solution-body .ai-note {
+    flex: 1;
+    margin-bottom: 24px;
+  }
+
+  /* "With Onosys AI:" (AiNote): the pin's light in a white disc, then one or two lines, bold lead-in.
+     The text takes the colour of the card or panel it sits on. */
+  .ai-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 340px;
+  }
+  .ai-note-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--white);
+  }
+  /* 3 px down so the first line centres on the disc */
+  .ai-note-text {
+    padding-top: 3px;
+    font: 500 15px/22px var(--font-text);
+    color: inherit;
+  }
+  .ai-note-text b {
+    font-weight: 700;
+  }
+  .story-copy .ai-note {
+    max-width: 440px;
+    margin-top: 28px;
   }
 
   /* Solutions as a stack (homepage D): one wide colour card per product, one under another. On desktop the
@@ -1498,11 +1753,11 @@
       color 0s,
       transform 160ms var(--ease-out);
   }
-  .story-tab--oat {
-    --tab-tone: var(--oat);
+  .story-tab--pistachio {
+    --tab-tone: var(--pistachio);
   }
-  .story-tab--butter {
-    --tab-tone: var(--butter);
+  .story-tab--crust {
+    --tab-tone: var(--crust);
   }
   .story-tab--mint {
     --tab-tone: var(--mint);
@@ -1607,7 +1862,8 @@
     overflow: hidden;
     isolation: isolate;
     border-radius: 40px;
-    background: var(--story-ground) radial-gradient(70% 90% at 78% 50%, var(--story-glow), transparent 70%);
+    /* The glow behind the picture kept to a trace: the panel reads as one plain colour (Daniel, 2026-12-21) */
+    background: var(--story-ground) radial-gradient(70% 90% at 78% 50%, color-mix(in srgb, var(--story-glow) 20%, transparent), transparent 70%);
     color: var(--ink);
     /* A panel that closes stays whole under the one opening, then drops away once it is covered: the two never
        fade at the same time, so the ground never shows between their colours. */
@@ -1626,10 +1882,16 @@
     z-index: 1;
     transition: opacity 550ms var(--ease-out);
   }
-  .story--oat {
-    --story-ground: var(--oat);
-    --story-glow: rgb(255 255 255 / 0.7);
+  .story--pistachio {
+    --story-ground: var(--pistachio);
+    --story-glow: rgb(255 255 255 / 0.55);
   }
+  .story--crust {
+    --story-ground: var(--crust);
+    --story-glow: rgb(255 255 255 / 0.55);
+  }
+  /* Butter is the Online ordering page's Adaptive ordering panel (Figma 273:57260). The homepage's is crust: butter
+     was too loud as a whole homepage panel (Daniel, 2026-12-21). */
   .story--butter {
     --story-ground: var(--butter);
     --story-glow: rgb(255 248 214 / 0.9);
@@ -2423,18 +2685,20 @@
     width: 56px;
     height: 56px;
     padding: 0;
-    border: 2px solid var(--ink);
+    /* Green by default, a deeper green on hover (Daniel, 2026-12-21) */
+    border: 2px solid var(--moss);
     border-radius: 50%;
     background: var(--paper);
-    color: var(--ink);
+    color: var(--moss);
     cursor: pointer;
     transition:
       background-color 160ms ease,
+      border-color 160ms ease,
       color 160ms ease,
       transform 160ms var(--ease-out);
   }
   .arrow--fill {
-    background: var(--ink);
+    background: var(--moss);
     color: var(--paper);
   }
   .arrow:active {
@@ -2447,8 +2711,8 @@
   }
   @media (hover: hover) and (pointer: fine) {
     .arrow:not(:disabled):hover {
-      background: var(--moss);
-      border-color: var(--moss);
+      background: var(--bottle);
+      border-color: var(--bottle);
       color: var(--paper);
     }
   }
@@ -2523,68 +2787,14 @@
     color: var(--slate);
   }
 
-  /* The whole review, opened from a card */
+  /* The whole review, opened from a card. The box, its way in and out and the close button are dialog.css's. */
   .review-dialog {
     width: min(640px, calc(100% - 40px));
-    max-height: calc(100% - 40px);
-    padding: 0;
-    border: 0;
     border-radius: 24px;
-    background: var(--white);
-    color: var(--ink);
-    box-shadow: var(--shadow-card);
-  }
-  /* It opens in about 0.3 s and closes quicker (DESIGN.md), the dimmed page with it. ReviewsSection's script
-     sets data-closing for the way out, then closes it. */
-  .review-dialog[open] {
-    animation: pop 300ms var(--ease-out);
-  }
-  .review-dialog::backdrop {
-    background: rgb(10 42 32 / 0.48);
-  }
-  .review-dialog[open]::backdrop {
-    animation: fade 300ms ease;
-  }
-  .review-dialog[data-closing] {
-    animation: review-out 200ms var(--ease-out) forwards;
-  }
-  .review-dialog[data-closing]::backdrop {
-    animation: review-fade-out 200ms ease forwards;
-  }
-  @keyframes review-out {
-    to {
-      opacity: 0;
-      transform: scale(0.97);
-    }
-  }
-  @keyframes review-fade-out {
-    to {
-      opacity: 0;
-    }
   }
   .review-dialog-body {
     position: relative;
     padding: 40px;
-  }
-  .review-dialog-close {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: 50%;
-    background: var(--paper);
-    color: var(--ink);
-    cursor: pointer;
-    transition:
-      background-color 160ms ease,
-      scale 160ms var(--ease-out);
-  }
-  .review-dialog-close:active {
-    scale: 0.97;
   }
   .review-dialog-quote {
     margin: 20px 0 0;
@@ -2595,40 +2805,41 @@
     font: 600 14px/20px var(--font-text);
     color: var(--slate);
   }
-  @media (hover: hover) and (pointer: fine) {
-    .review-dialog-close:hover {
-      background: var(--oat);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .review-dialog[open] {
-      animation: fade 200ms ease;
-    }
-    .review-dialog[data-closing] {
-      animation: review-fade-out 200ms ease forwards;
-    }
-    .review-dialog-close:active {
-      scale: none;
-    }
-  }
-
   /* News */
   .news-row {
     display: flex;
     gap: 24px;
     margin-top: 48px;
   }
+  /* The Blog list's card (Daniel, 2026-12-21): the cover inset in an 8 px frame, its corners following the card's,
+     then the title, three lines of the article and "Read the article" at the foot, level across the row. */
   .news {
+    position: relative;
+    display: flex;
     flex: 1;
-    padding: 28px;
+    flex-direction: column;
+    padding: 8px;
     border-radius: 24px;
     background: var(--paper);
   }
+  /* The whole card opens the announcement: the title's link covers it, as on the Blog list (blog.css) */
+  .news h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .news h3 a:focus-visible {
+    outline: 0;
+  }
+  .news:has(a:focus-visible) {
+    outline: 2px solid var(--moss);
+    outline-offset: 3px;
+  }
   .news-cover {
-    height: 200px;
-    margin-bottom: 20px;
-    border-radius: 12px;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
+    border-radius: 16px;
   }
   .news-cover img,
   .news-cover svg {
@@ -2652,14 +2863,86 @@
   .news-cover--circles {
     background: var(--butter);
   }
-  .news time {
+  .news-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 20px 20px 16px;
+  }
+  /* The date over the title, as on the News page and the article cards */
+  .news-date {
     display: block;
-    font: 500 13px/18px var(--font-text);
+    margin-bottom: 12px;
+    font: 500 13px/18px var(--font-ticket);
+    letter-spacing: 0.02em;
     color: var(--slate);
   }
   .news h3 {
-    margin: 12px 0 10px;
-    font: 700 24px/30px var(--font-head);
+    font: 700 22px/28px var(--font-head);
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+  /* The article's opening, cut at three lines */
+  .news-text {
+    display: -webkit-box;
+    margin-top: 12px;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font: 400 15px/24px var(--font-text);
+    color: var(--slate);
+  }
+  .news-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 20px;
+    font: 600 15px/22px var(--font-text);
+    color: var(--moss);
+  }
+  /* Under a mouse the card lifts a little onto a soft shadow, its cover drifts in slowly and the title turns moss
+     (Daniel, 2026-12-21). The lift uses translate, so it never fights the entrance's transform. */
+  .news {
+    transition:
+      translate 450ms var(--ease-out),
+      box-shadow 450ms var(--ease-out);
+  }
+  .news-cover img,
+  .news-cover svg {
+    transition: scale 900ms var(--ease-out);
+  }
+  .news h3 {
+    transition: color 250ms ease;
+  }
+  .news-more svg {
+    transition: translate 200ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .news:hover {
+      translate: 0 -6px;
+      box-shadow: 0 18px 40px rgb(10 42 32 / 0.12);
+    }
+    .news:hover :is(.news-cover img, .news-cover svg) {
+      scale: 1.05;
+    }
+    .news:hover h3 {
+      color: var(--moss);
+    }
+    .news:hover .news-more svg {
+      translate: 4px 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .news:hover {
+      translate: none;
+    }
+    .news:hover :is(.news-cover img, .news-cover svg) {
+      scale: none;
+    }
+    .news:hover .news-more svg {
+      translate: none;
+    }
   }
 
   /* The first screen plays its own entrance as soon as the page shows, without waiting for the scripts: the
@@ -2705,7 +2988,7 @@
     .hero-extras:not([data-on]) :is(.hero-side, .hero-ready) {
       translate: none;
     }
-    .hero-slide[data-on] :is(.hp-in, .hp-grow, .story-count, .hp-was, .hp-now, .hp-switch, .hp-switch i, .hs-pin, .hs-menu .hs-name, .hs-bar-fill),
+    .hero-slide[data-on] :is(.hp-in, .hp-grow, .story-count, .hp-was, .hp-now, .hp-switch, .hp-switch i, .hp-btn, .hp-btn-was, .hp-btn-now, .hs-pin, .hs-menu .hs-name, .hs-bar-fill),
     .hero-slide[data-on] .hs-pin.is-busy::before,
     .hero-slide[data-on] .hs-pin.is-busy::after,
     .hero-slide[data-on] .hero-panel-meta--live::before,
@@ -2735,6 +3018,13 @@
     }
     .hero-copy .lead {
       margin: 20px 0 28px;
+    }
+    /* Too narrow for a sentence a line at a readable size: each sentence wraps once */
+    .hero-copy h1 {
+      font-size: 38px;
+    }
+    .hero-line {
+      white-space: normal;
     }
     /* The product shot is 588 wide: it shrinks a little less than a 720 picture. */
     .hero-product {
@@ -2876,7 +3166,7 @@
       align-content: start;
       padding: 32px 20px 36px;
       border-radius: 28px;
-      background-image: radial-gradient(90% 60% at 50% 75%, var(--story-glow), transparent 70%);
+      background-image: radial-gradient(90% 60% at 50% 75%, color-mix(in srgb, var(--story-glow) 20%, transparent), transparent 70%);
     }
     .story-copy h3 {
       margin-bottom: 12px;
@@ -2947,13 +3237,6 @@
       flex-direction: column;
       gap: 16px;
       margin-top: 32px;
-    }
-    .news {
-      padding: 24px 20px;
-    }
-    .news h3 {
-      font-size: 22px;
-      line-height: 28px;
     }
   }
   @container page (min-width: 640px) and (max-width: 1023px) {

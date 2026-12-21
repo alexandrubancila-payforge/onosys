@@ -3,6 +3,7 @@ import { FEATURE_STORIES } from '../../data/home'
 import { stagger } from '../../lib/motion'
 import Band from '../ui/Band.astro'
 import Icon from '../ui/Icon.astro'
+import AiNote from './AiNote.astro'
 import CapacityArt from './CapacityArt.astro'
 import ChannelsArt from './ChannelsArt.astro'
 import FulfillmentArt from './FulfillmentArt.astro'
@@ -49,6 +50,7 @@ const ART = {
               <div class="story-copy">
                 <h3>{story.title}</h3>
                 <p>{story.text}</p>
+                {'ai' in story && <AiNote text={story.ai} />}
               </div>
               <div class="story-stage" aria-hidden="true">
                 <Art />

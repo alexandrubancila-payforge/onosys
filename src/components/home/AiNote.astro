@@ -1,0 +1,20 @@
+---
+import Pin from '../brand/Pin.astro'
+
+/**
+ * "With Onosys AI:" and what the AI does in one place, under a Solutions card or a feature story (Figma 356:5780,
+ * "AI in every solution"). The mark is the pin with the butter dot, the AI light, in a white disc. The text takes
+ * its colour from the card or panel around it.
+ */
+interface Props {
+  /** What the AI does, starting in lower case: "returning guests see their usual order first." */
+  text: string
+}
+
+const { text } = Astro.props
+---
+
+<div class="ai-note">
+  <span class="ai-note-mark"><Pin size={18} color="var(--moss)" dot="var(--butter)" /></span>
+  <span class="ai-note-text"><b>With Onosys AI:</b> {text}</span>
+</div>
