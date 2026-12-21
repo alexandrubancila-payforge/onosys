@@ -7,8 +7,8 @@ import Grain from '../brand/Grain.astro'
 import SiteHeader from '../layout/SiteHeader.astro'
 
 /**
- * First screen of the Blog and News pages: a switch between the two, the page's name, what it holds, and how many
- * items it lists, large on the right.
+ * First screen of the Blog and News pages: a switch between the two, the page's name and what it holds. No count of
+ * the items (Daniel, 2026-12-21, on both pages).
  */
 interface Props {
   /** The heading's first words, in paper. */
@@ -17,15 +17,11 @@ interface Props {
   highlight: string
   /** One plain sentence on what the page holds. */
   intro: string
-  /** How many items the page lists. */
-  count: number
-  /** What the count counts: "articles", "announcements since 2020". */
-  countLabel: string
   /** This page's path, marked as current in the switch. */
   path: string
 }
 
-const { title, highlight, intro, count, countLabel, path } = Astro.props
+const { title, highlight, intro, path } = Astro.props
 ---
 
 <section class="band band--moss resources-hero" id="top">
@@ -48,10 +44,6 @@ const { title, highlight, intro, count, countLabel, path } = Astro.props
         </h1>
         <p class="lead lead--mint resources-hero-intro" data-enter style={stagger(2)}>{intro}</p>
       </div>
-      <p class="resources-count" data-enter="pop" style={stagger(3)}>
-        <span class="resources-count-number">{count}</span>
-        <span class="resources-count-label">{countLabel}</span>
-      </p>
     </div>
   </div>
 </section>

@@ -9,7 +9,6 @@ import ClosingBand from '../../components/sections/ClosingBand.astro'
 import { articleText, NEWS_TEXTS } from '../../data/articles'
 import { NEWS_ARTICLES, type NewsArticle } from '../../data/news'
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import { readingMinutes } from '../../lib/articles'
 import { withBase } from '../../lib/paths'
 
 // One page per announcement, at the live onosys.com's address for it: /news/<slug>.
@@ -22,7 +21,7 @@ interface Props {
 }
 
 const { article } = Astro.props
-const { Content, getHeadings, rawContent } = articleText(NEWS_TEXTS, article.slug)
+const { Content, getHeadings } = articleText(NEWS_TEXTS, article.slug)
 ---
 
 <BaseLayout
@@ -36,11 +35,11 @@ const { Content, getHeadings, rawContent } = articleText(NEWS_TEXTS, article.slu
   <main>
     <ArticleText>
       <Content />
-      <ArticleAside slot="aside" kind="news" slug={article.slug} title={article.title} headings={getHeadings()} minutes={readingMinutes(rawContent())} />
+      <ArticleAside slot="aside" kind="news" slug={article.slug} title={article.title} headings={getHeadings()} />
     </ArticleText>
     <MoreArticles kind="news" slug={article.slug} />
     <ClosingBand tone="moss" title="Be the next brand on Onosys." text="Tell us about your brand and we will show you Onosys with your menu.">
-      <a class="btn btn--butter" href={withBase('/contact-us')}>Schedule a demo</a>
+      <a class="btn btn--butter" href={withBase('/contact-us')} data-demo-open>Schedule a demo</a>
     </ClosingBand>
   </main>
   <SiteFooter />

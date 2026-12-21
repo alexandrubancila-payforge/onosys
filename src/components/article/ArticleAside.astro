@@ -15,11 +15,10 @@ interface Props {
   title: string
   /** The headings of the article's Markdown (getHeadings()). Its sections are listed from two up. */
   headings: MarkdownHeading[]
-  /** How long the article takes to read, in minutes. */
-  minutes: number
 }
 
-const { kind, slug, title, headings, minutes } = Astro.props
+// No reading time (Daniel, 2026-12-21: "remove 2 min to read").
+const { kind, slug, title, headings } = Astro.props
 const sections = headings.filter((heading) => heading.depth === 2)
 const listed = sections.length >= 2
 // Shared links name the article's address on www.onosys.com, like its canonical.
@@ -28,7 +27,6 @@ const share = {
   linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
   email: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`,
 }
-const readTime = `${minutes} min read`
 ---
 
 <aside class="ar-aside" aria-label="About this article">
@@ -37,7 +35,6 @@ const readTime = `${minutes} min read`
       <nav class="ar-panel ar-toc" aria-label="On this page" data-toc>
         <p class="ar-panel-head">
           <span class="ar-panel-title">On this page</span>
-          <span class="ar-aside-time">{readTime}</span>
         </p>
         <ol class="ar-toc-list">
           {sections.map((section) => (
@@ -54,20 +51,18 @@ const readTime = `${minutes} min read`
   <div class="ar-panel ar-share">
     <p class="ar-panel-head">
       <span class="ar-panel-title">Share</span>
-      {/* With sections, the time shows beside them; on phones, where they don't show, it shows here. */}
-      <span class:list={['ar-aside-time', listed && 'ar-aside-time--phone']}>{readTime}</span>
     </p>
     <div class="ar-share-row">
       <a class="ar-share-button" href={share.linkedin}>
-        <Icon name="linkedin" size={18} />
+        <Icon name="linkedin" size={16} />
         LinkedIn
       </a>
       <a class="ar-share-button" href={share.email}>
-        <Icon name="mail" size={18} />
+        <Icon name="mail" size={16} />
         Email
       </a>
       <button class="ar-share-button" type="button" data-copy-link={url} hidden>
-        <Icon name="link" size={18} />
+        <Icon name="link" size={16} />
         <span data-copy-label>Copy link</span>
       </button>
       <span class="ar-copy-status" role="status" data-copy-status></span>
@@ -76,7 +71,7 @@ const readTime = `${minutes} min read`
   <div class="ar-panel ar-demo">
     <p class="ar-demo-title">See Onosys with your menu.</p>
     <p class="ar-demo-text">Tell us about your brand, or call <a href={CONTACT.phoneHref}>{CONTACT.phoneLabel}</a>.</p>
-    <a class="btn btn--butter ar-demo-button" href={withBase('/contact-us')}>Schedule a demo</a>
+    <a class="btn btn--butter ar-demo-button" href={withBase('/contact-us')} data-demo-open>Schedule a demo</a>
   </div>
 </aside>
 

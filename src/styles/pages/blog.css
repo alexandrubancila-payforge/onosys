@@ -5,11 +5,6 @@
   .bl-list .wrap {
     padding: 96px 96px 112px;
   }
-  .bl-order {
-    font: 500 14px/20px var(--font-ticket);
-    letter-spacing: 0.02em;
-    color: var(--slate);
-  }
   .bl-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -94,8 +89,9 @@
     transition: translate 200ms var(--ease-out);
   }
 
-  /* The newest post: across the page, its cover beside a larger title and its whole summary. */
-  .bl-card--latest {
+  /* The three customer stories: across the page, each cover beside a larger title and its summary, cut at three
+     lines so the three keep one size. */
+  .bl-card--wide {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
@@ -103,10 +99,10 @@
     padding: 12px;
     border-radius: 32px;
   }
-  .bl-card--latest .bl-card-picture {
+  .bl-card--wide .bl-card-picture {
     border-radius: 20px;
   }
-  .bl-card--latest .bl-card-body {
+  .bl-card--wide .bl-card-body {
     padding: 28px 40px 28px 44px;
   }
   .bl-card-tag {
@@ -116,18 +112,19 @@
     text-transform: uppercase;
     color: var(--moss);
   }
-  .bl-card--latest .bl-card-title {
-    font-size: 36px;
-    line-height: 42px;
+  .bl-card--wide .bl-card-title {
+    font-size: 32px;
+    line-height: 38px;
     letter-spacing: -0.02em;
   }
-  .bl-card--latest .bl-card-summary {
+  .bl-card--wide .bl-card-summary {
+    display: -webkit-box;
     margin-top: 18px;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
     font-size: 17px;
     line-height: 28px;
-  }
-  .bl-card--latest .bl-card-summary + .bl-card-summary {
-    margin-top: 12px;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -168,19 +165,19 @@
       margin-top: 28px;
     }
     .bl-card,
-    .bl-card--latest {
+    .bl-card--wide {
       padding: 8px;
       border-radius: 24px;
     }
-    .bl-card--latest {
+    .bl-card--wide {
       grid-column: auto;
       grid-template-columns: minmax(0, 1fr);
     }
-    .bl-card--latest .bl-card-picture {
+    .bl-card--wide .bl-card-picture {
       border-radius: 16px;
     }
     .bl-card-body,
-    .bl-card--latest .bl-card-body {
+    .bl-card--wide .bl-card-body {
       padding: 18px 14px 14px;
     }
     .bl-card-title {
@@ -190,26 +187,26 @@
     .bl-card-summary--short {
       -webkit-line-clamp: 3;
     }
-    .bl-card--latest .bl-card-title {
+    .bl-card--wide .bl-card-title {
       font-size: 28px;
       line-height: 32px;
     }
-    .bl-card--latest .bl-card-summary {
+    .bl-card--wide .bl-card-summary {
       font-size: 16px;
       line-height: 26px;
     }
   }
 
-  /* Two columns where they fit, the newest post still across both. */
+  /* Two columns where they fit, the customer stories still across both. */
   @container page (min-width: 640px) and (max-width: 1023px) {
     .bl-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .bl-card--latest {
+    .bl-card--wide {
       grid-column: 1 / -1;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .bl-card--latest .bl-card-body {
+    .bl-card--wide .bl-card-body {
       padding: 20px 20px 20px 24px;
     }
   }

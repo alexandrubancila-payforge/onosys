@@ -40,13 +40,12 @@
     gap: 16px;
   }
 
-  /* An article is one link: its title's link covers the whole card. */
+  /* An article is one link: its title's link covers the whole card. Its date sits over the title, as on the
+     smaller article cards (Daniel, 2026-12-21). */
   .nw-item {
     position: relative;
-    display: grid;
-    grid-template-columns: 176px minmax(0, 1fr);
-    gap: 32px;
-    padding: 32px 40px 28px 36px;
+    display: block;
+    padding: 32px 40px 28px;
     border-radius: 24px;
     background: var(--white);
     transition:
@@ -54,10 +53,11 @@
       box-shadow 200ms ease;
   }
   .nw-date {
-    padding-top: 6px;
-    font: 500 14px/20px var(--font-ticket);
+    display: block;
+    margin-bottom: 12px;
+    font: 500 13px/18px var(--font-ticket);
     letter-spacing: 0.02em;
-    color: var(--moss);
+    color: var(--slate);
   }
   .nw-title {
     font: 700 26px/32px var(--font-head);
@@ -114,8 +114,7 @@
     }
   }
 
-  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). The year heads its articles,
-     and each date sits over its title. */
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). The year heads its articles. */
   @container page (max-width: 1023px) {
     .nw-list .wrap {
       padding: 48px 12px 64px;
@@ -144,12 +143,9 @@
       gap: 12px;
     }
     .nw-item {
-      display: block;
       padding: 24px 20px 20px;
     }
     .nw-date {
-      display: block;
-      padding-top: 0;
       margin-bottom: 10px;
     }
     .nw-title {
