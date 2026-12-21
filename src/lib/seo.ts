@@ -49,6 +49,31 @@ export function webPage({ url, title, description, type = 'WebPage' }: { url: st
   }
 }
 
+/** What an article page says about its article: a Blog post or a News announcement. */
+export interface ArticleData {
+  type: 'BlogPosting' | 'NewsArticle'
+  /** The article's title, as its h1 shows it. */
+  headline: string
+  /** YYYY-MM-DD, only where the page shows the date (News). */
+  datePublished?: string
+}
+
+/** An article, written and published by Onosys, as the main content of its page. */
+export function article({ url, description, type, headline, datePublished }: ArticleData & { url: string; description: string }) {
+  const onosys = { '@type': 'Organization', '@id': ORGANIZATION_ID, name: SITE.name, url: `${SITE.url}/` }
+  return {
+    '@type': type,
+    '@id': `${url}#article`,
+    headline,
+    description,
+    ...(datePublished && { datePublished }),
+    author: onosys,
+    publisher: onosys,
+    mainEntityOfPage: { '@id': `${url}#webpage` },
+    inLanguage: 'en',
+  }
+}
+
 /** Home › Page trail for inner pages. */
 export function breadcrumbs(items: { name: string; url: string }[]) {
   return {

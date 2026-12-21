@@ -1,7 +1,9 @@
 ---
-import { SITE } from '../../config/site'
+import { articlePath } from '../../data/articles'
 import { NEWS_ARTICLES, type NewsArticle } from '../../data/news'
+import { longDate } from '../../lib/articles'
 import { stagger } from '../../lib/motion'
+import { withBase } from '../../lib/paths'
 import Band from '../ui/Band.astro'
 import Icon from '../ui/Icon.astro'
 
@@ -12,9 +14,7 @@ for (const article of NEWS_ARTICLES) {
   const year = article.date.slice(0, 4)
   years.set(year, [...(years.get(year) ?? []), article])
 }
-const longDate = (date: string) => new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
-// The articles are still the live onosys.com's pages, at the same addresses this site will serve after launch.
-const articleUrl = (slug: string) => `${SITE.url}/news/${slug}`
+const articleUrl = (slug: string) => withBase(articlePath('news', slug))
 ---
 
 <Band tone="paper" class="nw-list">

@@ -1,0 +1,42 @@
+---
+import '../../styles/pages/article.css'
+import ArticleHero from '../../components/article/ArticleHero.astro'
+import ArticleText from '../../components/article/ArticleText.astro'
+import MoreArticles from '../../components/article/MoreArticles.astro'
+import SiteFooter from '../../components/layout/SiteFooter.astro'
+import ClosingBand from '../../components/sections/ClosingBand.astro'
+import { articleText, NEWS_TEXTS } from '../../data/articles'
+import { NEWS_ARTICLES, type NewsArticle } from '../../data/news'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { withBase } from '../../lib/paths'
+
+// One page per announcement, at the live onosys.com's address for it: /news/<slug>.
+export function getStaticPaths() {
+  return NEWS_ARTICLES.map((article) => ({ params: { slug: article.slug }, props: { article } }))
+}
+
+interface Props {
+  article: NewsArticle
+}
+
+const { article } = Astro.props
+const { Content } = articleText(NEWS_TEXTS, article.slug)
+---
+
+<BaseLayout
+  title={`${article.seoTitle ?? article.title} | Onosys`}
+  description={article.description}
+  breadcrumb={article.title}
+  parent={{ name: 'News', path: '/news' }}
+  article={{ type: 'NewsArticle', headline: article.title, datePublished: article.date }}
+>
+  <ArticleHero kind="news" title={article.title} date={article.date} />
+  <main>
+    <ArticleText><Content /></ArticleText>
+    <MoreArticles kind="news" slug={article.slug} />
+    <ClosingBand tone="moss" title="Be the next brand on Onosys." text="Tell us about your brand and we will show you Onosys with your menu.">
+      <a class="btn btn--butter" href={withBase('/contact-us')}>Schedule a demo</a>
+    </ClosingBand>
+  </main>
+  <SiteFooter />
+</BaseLayout>

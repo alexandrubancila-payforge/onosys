@@ -12,9 +12,9 @@ async function getContainer() {
   return container
 }
 
-/** A whole page, as the browser at `path` would get it. */
-export async function renderPage(page: AstroComponentFactory, path: string): Promise<HTMLElement> {
-  const html = await (await getContainer()).renderToString(page, { request: new Request(new URL(path, SITE.url)), partial: false })
+/** A whole page, as the browser at `path` would get it. `props` are what a dynamic page's getStaticPaths gives it. */
+export async function renderPage(page: AstroComponentFactory, path: string, props: Record<string, unknown> = {}): Promise<HTMLElement> {
+  const html = await (await getContainer()).renderToString(page, { props, request: new Request(new URL(path, SITE.url)), partial: false })
   return parse(html)
 }
 

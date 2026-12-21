@@ -1,14 +1,14 @@
 ---
-import { SITE } from '../../config/site'
+import { articlePath } from '../../data/articles'
 import { BLOG_POSTS } from '../../data/blog'
 import { stagger } from '../../lib/motion'
+import { withBase } from '../../lib/paths'
 import Band from '../ui/Band.astro'
 import Icon from '../ui/Icon.astro'
 
 // The newest post leads, wide, with its whole summary. The others show the first paragraph of theirs.
 const [latest, ...older] = BLOG_POSTS
-// The posts are still the live onosys.com's pages, at the same addresses this site will serve after launch.
-const postUrl = (slug: string) => `${SITE.url}/faq/${slug}`
+const postUrl = (slug: string) => withBase(articlePath('blog', slug))
 ---
 
 <Band tone="paper" class="bl-list">

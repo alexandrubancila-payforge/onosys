@@ -1,0 +1,42 @@
+---
+import { ARTICLE_PHOTOS } from '../../data/articles'
+import { splitPhotos } from '../../lib/articles'
+import { FINE_QUALITY } from '../../lib/images'
+import { withBaseInHtml } from '../../lib/paths'
+import Band from '../ui/Band.astro'
+import Photo from '../ui/Photo.astro'
+
+/**
+ * The text of an article, from its Markdown in src/data/articles/, on a white sheet. Pass the Markdown's
+ * <Content /> as the child. Its photos are drawn by Photo, in AVIF and WebP: full width, or beside the text for a
+ * portrait or a small picture (`"small"` in the Markdown).
+ */
+
+// Markdown links can't call withBase(), so the rendered text gets the base path here.
+const parts = splitPhotos(withBaseInHtml(await Astro.slots.render('default')))
+const photo = (path: string) => {
+  const image = ARTICLE_PHOTOS.get(path)
+  if (!image) throw new Error(`An article shows a photo that is not in src/assets/images/: ${path}`)
+  return image
+}
+---
+
+<Band tone="paper" class="ar-body">
+  <div class="ar-text">
+    {
+      parts.map((part, i) =>
+        'html' in part ? (
+          <Fragment set:html={part.html} />
+        ) : part.small ? (
+          <figure class="ar-figure ar-figure--small">
+            <Photo src={photo(part.photo)} alt={part.alt} widths={[280, 560]} sizes="280px" quality={FINE_QUALITY} pictureClass="ar-picture" class="ar-photo" />
+          </figure>
+        ) : (
+          <figure class="ar-figure">
+            <Photo src={photo(part.photo)} alt={part.alt} widths={[400, 704, 1408]} sizes="(min-width: 1024px) 704px, calc(100vw - 64px)" pictureClass="ar-picture" class="ar-photo" loading={i === 0 ? 'eager' : 'lazy'} />
+          </figure>
+        ),
+      )
+    }
+  </div>
+</Band>

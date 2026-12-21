@@ -13,7 +13,7 @@ import PageGround from '../components/layout/PageGround.astro'
 import VersionSwitcher from '../components/layout/VersionSwitcher.astro'
 import { HOME_VARIANTS, type HomeVariant, SITE, VERSION_STORAGE_KEY } from '../config/site'
 import { pagePath, withBase } from '../lib/paths'
-import { breadcrumbs, graph, organization, robotsContent, webPage, website } from '../lib/seo'
+import { article, type ArticleData, breadcrumbs, graph, organization, robotsContent, webPage, website } from '../lib/seo'
 import { lookOf } from '../lib/version'
 
 /**
@@ -27,6 +27,10 @@ interface Props {
   description: string
   /** Name of the page in the breadcrumb trail. Leave out on the homepage. */
   breadcrumb?: string
+  /** The page above this one in the trail, between Home and this page: an article's Blog or News. */
+  parent?: { name: string; path: string }
+  /** On an article's page: the article, for search engines. */
+  article?: ArticleData
   /** schema.org type of the page: WebPage, AboutPage, ContactPage… */
   pageType?: string
   /** Keep this page out of search even after launch (design previews). */
@@ -40,7 +44,7 @@ interface Props {
   version?: HomeVariant
 }
 
-const { title, description, breadcrumb, pageType = 'WebPage', noindex = false, layout = 'responsive', version } = Astro.props
+const { title, description, breadcrumb, parent, article: articleData, pageType = 'WebPage', noindex = false, layout = 'responsive', version } = Astro.props
 
 const path = pagePath(Astro.url)
 const url = new URL(path, Astro.site).href
@@ -56,8 +60,10 @@ const structuredData = noindex
       breadcrumb
         ? [
             webPage({ url, title, description, type: pageType }),
+            ...(articleData ? [article({ ...articleData, url, description })] : []),
             breadcrumbs([
               { name: 'Home', url: new URL('/', Astro.site).href },
+              ...(parent ? [{ name: parent.name, url: new URL(parent.path, Astro.site).href }] : []),
               { name: breadcrumb, url },
             ]),
           ]
@@ -79,7 +85,8 @@ const structuredData = noindex
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
     <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={articleData ? 'article' : 'website'} />
+    {articleData?.datePublished && <meta property="article:published_time" content={articleData.datePublished} />}
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content={SITE.locale} />
     <meta property="og:title" content={title} />
