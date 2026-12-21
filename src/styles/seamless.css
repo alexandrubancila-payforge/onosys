@@ -43,7 +43,10 @@
     z-index: 1;
     /* Under the footer by a pixel: on a scaled page the two edges can land between pixels and let the paper show. */
     margin-bottom: -1px;
-    overflow: visible;
+    /* Open below, for the rings, and cut at the sides: rings wider than the band would widen the page on phones,
+       which then scroll sideways and draw the fixed menu wider than the screen. */
+    overflow-x: clip;
+    overflow-y: visible;
     border-radius: var(--island-r) var(--island-r) 0 0;
     /* Room below for what runs on into the footer (the rings, TouchGround): the footer is 640 tall on phones. */
     clip-path: inset(0 0 -1000px 0 round var(--island-r) var(--island-r) 0 0);
