@@ -111,6 +111,8 @@ const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages
     }
     window.addEventListener('scroll', mark, { passive: true })
     window.addEventListener('resize', mark)
+    // An open menu keeps the bar over the first block, so look again when one closes.
+    new MutationObserver(mark).observe(header, { subtree: true, attributeFilter: ['aria-expanded'] })
     mark()
   }
 
@@ -121,6 +123,7 @@ const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages
     const menu = toggle.parentElement?.querySelector<HTMLElement>('.site-menu')
     if (!menu) continue
     let hideTimer = 0
+    const links = menu.querySelector('.site-menu-links')
     const isOpen = () => menu.classList.contains('is-open')
     const setOpen = (open: boolean) => {
       toggle.setAttribute('aria-expanded', String(open))
@@ -129,6 +132,8 @@ const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages
       menu.inert = !open
       if (open) {
         menu.hidden = false
+        // It opens at its first link, wherever it was left.
+        if (links) links.scrollTop = 0
         // Reading the layout applies the closed look first, so the change to .is-open animates.
         menu.getBoundingClientRect()
         menu.classList.add('is-open')
@@ -141,7 +146,13 @@ const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages
       }
     }
     toggle.addEventListener('click', () => setOpen(!isOpen()))
-    menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)))
+    menu.querySelectorAll('a').forEach((link) =>
+      link.addEventListener('click', () => {
+        setOpen(false)
+        // The demo dialog gives the focus back to where it was when it opened, and this link is hidden by then.
+        if (link.matches('[data-demo-open]')) toggle.focus({ preventScroll: true })
+      }),
+    )
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape' || !isOpen()) return
       const focusWasInMenu = menu.contains(document.activeElement)
@@ -149,7 +160,22 @@ const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages
       if (focusWasInMenu) toggle.focus()
     })
     document.addEventListener('pointerdown', (event) => {
-      if (isOpen() && !toggle.parentElement?.contains(event.target as Node)) setOpen(false)
+      if (!isOpen() || toggle.parentElement?.contains(event.target as Node)) return
+      setOpen(false)
+      // This tap only closes the menu: the link under the finger isn't followed. A swipe ends without a click, so
+      // the next thing the person does stops the wait for one.
+      const tap = new AbortController()
+      const { signal } = tap
+      document.addEventListener(
+        'click',
+        (click) => {
+          click.preventDefault()
+          click.stopPropagation()
+          tap.abort()
+        },
+        { capture: true, signal },
+      )
+      for (const type of ['pointerdown', 'pointercancel', 'keydown']) document.addEventListener(type, () => tap.abort(), { capture: true, signal })
     })
   }
 </script>
