@@ -45,7 +45,9 @@
     inset: 8px var(--bar-x);
     z-index: -1;
     border-radius: 24px;
-    background: var(--moss);
+    /* The dark bands' ground: moss with their grain in it (.grain in base.css). */
+    background: var(--moss) url('../../assets/images/textures/grain.webp') 0 0 / 512px 512px;
+    background-blend-mode: soft-light;
     box-shadow:
       inset 0 0 0 1px rgb(246 241 228 / 0.14),
       var(--shadow-float);
