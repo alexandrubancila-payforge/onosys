@@ -1592,17 +1592,17 @@
     }
 
     /* The deck: each card sticks 28 px lower than the one before, so the earlier cards show as edges above
-       it. Only in windows tall enough to see a whole card while it sticks. */
-    @media (min-height: 700px) {
+       it, all of them below the header. Only in windows tall enough to see a whole card while it sticks. */
+    @media (min-height: 740px) {
       .solutions--stack .solution {
         position: sticky;
-        top: 48px;
+        top: 104px;
       }
       .solutions--stack .solution:nth-child(2) {
-        top: 76px;
+        top: 132px;
       }
       .solutions--stack .solution:nth-child(3) {
-        top: 104px;
+        top: 160px;
       }
     }
   }

@@ -67,6 +67,10 @@
       color-mix(in srgb, var(--deep) 88%, transparent)
     );
   }
+  /* On the 404 that band is the first one too: its header stays above the footer as well. */
+  [data-look='seamless'] .page > .band:has(.header):has(+ .footer) {
+    z-index: 30;
+  }
   /* The grain thins out over the same height, so it is gone where the footer starts. */
   [data-look='seamless'] :is(.band--moss, .band--bottle):is(:has(+ .footer), main:has(+ .footer) > :last-child) > .grain,
   [data-look='seamless'] :is(.band--moss, .band--bottle):is(:has(+ .footer), main:has(+ .footer) > :last-child) > .wrap > .grain {

@@ -78,7 +78,7 @@
   }
   .ar-text h2 {
     margin: 48px 0 16px;
-    scroll-margin-top: 32px;
+    scroll-margin-top: 24px;
     font: 700 30px/36px var(--font-head);
     letter-spacing: -0.02em;
     color: var(--ink);
@@ -161,9 +161,12 @@
   /* The bar: white panels, and a demo in the brand's green, kept in view while the text scrolls. */
   .ar-aside {
     position: sticky;
-    top: 32px;
+    top: 108px;
     display: flex;
     flex-direction: column;
+    /* A long list of sections scrolls in the bar, so its last panel can be reached in a low window. */
+    max-height: calc(100vh - 140px);
+    overflow-y: auto;
     gap: 16px;
   }
   .ar-panel {
@@ -440,6 +443,8 @@
       gap: 12px;
     }
     .ar-aside {
+      max-height: none;
+      overflow: visible;
       position: static;
     }
     .ar-toc,
