@@ -1,0 +1,32 @@
+---
+/**
+ * Smooth wheel scrolling on the homepage (an experiment, Daniel 2026-12-22): the wheel glides instead of stepping
+ * (Lenis). A dialog keeps its own scrolling; sideways swipes and touch stay the browser's own. A click, a key or a press
+ * on the scrollbar ends the glide, so links and keys scroll the page as usual. `?smooth=off` shows the page with the
+ * browser's own scrolling, to compare. Off on touch screens and under reduced motion.
+ *
+ * It came with a bend that rolled the page over a ball while it moved; the bend made the scroll hitch and was dropped
+ * (Daniel, 2026-12-22: "lets keep only smooth scrolling no bend").
+ */
+---
+
+<script>
+  const off = new URLSearchParams(location.search).get('smooth') === 'off'
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches
+
+  if (!off && !still && fine) {
+    // Loaded only where it runs: phones never download it.
+    const { default: Lenis } = await import('lenis')
+    const lenis = new Lenis({
+      autoRaf: true,
+      lerp: 0.09,
+      allowNestedScroll: true,
+      prevent: (node) => node.nodeName === 'DIALOG',
+      // A sideways swipe is never quite level: whatever is more sideways than down stays the browser's (going back a page).
+      virtualScroll: ({ deltaX, deltaY }) => Math.abs(deltaX) <= Math.abs(deltaY),
+    })
+    // A glide sets the scroll position on every frame, which would cancel the browser's own jump to a section or to the end.
+    for (const type of ['pointerdown', 'click', 'keydown']) addEventListener(type, () => lenis.reset())
+  }
+</script>
