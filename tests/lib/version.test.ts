@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { findVersion, lookOf, versionHref, versionOrDefault } from '../../src/lib/version'
+import { findVersion, lookOf, switcherVersions, versionHref, versionOrDefault } from '../../src/lib/version'
 
 const a = versionOrDefault('a')
 const b = versionOrDefault('b')
@@ -16,6 +16,17 @@ describe('findVersion and versionOrDefault', () => {
   test('fall back to the default, D, for anything unknown', () => {
     expect(versionOrDefault(undefined).id).toBe('d')
     expect(versionOrDefault('toString').id).toBe('d')
+  })
+})
+
+describe('switcherVersions', () => {
+  test('gives nothing to pick on D and on other pages: D is the only version offered', () => {
+    expect(switcherVersions('d')).toEqual([])
+    expect(switcherVersions()).toEqual([])
+  })
+
+  test('gives a hidden version and D on that version’s own homepage', () => {
+    expect(switcherVersions('b').map((version) => version.id)).toEqual(['b', 'd'])
   })
 })
 

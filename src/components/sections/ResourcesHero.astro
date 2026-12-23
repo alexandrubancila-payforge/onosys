@@ -1,6 +1,6 @@
 ---
 import '../../styles/components/resources-hero.css'
-import { RESOURCE_PAGES } from '../../config/site'
+import { RESOURCE_PAGES, RESOURCE_SWITCH_PATHS } from '../../config/site'
 import { stagger } from '../../lib/motion'
 import { withBase } from '../../lib/paths'
 import Grain from '../brand/Grain.astro'
@@ -22,6 +22,7 @@ interface Props {
 }
 
 const { title, highlight, intro, path } = Astro.props
+const switchPages = RESOURCE_PAGES.filter((page) => RESOURCE_SWITCH_PATHS.includes(page.path))
 ---
 
 <section class="band band--moss resources-hero" id="top">
@@ -32,7 +33,7 @@ const { title, highlight, intro, path } = Astro.props
       <div class="resources-hero-copy">
         <nav class="resources-switch" aria-label="Blog and news" data-enter>
           {
-            RESOURCE_PAGES.map((page) => (
+            switchPages.map((page) => (
               <a href={withBase(page.path)} aria-current={page.path === path ? 'page' : undefined}>
                 {page.label}
               </a>

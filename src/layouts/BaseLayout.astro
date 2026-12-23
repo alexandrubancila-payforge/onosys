@@ -15,7 +15,7 @@ import VersionSwitcher from '../components/layout/VersionSwitcher.astro'
 import { HOME_VARIANTS, type HomeVariant, SITE, VERSION_STORAGE_KEY } from '../config/site'
 import { pagePath, withBase } from '../lib/paths'
 import { article, type ArticleData, breadcrumbs, graph, organization, robotsContent, webPage, website } from '../lib/seo'
-import { lookOf } from '../lib/version'
+import { lookOf, switcherVersions } from '../lib/version'
 
 /**
  * Every page renders inside this layout. It writes the <head> (title, description, canonical, robots,
@@ -144,7 +144,7 @@ const structuredData = noindex
   <body>
     <PageGround />
     <div class="page"><slot /><DemoDialog /></div>
-    <VersionSwitcher current={version} />
+    {switcherVersions(version).length > 0 && <VersionSwitcher current={version} />}
     <CookieBanner />
 
     <script>

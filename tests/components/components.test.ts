@@ -104,22 +104,12 @@ describe('SiteHeader', () => {
 })
 
 describe('VersionSwitcher', () => {
-  test('on a homepage, links the other homepages and marks this one', async () => {
-    const options = [...(await renderComponent(VersionSwitcher, { current: 'd' })).querySelectorAll('.switcher-option')]
-    expect(options.map((option) => option.tagName)).toEqual(['A', 'A', 'A'])
-    expect(options.map((option) => option.textContent?.trim())).toEqual(['A', 'B', 'D'])
-    expect(options.find((option) => option.getAttribute('aria-current') === 'page')?.getAttribute('data-version')).toBe('d')
-  })
-
-  test('shows a hidden version only on its own homepage', async () => {
-    const options = [...(await renderComponent(VersionSwitcher, { current: 'c' })).querySelectorAll('.switcher-option')]
-    expect(options.map((option) => option.textContent?.trim())).toEqual(['A', 'B', 'C', 'D'])
-  })
-
-  test('on any other page, offers buttons that switch the look in place', async () => {
-    const options = [...(await renderComponent(VersionSwitcher, {})).querySelectorAll('.switcher-option')]
-    expect(options.every((option) => option.tagName === 'BUTTON' && option.getAttribute('aria-pressed') === 'false')).toBe(true)
-    expect(options.map((option) => option.getAttribute('aria-label'))).toEqual(['Version A, Product first', 'Version B, Bento', 'Version D, Seamless'])
+  test('on a preview, marks this homepage and links back to D, without the other hidden versions', async () => {
+    const options = [...(await renderComponent(VersionSwitcher, { current: 'a' })).querySelectorAll('.switcher-option')]
+    expect(options.map((option) => option.tagName)).toEqual(['A', 'A'])
+    expect(options.map((option) => option.getAttribute('aria-label'))).toEqual(['Version A, Product first', 'Version D, Seamless'])
+    expect(options.find((option) => option.getAttribute('aria-current') === 'page')?.getAttribute('data-version')).toBe('a')
+    expect(options.at(-1)?.getAttribute('href')).toBe('/')
   })
 })
 

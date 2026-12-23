@@ -41,7 +41,7 @@ types, tests and the build. The steps are in CLAUDE.md under "Branches and pull 
 
 | Address | Page |
 |---|---|
-| `/` | Homepage (version A, "Product first") |
+| `/` | Homepage (version D, "Seamless") |
 | `/about-us` | About us |
 | `/onosys-in-action` | Onosys in action |
 | `/careers` | Careers |
@@ -49,9 +49,9 @@ types, tests and the build. The steps are in CLAUDE.md under "Branches and pull 
 | `/privacy-policy` | Privacy Policy |
 | `/terms-and-conditions-of-use` | Terms and Conditions of Use |
 | `/cookie-policy` | Cookie Policy |
-| `/preview/home-b`, `/preview/home-c` | Homepage versions B and C, design previews kept out of search |
+| `/preview/home-a`, `/preview/home-b`, `/preview/home-c` | Homepage versions A, B and C, design previews kept out of search |
 
-Switch between the three homepage versions with the bar at the bottom of the page.
+The site shows version D only. The other versions open by their address; a bar at the bottom of them leads back to D.
 
 ## Before launch
 

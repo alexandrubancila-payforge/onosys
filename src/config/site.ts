@@ -35,19 +35,22 @@ export interface MenuPage {
 /** The pages under "Company" in the header, in menu order. */
 export const COMPANY_PAGES = [
   { path: '/about-us', label: 'About us', icon: 'building' },
-  { path: '/onosys-in-action', label: 'Onosys in action', icon: 'trend' },
   { path: '/careers', label: 'Careers', icon: 'briefcase' },
   { path: '/contact-us', label: 'Contact us', icon: 'mail' },
 ] satisfies MenuPage[]
 
 /**
  * The pages under "Resources" in the header, in menu order, with the live onosys.com's URLs: its blog has always
- * been at /faq.
+ * been at /faq. Onosys in action moved here from Company (Daniel, 2026-12-22).
  */
 export const RESOURCE_PAGES = [
   { path: '/faq', label: 'Blog', icon: 'article' },
   { path: '/news', label: 'News', icon: 'megaphone' },
+  { path: '/onosys-in-action', label: 'Onosys in action', icon: 'trend' },
 ] satisfies MenuPage[]
+
+/** The Resources pages that share the Blog and News first screen and its switch. */
+export const RESOURCE_SWITCH_PATHS = ['/faq', '/news']
 
 /** The pages under "Solutions" in the header, in menu order. The URLs are the live onosys.com's, so links keep working. */
 export const SOLUTION_PAGES = [
@@ -94,13 +97,14 @@ export const TRACKING = {
  * (Daniel, 2026-12-19); A, B and C are design previews kept out of search. A version is a homepage and a look for
  * every other page: `classic` is the coloured bands of the Figma pages, `seamless` (D) is one paper ground with
  * the dark sections as rounded islands (styles/seamless.css).
- * `inSwitcher` says whether the switcher offers it: C is hidden there (Daniel, 2026-12-18) but its page still
- * opens by URL. `hasHomeSections`: its homepage has A's sections (#solutions, #features, #news), so links to
+ * `inSwitcher` says whether the switcher offers it: only D is (C hidden 2026-12-18, A and B 2026-12-22, by Daniel),
+ * so the switcher shows nowhere but on the previews, whose pages still open by URL. Set it back to true to compare.
+ * `hasHomeSections`: its homepage has A's sections (#solutions, #features, #news), so links to
  * them can land there instead of on A.
  */
 export const HOME_VARIANTS = [
-  { id: 'a', name: 'Product first', path: '/preview/home-a', look: 'classic', inSwitcher: true, hasHomeSections: true },
-  { id: 'b', name: 'Bento', path: '/preview/home-b', look: 'classic', inSwitcher: true, hasHomeSections: false },
+  { id: 'a', name: 'Product first', path: '/preview/home-a', look: 'classic', inSwitcher: false, hasHomeSections: true },
+  { id: 'b', name: 'Bento', path: '/preview/home-b', look: 'classic', inSwitcher: false, hasHomeSections: false },
   { id: 'c', name: 'Editorial', path: '/preview/home-c', look: 'classic', inSwitcher: false, hasHomeSections: false },
   { id: 'd', name: 'Seamless', path: '/', look: 'seamless', inSwitcher: true, hasHomeSections: true },
 ] as const
