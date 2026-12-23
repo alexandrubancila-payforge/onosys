@@ -37,5 +37,5 @@ export function softDialog(dialog: HTMLDialogElement, { closeMs, closeButton }: 
     if (!inside) closeSoftly()
   })
 
-  return { open, closeSoftly }
+  return { open }
 }

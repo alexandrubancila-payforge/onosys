@@ -1,0 +1,48 @@
+---
+import '../../styles/components/article-card.css'
+import { articlePhoto, coverQuality } from '../../data/articles'
+import { longDate } from '../../lib/articles'
+import Icon from '../ui/Icon.astro'
+import Photo from '../ui/Photo.astro'
+
+/**
+ * The site's article card, on the Blog list and under every article: a Blog post shows its cover, inset, an
+ * announcement its date; then the title, three lines of its summary and the link, level along the row's foot.
+ * The title's link covers the whole card. A cover pictures the title beside it, so its alt is empty.
+ */
+interface Props {
+  href: string
+  title: string
+  summary: string
+  /** The words at the card's foot: "Read the article". */
+  read: string
+  /** The cover's path, as `cover` in data/blog.ts. */
+  cover?: string
+  /** How wide the cover shows at each screen width, as the HTML sizes attribute. */
+  sizes: string
+  /** YYYY-MM-DD */
+  date?: string
+  /** The card's place in its row's entrance: `stagger(i)`. */
+  style?: Record<string, string>
+}
+
+const { href, title, summary, read, cover, sizes, date, style } = Astro.props
+---
+
+<article class="article-card" data-reveal style={style}>
+  {cover && <Photo src={articlePhoto(cover)} alt="" widths={[384, 600, 768]} sizes={sizes} quality={coverQuality(cover)} pictureClass="article-card-picture" class="article-card-cover" />}
+  <div class="article-card-body">
+    {date && (
+      <time class="article-card-date" datetime={date}>
+        {longDate(date)}
+      </time>
+    )}
+    <h3 class="article-card-title">
+      <a href={href}>{title}</a>
+    </h3>
+    <p class="article-card-summary article-card-summary--short">{summary}</p>
+    <span class="article-card-more" aria-hidden="true">
+      {read} <Icon name="next" size={18} />
+    </span>
+  </div>
+</article>

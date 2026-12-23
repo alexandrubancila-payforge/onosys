@@ -61,34 +61,10 @@ const ART = {
 </Band>
 
 <script>
+  import { setUpTabs } from '../../lib/tabs'
+
   for (const root of document.querySelectorAll<HTMLElement>('[data-needs]')) {
-    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
-    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls') ?? ''))
-    let current = 0
-
-    const open = (index: number, focus = false) => {
-      current = (index + tabs.length) % tabs.length
-      tabs.forEach((tab, i) => {
-        const on = i === current
-        tab.setAttribute('aria-selected', String(on))
-        tab.tabIndex = on ? 0 : -1
-        panels[i]?.toggleAttribute('data-active', on)
-        if (panels[i]) panels[i].inert = !on
-      })
-      if (focus) tabs[current].focus()
-    }
-
-    panels.forEach((panel, i) => {
-      if (panel) panel.inert = i !== current
-    })
-    tabs.forEach((tab, i) => tab.addEventListener('click', () => open(i)))
-    root.querySelector('[role="tablist"]')?.addEventListener('keydown', (event) => {
-      const key = (event as KeyboardEvent).key
-      const moves: Record<string, number> = { ArrowDown: current + 1, ArrowUp: current - 1, ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: tabs.length - 1 }
-      if (!(key in moves)) return
-      event.preventDefault()
-      open(moves[key], true)
-    })
+    setUpTabs(root, { vertical: true })
 
     // The open picture plays its entrance once the panels are well on screen. They are watched, not the whole
     // row: on phones the tabs stack above them, and 45% of the row may never fit in a short window.

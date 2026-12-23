@@ -76,30 +76,9 @@ const share = {
 </aside>
 
 <script>
-  // Marks the section being read: the last heading above the top third of the window.
-  for (const toc of document.querySelectorAll<HTMLElement>('[data-toc]')) {
-    const links = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
-    const headings = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
-    let frame = 0
-    const mark = () => {
-      frame = 0
-      const line = window.innerHeight / 3
-      const current = headings.findLastIndex((heading) => heading !== null && heading.getBoundingClientRect().top <= line)
-      links.forEach((link, i) => {
-        if (i === current) link.setAttribute('aria-current', 'location')
-        else link.removeAttribute('aria-current')
-      })
-    }
-    addEventListener(
-      'scroll',
-      () => {
-        frame ||= requestAnimationFrame(mark)
-      },
-      { passive: true },
-    )
-    addEventListener('resize', mark)
-    mark()
-  }
+  import { markReading } from '../../lib/reading-mark'
+
+  for (const toc of document.querySelectorAll<HTMLElement>('[data-toc]')) markReading(toc, { line: 1 / 3, value: 'location' })
 
   // Copy link: shown only where the browser can copy. It says how the copy went for two seconds, on the button and
   // to screen readers (the status beside it).

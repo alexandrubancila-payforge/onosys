@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { fieldProblem } from '../../src/lib/form-check'
+import { fieldProblem, fieldsOf } from '../../src/lib/form-check'
 
 describe('fieldProblem', () => {
   test('an empty answer, or only spaces, gets the field\'s own message', () => {
@@ -27,4 +27,10 @@ describe('fieldProblem, counts', () => {
     for (const count of ['1', '42', '1500', '1,500', ' 220 ']) expect(fieldProblem('count', count, 'x'), count).toBe('')
     for (const count of ['0', '4.5', 'forty', '-3', '1,50', '12 locations']) expect(fieldProblem('count', count, 'x'), count).toMatch(/whole number/)
   })
+})
+
+test('fieldsOf gives the fields that are checked, in the form\'s order', () => {
+  const answers = [{ name: 'first' }, { name: 'last' }]
+  const form = { querySelectorAll: (selector: string) => (selector === '[data-kind]' ? answers : []) }
+  expect(fieldsOf(form as unknown as ParentNode)).toEqual(answers)
 })

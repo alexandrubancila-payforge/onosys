@@ -211,7 +211,7 @@ describe('articles', () => {
     }
   })
   test('every Blog card shows its cover, as AVIF with WebP', () => {
-    const cards = rendered.get('/faq')!.querySelectorAll('.bl-card')
+    const cards = rendered.get('/faq')!.querySelectorAll('.article-card')
     expect(cards).toHaveLength(BLOG_POSTS.length)
     for (const card of cards) expect(card.querySelector('picture source[type="image/avif"]'), card.querySelector('h3')!.text).toBeTruthy()
   })
@@ -341,7 +341,7 @@ describe('site version', () => {
     }
   })
 
-  test('every page has the version switcher', () => {
-    for (const [path, html] of rendered) expect(html.querySelectorAll('[data-version-switcher]').length, path).toBe(1)
+  test('only the design previews have the version switcher: the site shows D alone', () => {
+    for (const [path, html] of rendered) expect(html.querySelectorAll('[data-version-switcher]').length, path).toBe(path.startsWith('/preview/') ? 1 : 0)
   })
 })

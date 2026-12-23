@@ -714,9 +714,6 @@
       opacity 250ms var(--ease-out) 100ms,
       visibility 0s;
   }
-  .sl-need:focus-visible {
-    outline-color: var(--moss);
-  }
   @media (hover: hover) and (pointer: fine) {
     .sl-need:not([aria-selected='true']):hover .sl-need-icon {
       background: var(--bottle);

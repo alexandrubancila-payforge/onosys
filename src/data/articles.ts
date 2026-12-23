@@ -1,11 +1,16 @@
 import type { ImageMetadata, MarkdownInstance } from 'astro'
+import { CONTACT } from '../config/site'
 import { BLOG_POSTS } from './blog'
 import { NEWS_ARTICLES } from './news'
+import { FINE_QUALITY } from '../lib/images'
 
-/** The two lists of articles: the Blog at /faq (the live onosys.com's address for it) and News. */
+/**
+ * The two lists of articles: the Blog at /faq (the live onosys.com's address for it) and News. `closing` is what the
+ * closing band says, on the list and under each of its articles.
+ */
 export const ARTICLE_LISTS = {
-  blog: { name: 'Blog', path: '/faq', all: 'All articles', more: 'More from the blog.', read: 'Read the article', items: BLOG_POSTS },
-  news: { name: 'News', path: '/news', all: 'All news', more: 'More news.', read: 'Read the announcement', items: NEWS_ARTICLES },
+  blog: { name: 'Blog', path: '/faq', all: 'All articles', more: 'More from the blog.', read: 'Read the article', items: BLOG_POSTS, closing: { title: 'Have a question we haven’t answered?', text: `Call ${CONTACT.phoneLabel}, or tell us about your brand and we will show you Onosys with your menu.` } },
+  news: { name: 'News', path: '/news', all: 'All news', more: 'More news.', read: 'Read the announcement', items: NEWS_ARTICLES, closing: { title: 'Be the next brand on Onosys.', text: 'Tell us about your brand and we will show you Onosys with your menu.' } },
 }
 
 export type ArticleKind = keyof typeof ARTICLE_LISTS
@@ -52,3 +57,6 @@ export function articlePhoto(path: string): ImageMetadata {
   if (!image) throw new Error(`An article or a Blog card shows a picture that is not in src/assets/images/: ${path}`)
   return image
 }
+
+/** The quality a cover is made at: a few are YouTube thumbnails 480 px wide or less, and get the finer one, like any small photo. */
+export const coverQuality = (cover: string) => (articlePhoto(cover).width <= 480 ? FINE_QUALITY : undefined)

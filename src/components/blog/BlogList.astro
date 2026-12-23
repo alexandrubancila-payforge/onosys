@@ -1,9 +1,9 @@
 ---
-import { articlePath, articlePhoto } from '../../data/articles'
+import { ARTICLE_LISTS, articlePath, articlePhoto, coverQuality } from '../../data/articles'
 import { BLOG_POSTS } from '../../data/blog'
 import { stagger } from '../../lib/motion'
-import { FINE_QUALITY } from '../../lib/images'
 import { withBase } from '../../lib/paths'
+import ArticleCard from '../cards/ArticleCard.astro'
 import Band from '../ui/Band.astro'
 import Icon from '../ui/Icon.astro'
 import Photo from '../ui/Photo.astro'
@@ -15,8 +15,6 @@ const WIDE = 3
 const wide = BLOG_POSTS.slice(0, WIDE)
 const older = BLOG_POSTS.slice(WIDE)
 const postUrl = (slug: string) => withBase(articlePath('blog', slug))
-// A few covers are YouTube thumbnails 480 px wide or less: those get the finer quality, like any small photo.
-const quality = (cover: string) => (articlePhoto(cover).width <= 480 ? FINE_QUALITY : undefined)
 ---
 
 <Band tone="paper" class="bl-list">
@@ -26,16 +24,16 @@ const quality = (cover: string) => (articlePhoto(cover).width <= 480 ? FINE_QUAL
   <div class="bl-grid">
     {
       wide.map((post, i) => (
-        <article class="bl-card bl-card--wide" data-reveal>
-          <Photo src={articlePhoto(post.cover)} alt="" widths={[640, 960, 1280]} sizes="(min-width: 1024px) 640px, (min-width: 640px) calc(50vw - 40px), calc(100vw - 40px)" quality={quality(post.cover)} pictureClass="bl-card-picture" class="bl-card-cover" loading={i === 0 ? 'eager' : undefined} />
-          <div class="bl-card-body">
+        <article class="article-card bl-card--wide" data-reveal>
+          <Photo src={articlePhoto(post.cover)} alt="" widths={[640, 960, 1280]} sizes="(min-width: 1024px) 640px, (min-width: 640px) calc(50vw - 40px), calc(100vw - 40px)" quality={coverQuality(post.cover)} pictureClass="article-card-picture" class="article-card-cover" loading={i === 0 ? 'eager' : undefined} />
+          <div class="article-card-body">
             {i === 0 && <p class="bl-card-tag">Latest article</p>}
-            <h3 class="bl-card-title">
+            <h3 class="article-card-title">
               <a href={postUrl(post.slug)}>{post.title}</a>
             </h3>
-            <p class="bl-card-summary">{post.summary[0]}</p>
-            <span class="bl-card-more" aria-hidden="true">
-              Read the article <Icon name="next" size={18} />
+            <p class="article-card-summary">{post.summary[0]}</p>
+            <span class="article-card-more" aria-hidden="true">
+              {ARTICLE_LISTS.blog.read} <Icon name="next" size={18} />
             </span>
           </div>
         </article>
@@ -43,18 +41,15 @@ const quality = (cover: string) => (articlePhoto(cover).width <= 480 ? FINE_QUAL
     }
     {
       older.map((post, i) => (
-        <article class="bl-card" data-reveal style={stagger(i % 3)}>
-          <Photo src={articlePhoto(post.cover)} alt="" widths={[384, 600, 768]} sizes="(min-width: 1024px) 384px, (min-width: 640px) calc(50vw - 34px), calc(100vw - 40px)" quality={quality(post.cover)} pictureClass="bl-card-picture" class="bl-card-cover" />
-          <div class="bl-card-body">
-            <h3 class="bl-card-title">
-              <a href={postUrl(post.slug)}>{post.title}</a>
-            </h3>
-            <p class="bl-card-summary bl-card-summary--short">{post.summary[0]}</p>
-            <span class="bl-card-more" aria-hidden="true">
-              Read the article <Icon name="next" size={18} />
-            </span>
-          </div>
-        </article>
+        <ArticleCard
+          href={postUrl(post.slug)}
+          title={post.title}
+          summary={post.summary[0]}
+          read={ARTICLE_LISTS.blog.read}
+          cover={post.cover}
+          sizes="(min-width: 1024px) 384px, (min-width: 640px) calc(50vw - 34px), calc(100vw - 40px)"
+          style={stagger(i % 3)}
+        />
       ))
     }
   </div>

@@ -1,7 +1,7 @@
 /** Helpers for the Blog and News articles: their dates, their photos and the articles that follow each one. */
 
-/** A date written YYYY-MM-DD, as the page shows it: "September 16, 2026". */
-export function longDate(date: string): string {
+/** A date, or one written YYYY-MM-DD, as the page shows it: "September 16, 2026". */
+export function longDate(date: Date | string): string {
   return new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
 }
 
@@ -48,18 +48,4 @@ export function following<T>(list: T[], index: number, count: number): T[] {
 /** Where a video link goes, for its label: "YouTube" or "Vimeo". */
 export function videoHost(url: string): string {
   return new URL(url).hostname.includes('vimeo') ? 'Vimeo' : 'YouTube'
-}
-
-/**
- * About how long an article takes to read, in whole minutes, at 230 words a minute: the words of its Markdown,
- * without the photos, the link addresses and the marks.
- */
-export function readingMinutes(markdown: string): number {
-  const text = markdown
-    .replace(/^---\n[\s\S]*?\n---\n/, '')
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/[#>*_`\\|-]/g, ' ')
-  const words = text.match(/[\p{L}\p{N}][\p{L}\p{N}'’.,%$&]*/gu)?.length ?? 0
-  return Math.max(1, Math.round(words / 230))
 }

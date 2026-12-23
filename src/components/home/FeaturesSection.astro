@@ -64,54 +64,29 @@ const ART = {
 </Band>
 
 <script>
+  import { setUpTabs } from '../../lib/tabs'
+
   for (const root of document.querySelectorAll<HTMLElement>('[data-stories]')) {
     const tabList = root.querySelector<HTMLElement>('[role="tablist"]')
     const panelBox = root.querySelector<HTMLElement>('.story-panels')
-    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
-    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls') ?? ''))
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    let current = 0
 
-    const open = (index: number, focus = false) => {
-      current = (index + tabs.length) % tabs.length
-      tabs.forEach((tab, i) => {
-        const on = i === current
-        tab.setAttribute('aria-selected', String(on))
-        tab.tabIndex = on ? 0 : -1
-        panels[i]?.toggleAttribute('data-active', on)
-        if (panels[i]) panels[i].inert = !on
-      })
-      const tab = tabs[current]
-      if (focus) tab.focus()
+    const { tabs, next } = setUpTabs(root, {
+      // Someone who picks a story reads it: they stop playing by themselves.
+      onPick: () => root.removeAttribute('data-playing'),
       // Keep the open tab in view where the tabs scroll sideways (phones), without moving the page.
-      if (tabList && tabList.scrollWidth > tabList.clientWidth) {
-        tabList.scrollTo({ left: tab.offsetLeft - 20, behavior: still ? 'auto' : 'smooth' })
-      }
-    }
-    const stop = () => root.removeAttribute('data-playing')
-
-    // The closed stories are only hidden once this runs (see home.css), so they only go inert now.
-    panels.forEach((panel, i) => {
-      if (panel) panel.inert = i !== current
+      onOpen: (tab) => {
+        if (tabList && tabList.scrollWidth > tabList.clientWidth) {
+          tabList.scrollTo({ left: tab.offsetLeft - 20, behavior: still ? 'auto' : 'smooth' })
+        }
+      },
     })
-
-    tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => {
-        stop()
-        open(i)
-      })
-      // The open tab's line has filled: move on to the next story.
+    // The open tab's line has filled: move on to the next story.
+    for (const tab of tabs) {
       tab.addEventListener('animationend', (event) => {
-        if (event.animationName === 'story-progress' && root.hasAttribute('data-playing')) open(current + 1)
+        if (event.animationName === 'story-progress' && root.hasAttribute('data-playing')) next()
       })
-    })
-    tabList?.addEventListener('keydown', (event) => {
-      const moves: Record<string, number> = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: tabs.length - 1 }
-      if (!(event.key in moves)) return
-      event.preventDefault()
-      stop()
-      open(moves[event.key], true)
-    })
+    }
 
     // Stories play once the panels are well on screen, and the timer rests while they are not.
     if (panelBox) {
