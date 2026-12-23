@@ -39,6 +39,8 @@ function flag(text, long, short) {
 
 if (/\bgh\s+pr\s+merge\b/.test(command)) deny(NO_MERGE)
 if (/\bgh\s+api\b[^\n]*\/merge\b/.test(command)) deny(NO_MERGE)
+// The same through GitHub's GraphQL API, where the query is often written over several lines.
+if (/\bgh\s+api\b/.test(command) && /\b(mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest|mergeBranch)\b/.test(command)) deny(NO_MERGE)
 if (/\bgh\s+pr\s+(create|edit)\b[^\n]*--auto\b/.test(command)) deny(NO_MERGE)
 
 // Each `gh pr create`: into dev, or into main from dev only.
@@ -48,9 +50,12 @@ for (const match of command.matchAll(/\bgh\s+pr\s+create\b([^;&|\n]*)/g)) {
   if (RELEASE.includes(base) && (flag(match[1], 'head', 'H') ?? currentBranch()) !== 'dev') deny(WRONG_BASE)
 }
 
-// Each `git push` in the command, with its arguments up to the next shell separator.
-for (const match of command.matchAll(/\bgit\s+(?:-C\s+\S+\s+)?push\b([^;&|\n]*)/g)) {
-  const args = match[1].trim().split(/\s+/).filter(Boolean)
+// Each `git push` in the command, whatever options stand between the two words (-C <path>, -c <key>=<value>,
+// --no-pager...), with its arguments up to the next shell separator. Quotes around an argument don't change it.
+const WORD = `(?:'[^']*'|"[^"]*"|[^\\s'"])+`
+const GIT_OPTION = `(?:(?:-[cC]|--(?:git-dir|work-tree|namespace|config-env))\\s+${WORD}|-${WORD})`
+for (const match of command.matchAll(new RegExp(`\\bgit\\s+(?:${GIT_OPTION}\\s+)*push\\b([^;&|\\n]*)`, 'g'))) {
+  const args = match[1].replace(/['"]/g, '').trim().split(/\s+/).filter(Boolean)
   if (args.some((arg) => arg === '--all' || arg === '--mirror')) deny(NO_MERGE)
   const refspecs = args.filter((arg) => !arg.startsWith('-')).slice(1)
   if (refspecs.length === 0) {
