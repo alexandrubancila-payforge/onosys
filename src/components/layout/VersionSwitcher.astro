@@ -1,12 +1,13 @@
 ---
 import '../../styles/components/version-switcher.css'
-import { HOME_VARIANTS, type HomeVariant } from '../../config/site'
+import type { HomeVariant } from '../../config/site'
 import { withBase } from '../../lib/paths'
-import type { SiteVersion } from '../../lib/version'
+import { type SiteVersion, switcherVersions } from '../../lib/version'
 
 /**
- * Prototype control on every page: pick the site version (A, B, D), named for its homepage. A version is a
- * homepage and the look of every other page (config/site.ts). On a homepage the options go to the other
+ * Prototype control: pick the site version, named for its homepage. A version is a homepage and the look of every
+ * other page (config/site.ts). BaseLayout leaves it out where there is one version to show: today only D is offered,
+ * so it is on the design previews alone. On a homepage the options go to the other
  * homepages; on any other page they change the look in place. Not part of the design.
  */
 interface Props {
@@ -15,8 +16,7 @@ interface Props {
 }
 
 const { current } = Astro.props
-// A hidden version still shows on its own homepage, so the switcher always marks where you are.
-const variants = HOME_VARIANTS.filter((variant) => variant.inSwitcher || variant.id === current)
+const variants = switcherVersions(current)
 const label = (variant: SiteVersion) => `Version ${variant.id.toUpperCase()}, ${variant.name}`
 // Links on a homepage (to the other homepages), buttons elsewhere (they change the look in place).
 const Option = current ? 'a' : 'button'

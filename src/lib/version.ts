@@ -9,6 +9,15 @@ export function findVersion(id: string | null | undefined): SiteVersion | undefi
   return HOME_VARIANTS.find((variant) => variant.id === id)
 }
 
+/**
+ * The versions the switcher offers on a page. A hidden version still shows on its own homepage, so the switcher marks
+ * where you are and leads back to D. With one version left there is nothing to pick, and the page has no switcher.
+ */
+export function switcherVersions(current?: HomeVariant): SiteVersion[] {
+  const versions = HOME_VARIANTS.filter((variant) => variant.inSwitcher || variant.id === current)
+  return versions.length > 1 ? versions : []
+}
+
 /** The version a page shows: its own on a homepage, otherwise the one picked last, otherwise the default (D). */
 export function versionOrDefault(id: string | null | undefined): SiteVersion {
   return findVersion(id) ?? findVersion(DEFAULT_VERSION) ?? HOME_VARIANTS[0]

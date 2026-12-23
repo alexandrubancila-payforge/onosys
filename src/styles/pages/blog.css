@@ -1,5 +1,5 @@
 /* Blog: /faq, the live onosys.com's address for it. Not in Figma: every post as a white card with its cover, like
-   the news cards on the homepage, three to a row, with the newest one across the page. */
+   the news cards on the homepage, three to a row (components/article-card.css), with the customer stories across the page. */
 
 @layer pages {
   .bl-list .wrap {
@@ -12,83 +12,6 @@
     margin-top: 48px;
   }
 
-  /* A card is one link: its title's link covers the whole card. Its cover sits inset, its corners following the card's. */
-  .bl-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    padding: 8px;
-    border-radius: 24px;
-    background: var(--white);
-    transition:
-      transform 200ms var(--ease-out),
-      box-shadow 200ms ease;
-  }
-  /* The live covers are 1:1 to 1.9:1: one 16:9 frame keeps the rows even. */
-  .bl-card-picture {
-    display: block;
-    overflow: hidden;
-    aspect-ratio: 16 / 9;
-    border-radius: 16px;
-    background: var(--paper);
-  }
-  .bl-card-cover {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: scale 400ms var(--ease-out);
-  }
-  .bl-card-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    padding: 20px 20px 16px;
-  }
-  .bl-card-title {
-    font: 700 22px/28px var(--font-head);
-    letter-spacing: -0.01em;
-    color: var(--ink);
-    text-wrap: pretty;
-  }
-  .bl-card-title a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-  }
-  .bl-card-title a:focus-visible {
-    outline: 0;
-  }
-  .bl-card:has(a:focus-visible) {
-    outline: 2px solid var(--moss);
-    outline-offset: 3px;
-  }
-  .bl-card-summary {
-    margin-top: 12px;
-    font: 400 15px/24px var(--font-text);
-    color: var(--slate);
-  }
-  /* The first paragraph of the summary, cut at three lines. */
-  .bl-card-summary--short {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-  }
-  .bl-card-more {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: auto;
-    padding-top: 20px;
-    font: 600 15px/22px var(--font-text);
-    color: var(--moss);
-  }
-  .bl-card-more svg {
-    transition: translate 200ms var(--ease-out);
-  }
-
   /* The three customer stories: across the page, each cover beside a larger title and its summary, cut at three
      lines so the three keep one size. */
   .bl-card--wide {
@@ -99,10 +22,10 @@
     padding: 12px;
     border-radius: 32px;
   }
-  .bl-card--wide .bl-card-picture {
+  .bl-card--wide .article-card-picture {
     border-radius: 20px;
   }
-  .bl-card--wide .bl-card-body {
+  .bl-card--wide .article-card-body {
     padding: 28px 40px 28px 44px;
   }
   .bl-card-tag {
@@ -112,12 +35,12 @@
     text-transform: uppercase;
     color: var(--moss);
   }
-  .bl-card--wide .bl-card-title {
+  .bl-card--wide .article-card-title {
     font-size: 32px;
     line-height: 38px;
     letter-spacing: -0.02em;
   }
-  .bl-card--wide .bl-card-summary {
+  .bl-card--wide .article-card-summary {
     display: -webkit-box;
     margin-top: 18px;
     overflow: hidden;
@@ -125,30 +48,6 @@
     -webkit-line-clamp: 3;
     font-size: 17px;
     line-height: 28px;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .bl-card:hover {
-      box-shadow: 0 18px 40px rgb(10 42 32 / 0.1);
-      transform: translateY(-3px);
-    }
-    .bl-card:hover .bl-card-more svg {
-      translate: 4px 0;
-    }
-    .bl-card:hover .bl-card-cover {
-      scale: 1.03;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .bl-card:hover {
-      transform: none;
-    }
-    .bl-card:hover .bl-card-cover {
-      scale: none;
-    }
-    .bl-card:hover .bl-card-more svg {
-      translate: none;
-    }
   }
 
   /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). One column. */
@@ -164,7 +63,6 @@
       gap: 12px;
       margin-top: 28px;
     }
-    .bl-card,
     .bl-card--wide {
       padding: 8px;
       border-radius: 24px;
@@ -173,25 +71,21 @@
       grid-column: auto;
       grid-template-columns: minmax(0, 1fr);
     }
-    .bl-card--wide .bl-card-picture {
+    .bl-card--wide .article-card-picture {
       border-radius: 16px;
     }
-    .bl-card-body,
-    .bl-card--wide .bl-card-body {
+    .bl-grid .article-card-body {
       padding: 18px 14px 14px;
     }
-    .bl-card-title {
+    .bl-grid .article-card-title {
       font-size: 20px;
       line-height: 26px;
     }
-    .bl-card-summary--short {
-      -webkit-line-clamp: 3;
-    }
-    .bl-card--wide .bl-card-title {
+    .bl-card--wide .article-card-title {
       font-size: 28px;
       line-height: 32px;
     }
-    .bl-card--wide .bl-card-summary {
+    .bl-card--wide .article-card-summary {
       font-size: 16px;
       line-height: 26px;
     }
@@ -206,7 +100,7 @@
       grid-column: 1 / -1;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .bl-card--wide .bl-card-body {
+    .bl-card--wide .article-card-body {
       padding: 20px 20px 20px 24px;
     }
   }

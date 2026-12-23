@@ -2,12 +2,13 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { COMPANY_PAGES, COMPARE_PAGES, CONTACT, HOME_VARIANTS, LEGAL_PAGES, RESOURCE_PAGES, SITE, SOLUTION_PAGES } from '../src/config/site'
-import { ARTICLE_PHOTOS, BLOG_TEXTS, NEWS_TEXTS } from '../src/data/articles'
+import { ARTICLE_PHOTOS, BLOG_TEXTS, NEWS_TEXTS, articlePhoto, coverQuality } from '../src/data/articles'
 import { BLOG_POSTS } from '../src/data/blog'
 import { REVIEWS, TRUSTED_BY } from '../src/data/brands'
 import { FEATURES, NEWS, PEOPLE_POINTS, SOLUTIONS } from '../src/data/home'
 import { NEWS_ARTICLES } from '../src/data/news'
 import { ICONS } from '../src/lib/icons'
+import { FINE_QUALITY } from '../src/lib/images'
 import { GET as robots } from '../src/pages/robots.txt'
 
 const pageFile = (path: string) => join(import.meta.dirname, '../src/pages', path === '/' ? 'index.astro' : `${path}.astro`)
@@ -119,6 +120,11 @@ describe('articles', () => {
         expect(text, file).not.toMatch(/<\/?[a-z][^>]*>|\u200d|\u00a0|!\[[^\]]*\]\(https?:/i)
       }
     }
+  })
+
+  test('only the small covers are made at the finer quality', () => {
+    for (const { cover } of BLOG_POSTS) expect(coverQuality(cover), cover).toBe(articlePhoto(cover).width <= 480 ? FINE_QUALITY : undefined)
+    expect(new Set(BLOG_POSTS.map(({ cover }) => coverQuality(cover))).size).toBe(2)
   })
 
   test('every Blog post has a cover of its own, among the pictures in assets/images/articles/covers/', () => {

@@ -60,6 +60,7 @@ describe('no-merge hook', () => {
     expect(bash('gh pr merge 12 --squash')).toBe('deny')
     expect(bash('gh pr create --base dev --fill && gh pr merge --auto')).toBe('deny')
     expect(bash('gh api -X PUT repos/acme/onosys/pulls/12/merge')).toBe('deny')
+    expect(bash('gh api graphql -f query=\'mutation {\n  mergePullRequest(input: { pullRequestId: "x" }) { clientMutationId }\n}\'')).toBe('deny')
     expect(bash('gh pr create --base dev --fill --auto')).toBe('deny')
   })
 
@@ -75,6 +76,17 @@ describe('no-merge hook', () => {
     expect(bash('npm test && git push origin main')).toBe('deny')
     expect(bash('git push', onMain)).toBe('deny')
     expect(bash('git push origin HEAD', onMain)).toBe('deny')
+  })
+
+  it('refuses them with options before push, or quotes around the branch', () => {
+    expect(bash('git -c credential.helper= push origin HEAD:dev')).toBe('deny')
+    expect(bash("git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin main")).toBe('deny')
+    expect(bash('git --no-pager push origin dev')).toBe('deny')
+    expect(bash('git --git-dir ../site/.git push origin main')).toBe('deny')
+    expect(bash('git push origin "main"')).toBe('deny')
+    expect(bash("git push origin 'HEAD:main'")).toBe('deny')
+    expect(bash("git -c 'credential.helper=!gh auth git-credential' push -u origin design/careers-hero")).toBe('allow')
+    expect(bash('git stash push', onDev)).toBe('allow')
   })
 
   it('refuses GitHub tools that merge', () => {

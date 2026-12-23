@@ -4,8 +4,8 @@ import SiteFooter from '../components/layout/SiteFooter.astro'
 import NewsTimeline from '../components/news/NewsTimeline.astro'
 import ClosingBand from '../components/sections/ClosingBand.astro'
 import ResourcesHero from '../components/sections/ResourcesHero.astro'
+import { ARTICLE_LISTS } from '../data/articles'
 import BaseLayout from '../layouts/BaseLayout.astro'
-import { withBase } from '../lib/paths'
 ---
 
 <BaseLayout
@@ -22,9 +22,7 @@ import { withBase } from '../lib/paths'
   />
   <main>
     <NewsTimeline />
-    <ClosingBand tone="moss" title="Be the next brand on Onosys." text="Tell us about your brand and we will show you Onosys with your menu.">
-      <a class="btn btn--butter" href={withBase('/contact-us')} data-demo-open>Schedule a demo</a>
-    </ClosingBand>
+    <ClosingBand tone="moss" {...ARTICLE_LISTS.news.closing} />
   </main>
   <SiteFooter />
 </BaseLayout>

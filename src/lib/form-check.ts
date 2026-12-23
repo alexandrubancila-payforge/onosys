@@ -23,6 +23,9 @@ export function fieldProblem(kind: string, value: string, missing: string) {
 
 type Answer = HTMLInputElement | HTMLTextAreaElement
 
+/** The fields of a form, or of one of its steps, in order. */
+export const fieldsOf = (root: ParentNode) => [...root.querySelectorAll<Answer>('[data-kind]')]
+
 /** Shows the field's problem under it, or clears it. Returns whether the answer can be sent. Optional fields always can. */
 export function checkField(field: Answer) {
   const missing = field.dataset.missing

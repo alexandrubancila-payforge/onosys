@@ -102,9 +102,6 @@
     font: 400 17px/28px var(--font-text);
     color: var(--slate);
   }
-  .lg-text :where(a):focus-visible {
-    outline-color: var(--moss);
-  }
   .lg-text > :first-child {
     margin-top: 0;
   }

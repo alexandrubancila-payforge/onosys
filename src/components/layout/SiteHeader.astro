@@ -8,7 +8,8 @@ import Icon from '../ui/Icon.astro'
 import NavMenu from './NavMenu.astro'
 
 /**
- * Site header, drawn on its band's colour. It stays in view as the page scrolls, on a bar of its own.
+ * Site header, drawn on its band's colour, the page's first block. It scrolls away with that block, then slides in
+ * on a bar of its own once the block has passed (Daniel, 2026-12-23).
  * `light` is the paper version (Home B).
  */
 interface Props {
@@ -23,8 +24,8 @@ const MENUS = [
   { label: 'Resources', pages: RESOURCE_PAGES, id: 'resources-menu' },
   { label: 'Company', pages: COMPANY_PAGES, id: 'company-menu' },
 ]
-// The phone menu, row by row: each menu's label and pages, then the demo button. Each row keeps its place in the
-// entrance stagger.
+// The phone menu, row by row: each menu's label and pages. Each row keeps its place in the entrance stagger. The demo
+// button stays below them, always in view (Daniel, 2026-12-23).
 const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages.map((page) => ({ page }))])
 ---
 
@@ -46,33 +47,74 @@ const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages
       </svg>
     </button>
     <nav class="site-menu" id="site-menu" aria-label="Menu" hidden>
-      {
-        PHONE_ROWS.map((row, i) =>
-          'page' in row ? (
-            <a href={withBase(row.page.path)} aria-current={row.page.path === path ? 'page' : undefined} style={stagger(i)}>
-              <span class="nav-menu-icon">
-                <Icon name={row.page.icon} size={18} />
+      <div class="site-menu-links">
+        {
+          PHONE_ROWS.map((row, i) =>
+            'page' in row ? (
+              <a href={withBase(row.page.path)} aria-current={row.page.path === path ? 'page' : undefined} style={stagger(i)}>
+                <span class="nav-menu-icon">
+                  <Icon name={row.page.icon} size={18} />
+                </span>
+                {row.page.label}
+              </a>
+            ) : (
+              <span class="site-menu-label" style={stagger(i)}>
+                {row.label}
               </span>
-              {row.page.label}
-            </a>
-          ) : (
-            <span class="site-menu-label" style={stagger(i)}>
-              {row.label}
-            </span>
-          ),
-        )
-      }
-      <a class="btn btn--moss" href={demo} style={stagger(PHONE_ROWS.length)} data-demo-open>Schedule a demo</a>
+            ),
+          )
+        }
+      </div>
+      <a class="btn btn--butter" href={demo} data-demo-open>Schedule a demo</a>
     </nav>
   </header>
 </div>
 
 <script>
-  // The header follows the scroll (site-header.css). Once the page has moved, it gets a bar of its own behind it.
-  const headers = document.querySelectorAll<HTMLElement>('[data-header]')
-  const mark = () => headers.forEach((header) => header.classList.toggle('is-floating', window.scrollY > 8))
-  window.addEventListener('scroll', mark, { passive: true })
-  mark()
+  import { barMove } from '../../lib/floating-bar'
+
+  // As long as the bar's way out in site-header.css: then the header is back in its place in the first block.
+  const LEAVE_MS = 240
+
+  for (const header of document.querySelectorAll<HTMLElement>('[data-header]')) {
+    const slot = header.parentElement
+    const block = header.closest('.band')
+    if (!slot || !block) continue
+    let leaveTimer = 0
+
+    const mark = () => {
+      const place = slot.getBoundingClientRect()
+      // Only once the block is out of sight: over its last strip, the bar and the block are the same green.
+      const passed = block.getBoundingClientRect().bottom <= 0
+      // How far the header's place has scrolled, in the page's own pixels: the page is scaled to the window.
+      header.style.setProperty('--scrolled', `${(window.scrollY * slot.offsetHeight) / place.height}px`)
+
+      const move = barMove({
+        passed,
+        floating: header.classList.contains('is-floating'),
+        inUse: header.matches(':has([aria-expanded="true"], :focus-visible)'),
+        scrolled: window.scrollY,
+      })
+      if (move === 'in') {
+        window.clearTimeout(leaveTimer)
+        // From its place in the block it starts above the window; caught on its way out, it turns back from there.
+        if (!header.classList.contains('is-leaving')) {
+          header.classList.add('is-away')
+          header.getBoundingClientRect()
+        }
+        header.classList.remove('is-away', 'is-leaving')
+        header.classList.add('is-floating')
+      } else if (move === 'out') {
+        header.classList.replace('is-floating', 'is-leaving')
+        leaveTimer = window.setTimeout(() => header.classList.remove('is-leaving'), LEAVE_MS)
+      }
+    }
+    window.addEventListener('scroll', mark, { passive: true })
+    window.addEventListener('resize', mark)
+    // An open menu keeps the bar over the first block, so look again when one closes.
+    new MutationObserver(mark).observe(header, { subtree: true, attributeFilter: ['aria-expanded'] })
+    mark()
+  }
 
   // As long as the menu's closing in site-header.css, so it is hidden once it has shrunk away.
   const CLOSE_MS = 220
@@ -81,6 +123,7 @@ const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages
     const menu = toggle.parentElement?.querySelector<HTMLElement>('.site-menu')
     if (!menu) continue
     let hideTimer = 0
+    const links = menu.querySelector('.site-menu-links')
     const isOpen = () => menu.classList.contains('is-open')
     const setOpen = (open: boolean) => {
       toggle.setAttribute('aria-expanded', String(open))
@@ -89,6 +132,8 @@ const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages
       menu.inert = !open
       if (open) {
         menu.hidden = false
+        // It opens at its first link, wherever it was left.
+        if (links) links.scrollTop = 0
         // Reading the layout applies the closed look first, so the change to .is-open animates.
         menu.getBoundingClientRect()
         menu.classList.add('is-open')
@@ -101,7 +146,13 @@ const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages
       }
     }
     toggle.addEventListener('click', () => setOpen(!isOpen()))
-    menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)))
+    menu.querySelectorAll('a').forEach((link) =>
+      link.addEventListener('click', () => {
+        setOpen(false)
+        // The demo dialog gives the focus back to where it was when it opened, and this link is hidden by then.
+        if (link.matches('[data-demo-open]')) toggle.focus({ preventScroll: true })
+      }),
+    )
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape' || !isOpen()) return
       const focusWasInMenu = menu.contains(document.activeElement)
@@ -109,7 +160,22 @@ const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages
       if (focusWasInMenu) toggle.focus()
     })
     document.addEventListener('pointerdown', (event) => {
-      if (isOpen() && !toggle.parentElement?.contains(event.target as Node)) setOpen(false)
+      if (!isOpen() || toggle.parentElement?.contains(event.target as Node)) return
+      setOpen(false)
+      // This tap only closes the menu: the link under the finger isn't followed. A swipe ends without a click, so
+      // the next thing the person does stops the wait for one.
+      const tap = new AbortController()
+      const { signal } = tap
+      document.addEventListener(
+        'click',
+        (click) => {
+          click.preventDefault()
+          click.stopPropagation()
+          tap.abort()
+        },
+        { capture: true, signal },
+      )
+      for (const type of ['pointerdown', 'pointercancel', 'keydown']) document.addEventListener(type, () => tap.abort(), { capture: true, signal })
     })
   }
 </script>

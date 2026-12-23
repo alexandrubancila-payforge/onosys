@@ -1,12 +1,14 @@
 ---
 import '../../styles/components/closing-band.css'
 import { stagger } from '../../lib/motion'
+import { withBase } from '../../lib/paths'
 import Grain from '../brand/Grain.astro'
 import Pin from '../brand/Pin.astro'
 
 /**
  * Dark closing band with the butter pin on the right (About, In action, Careers).
- * Three soft rings sit around the pin's plate, under the grain. Put the call to action in the slot.
+ * Three soft rings sit around the pin's plate, under the grain. Its button schedules a demo; put another call to
+ * action in the slot to replace it.
  */
 interface Props {
   tone: 'moss' | 'bottle'
@@ -56,7 +58,9 @@ const SOFT_RINGS = [
     <div class="closing-copy">
       <h2 class="display display--64 on-dark" data-reveal>{title}</h2>
       <p data-reveal style={stagger(1)}>{text}</p>
-      <div data-reveal style={stagger(2)}><slot /></div>
+      <div data-reveal style={stagger(2)}>
+        <slot><a class="btn btn--butter" href={withBase('/contact-us')} data-demo-open>Schedule a demo</a></slot>
+      </div>
     </div>
   </div>
 </section>

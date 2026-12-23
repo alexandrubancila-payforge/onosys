@@ -1,0 +1,120 @@
+/* TrustedBrands.astro: the client logos on a loop, on homepages A and D and the comparison pages. Preview B
+   draws the same label and tiles in a row of its own. */
+
+@layer components {
+  .trusted {
+    border-bottom: 1px solid var(--rule);
+  }
+  .trusted .wrap {
+    padding: 40px 96px 36px;
+  }
+  .trusted-label {
+    font: 600 15px/22px var(--font-text);
+    color: var(--slate);
+  }
+  /* The strip reaches the frame's edges (past the 96 px margins) so the logos fade out there */
+  .trusted-marquee {
+    margin: 11px -96px 0;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  }
+  .trusted-track {
+    display: flex;
+    width: max-content;
+    animation: trusted-run 40s linear infinite;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .trusted-marquee:hover .trusted-track {
+      animation-play-state: paused;
+    }
+  }
+  /* Each list carries its own trailing gap, so moving by one list (-50%) lands exactly on the copy */
+  .trusted-row {
+    display: flex;
+    gap: 24px;
+    margin: 0;
+    padding: 0 24px 0 0;
+    list-style: none;
+  }
+  @keyframes trusted-run {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .trusted-marquee {
+      margin-inline: 0;
+      mask-image: none;
+    }
+    .trusted-track {
+      width: auto;
+      animation: none;
+    }
+    .trusted-row {
+      flex: 1;
+      justify-content: space-between;
+      padding: 0;
+    }
+    .trusted-row[aria-hidden] {
+      display: none;
+    }
+  }
+  .trusted-tile {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 136px;
+    height: 76px;
+    border-radius: 14px;
+    background: var(--white);
+  }
+  .trusted-tile img {
+    max-width: 108px;
+    max-height: 42px;
+  }
+
+  /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). */
+  @container page (max-width: 1023px) {
+    .trusted .wrap {
+      padding: 32px 20px;
+    }
+    .trusted-marquee {
+      margin: 16px -20px 0;
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    }
+    .trusted-track {
+      animation-duration: 30s;
+    }
+    .trusted-row {
+      gap: 12px;
+      padding-right: 12px;
+    }
+    .trusted-tile {
+      width: 112px;
+      height: 60px;
+    }
+    .trusted-tile img {
+      width: auto;
+      height: auto;
+      max-width: 80%;
+      max-height: 30px;
+    }
+    /* Standing still (reduced motion), one row would run off the screen: the logos wrap four to a row instead */
+    @media (prefers-reduced-motion: reduce) {
+      .trusted-marquee {
+        margin-inline: 0;
+        mask-image: none;
+      }
+      .trusted-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        padding: 0;
+      }
+      .trusted-tile {
+        width: auto;
+      }
+    }
+  }
+}

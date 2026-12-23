@@ -1035,230 +1035,247 @@ import '../../styles/components/touch-ground.css'
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  // Set up after the first paint, so creating the GL context and compiling the shaders never holds back the
-  // page's first screen or its entrance script.
+  /**
+   * Builds the ground of one footer. `joined` is the dark section that runs into the footer as one island (the
+   * demo, a closing band, the 404), if there is one: the ground is rendered in the footer, and moves up into that
+   * section, under its grain, to span both.
+   */
+  const build = (root: HTMLElement, canvas: HTMLCanvasElement, host: HTMLElement, joined: HTMLElement | null) => {
+    const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false })
+    if (!gl) return
+
+    if (joined) {
+      const grain = joined.querySelector(':scope > .grain, :scope > .wrap > .grain')
+      if (grain) grain.before(root)
+      else joined.prepend(root)
+    }
+    const band = joined ?? host
+    const footer = joined ? host : null
+    const island = footer ? [band, footer] : [band]
+
+    const triangle = gl.createVertexArray()
+    const corners = gl.createBuffer()
+    if (!triangle || !corners) return
+    gl.bindVertexArray(triangle)
+    gl.bindBuffer(gl.ARRAY_BUFFER, corners)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+    gl.enableVertexAttribArray(0)
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+    gl.bindVertexArray(null)
+
+    const pointer: Pointer = { x: 0, y: 0, vx: 0, vy: 0, inside: false, moved: false }
+    const size = { w: 1, h: 1, scale: 1 }
+    let calm = 0
+    let calmTarget = 0
+    const ctx: Context = { gl, canvas, size, pointer, calm: () => calm, triangle, zones: [], quietFrom: 0 }
+
+    const variant = askedVariant()
+    let engine: Engine | null = null
+    const start = (next: Variant) => {
+      if (next === 'off') return
+      try {
+        engine = next === 'dots' ? dots(ctx) : next === 'pins' ? pins(ctx) : fluid(ctx, next)
+        engine.resize()
+        engine.draw()
+      } catch {
+        // This browser can't draw it (no float render targets for the fluid, say): the island stays as today.
+        engine = null
+      }
+    }
+
+    // Where the pointer is now, in layout px; the frame turns the change since the last frame into a speed.
+    const raw = { x: 0, y: 0, fresh: false, known: false }
+    let visible = false
+    let frame = 0
+    let lastFrame = 0
+    let moving = false
+    // A stroke plays once when the island first comes into view, to show it can be touched.
+    let introAt = -1
+    let introDone = false
+
+    const tick = (time: number) => {
+      frame = 0
+      const dt = lastFrame ? Math.min(1 / 30, (time - lastFrame) / 1000) : 1 / 60
+      lastFrame = time
+      if (introAt >= 0) {
+        const t = (performance.now() - introAt) / 1400
+        if (t >= 1) {
+          introAt = -1
+          pointer.inside = false
+          raw.known = false
+        } else {
+          pointer.inside = true
+          // Along the empty strip under the form, where no text is.
+          raw.x = size.w * (0.06 + 0.6 * t)
+          raw.y = band.offsetHeight - 80 + Math.sin(t * Math.PI * 2) * 28
+          raw.fresh = true
+        }
+      }
+      if (raw.fresh) {
+        const vx = raw.known ? (raw.x - pointer.x) / dt : 0
+        const vy = raw.known ? (raw.y - pointer.y) / dt : 0
+        pointer.vx = pointer.vx * 0.4 + vx * 0.6
+        pointer.vy = pointer.vy * 0.4 + vy * 0.6
+        pointer.x = raw.x
+        pointer.y = raw.y
+        pointer.moved = raw.known
+        raw.known = true
+        raw.fresh = false
+      } else {
+        pointer.moved = false
+        pointer.vx *= Math.exp(-dt * 10)
+        pointer.vy *= Math.exp(-dt * 10)
+      }
+      calm += (calmTarget - calm) * (1 - Math.exp(-dt * 4))
+      moving = engine ? engine.frame(dt) : false
+      // Frames run only while something changes: dots settling, the intro stroke, the ground dimming for the form.
+      const busy = moving || introAt >= 0 || Math.abs(calmTarget - calm) > 0.005
+      if (visible && !document.hidden && busy) frame = requestAnimationFrame(tick)
+      else lastFrame = 0
+    }
+    const wake = () => {
+      if (!frame && visible && !document.hidden) frame = requestAnimationFrame(tick)
+    }
+
+    // The canvas covers the band and the footer below it, as wide as the island (the band's .wrap is 1440 wide).
+    const resize = () => {
+      // Reads first, then writes, so the layout is worked out once.
+      const islandWidth = band.offsetWidth
+      const below = footer ? footer.offsetHeight - 1 : 0
+      root.style.setProperty('--island-w', `${islandWidth}px`)
+      root.style.setProperty('--below', `${below}px`)
+      const box = canvas.getBoundingClientRect()
+      let ratio = Math.min(devicePixelRatio || 1, MAX_RATIO)
+      const area = box.width * box.height * ratio * ratio
+      if (area > MAX_PIXELS) ratio *= Math.sqrt(MAX_PIXELS / area)
+      const width = Math.max(1, Math.round(box.width * ratio))
+      const height = Math.max(1, Math.round(box.height * ratio))
+      const changed = width !== canvas.width || height !== canvas.height || size.w !== root.offsetWidth || size.h !== root.offsetHeight
+      canvas.width = width
+      canvas.height = height
+      size.w = Math.max(1, root.offsetWidth)
+      size.h = Math.max(1, root.offsetHeight)
+      size.scale = width / size.w
+      // The ground spans the dark section and the footer below it; on its own in the footer, it starts there.
+      const quietFrom = footer ? size.h - below : 0
+      // The text in the island (not in the form, whose card covers the ground anyway), 10 px around it.
+      const zones = [...island.flatMap((el) => [...el.querySelectorAll('h1, h2, h3, p, a, li, address')])]
+        .filter((el) => !el.closest('form'))
+        .map((el) => el.getBoundingClientRect())
+        .filter((rect) => rect.width > 0 && rect.height > 0)
+        .map((rect) => ({
+          x0: ((rect.left - box.left) / box.width) * size.w - 10,
+          y0: ((rect.top - box.top) / box.height) * size.h - 10,
+          x1: ((rect.right - box.left) / box.width) * size.w + 10,
+          y1: ((rect.bottom - box.top) / box.height) * size.h + 10,
+        }))
+      const moved = JSON.stringify(zones) !== JSON.stringify(ctx.zones) || quietFrom !== ctx.quietFrom
+      ctx.zones = zones
+      ctx.quietFrom = quietFrom
+      if ((changed || moved) && engine) {
+        engine.resize()
+        engine.draw()
+      }
+    }
+
+    const place = (event: PointerEvent) => {
+      const box = canvas.getBoundingClientRect()
+      raw.x = ((event.clientX - box.left) / box.width) * size.w
+      raw.y = ((event.clientY - box.top) / box.height) * size.h
+      raw.fresh = true
+    }
+    const real = () => {
+      if (introAt >= 0) {
+        introAt = -1
+        raw.known = false
+      }
+    }
+    const inIsland = (node: EventTarget | null) => node instanceof Node && island.some((el) => el.contains(node))
+    for (const el of island) {
+      el.addEventListener('pointermove', (event) => {
+        if (!event.isPrimary) return
+        real()
+        place(event)
+        pointer.inside = true
+        wake()
+      })
+      el.addEventListener('pointerdown', (event) => {
+        if (!event.isPrimary) return
+        real()
+        place(event)
+        pointer.inside = true
+        // No splash when someone clicks into the form to type.
+        const typing = event.target instanceof Element && event.target.closest('input, textarea, select, label')
+        if (!typing) engine?.tap(raw.x, raw.y)
+        wake()
+      })
+      el.addEventListener('pointerleave', (event) => {
+        if (inIsland(event.relatedTarget)) return
+        pointer.inside = false
+        raw.known = false
+        wake()
+      })
+    }
+    // While someone types in the demo form, the ground steps back.
+    band.addEventListener('focusin', (event) => {
+      if (!(event.target instanceof Element && event.target.matches('input, textarea, select'))) return
+      calmTarget = 1
+      wake()
+    })
+    band.addEventListener('focusout', () => {
+      calmTarget = 0
+      wake()
+    })
+
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting
+        if (!visible) return
+        engine?.draw()
+        if (!introDone && entry.intersectionRatio >= 0.3 && variant !== 'off') {
+          introDone = true
+          introAt = performance.now()
+          raw.known = false
+          wake()
+        }
+      },
+      { threshold: [0, 0.3] },
+    ).observe(root)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && (moving || introAt >= 0)) wake()
+    })
+    // One observer for both, so a window resize measures once.
+    const resizing = new ResizeObserver(() => resize())
+    resizing.observe(band)
+    if (footer) resizing.observe(footer)
+    canvas.addEventListener('webglcontextlost', () => root.classList.remove('is-live'))
+
+    resize()
+    start(variant)
+    root.classList.toggle('is-live', engine !== null)
+  }
+
+  // The GL context, the shaders and the dots are made when the island is a window's height away, once: the footer is
+  // many screens down, and most of the page is read without it.
   const mount = () => {
+    if (still) return
     for (const root of document.querySelectorAll<HTMLElement>('[data-touch-ground]')) {
       const canvas = root.querySelector('canvas')
-      const gl = !still && canvas ? canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false }) : null
       const host = root.closest<HTMLElement>('.footer')
-      if (!host || !canvas || !gl) continue
-
-      // The ground is rendered in the footer. When a dark section runs into the footer as one island (the
-      // demo, a closing band, the 404), it moves up into that section, under its grain, and spans both.
+      if (!host || !canvas) continue
       const before = host.previousElementSibling
       const last = before?.matches('main') ? before.lastElementChild : before
       const joined = last instanceof HTMLElement && last.matches('.band--moss, .band--bottle') ? last : null
-      if (joined) {
-        const grain = joined.querySelector(':scope > .grain, :scope > .wrap > .grain')
-        if (grain) grain.before(root)
-        else joined.prepend(root)
-      }
-      const band = joined ?? host
-      const footer = joined ? host : null
-      const island = footer ? [band, footer] : [band]
-
-      const triangle = gl.createVertexArray()
-      const corners = gl.createBuffer()
-      if (!triangle || !corners) continue
-      gl.bindVertexArray(triangle)
-      gl.bindBuffer(gl.ARRAY_BUFFER, corners)
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-      gl.enableVertexAttribArray(0)
-      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-      gl.bindVertexArray(null)
-
-      const pointer: Pointer = { x: 0, y: 0, vx: 0, vy: 0, inside: false, moved: false }
-      const size = { w: 1, h: 1, scale: 1 }
-      let calm = 0
-      let calmTarget = 0
-      const ctx: Context = { gl, canvas, size, pointer, calm: () => calm, triangle, zones: [], quietFrom: 0 }
-
-      const variant = askedVariant()
-      let engine: Engine | null = null
-      const start = (next: Variant) => {
-        if (next === 'off') return
-        try {
-          engine = next === 'dots' ? dots(ctx) : next === 'pins' ? pins(ctx) : fluid(ctx, next)
-          engine.resize()
-          engine.draw()
-        } catch {
-          // This browser can't draw it (no float render targets for the fluid, say): the island stays as today.
-          engine = null
-        }
-      }
-
-      // Where the pointer is now, in layout px; the frame turns the change since the last frame into a speed.
-      const raw = { x: 0, y: 0, fresh: false, known: false }
-      let visible = false
-      let frame = 0
-      let lastFrame = 0
-      let moving = false
-      // A stroke plays once when the island first comes into view, to show it can be touched.
-      let introAt = -1
-      let introDone = false
-
-      const tick = (time: number) => {
-        frame = 0
-        const dt = lastFrame ? Math.min(1 / 30, (time - lastFrame) / 1000) : 1 / 60
-        lastFrame = time
-        if (introAt >= 0) {
-          const t = (performance.now() - introAt) / 1400
-          if (t >= 1) {
-            introAt = -1
-            pointer.inside = false
-            raw.known = false
-          } else {
-            pointer.inside = true
-            // Along the empty strip under the form, where no text is.
-            raw.x = size.w * (0.06 + 0.6 * t)
-            raw.y = band.offsetHeight - 80 + Math.sin(t * Math.PI * 2) * 28
-            raw.fresh = true
-          }
-        }
-        if (raw.fresh) {
-          const vx = raw.known ? (raw.x - pointer.x) / dt : 0
-          const vy = raw.known ? (raw.y - pointer.y) / dt : 0
-          pointer.vx = pointer.vx * 0.4 + vx * 0.6
-          pointer.vy = pointer.vy * 0.4 + vy * 0.6
-          pointer.x = raw.x
-          pointer.y = raw.y
-          pointer.moved = raw.known
-          raw.known = true
-          raw.fresh = false
-        } else {
-          pointer.moved = false
-          pointer.vx *= Math.exp(-dt * 10)
-          pointer.vy *= Math.exp(-dt * 10)
-        }
-        calm += (calmTarget - calm) * (1 - Math.exp(-dt * 4))
-        moving = engine ? engine.frame(dt) : false
-        // Frames run only while something changes: dots settling, the intro stroke, the ground dimming for the form.
-        const busy = moving || introAt >= 0 || Math.abs(calmTarget - calm) > 0.005
-        if (visible && !document.hidden && busy) frame = requestAnimationFrame(tick)
-        else lastFrame = 0
-      }
-      const wake = () => {
-        if (!frame && visible && !document.hidden) frame = requestAnimationFrame(tick)
-      }
-
-      // The canvas covers the band and the footer below it, as wide as the island (the band's .wrap is 1440 wide).
-      const resize = () => {
-        // Reads first, then writes, so the layout is worked out once.
-        const islandWidth = band.offsetWidth
-        const below = footer ? footer.offsetHeight - 1 : 0
-        root.style.setProperty('--island-w', `${islandWidth}px`)
-        root.style.setProperty('--below', `${below}px`)
-        const box = canvas.getBoundingClientRect()
-        let ratio = Math.min(devicePixelRatio || 1, MAX_RATIO)
-        const area = box.width * box.height * ratio * ratio
-        if (area > MAX_PIXELS) ratio *= Math.sqrt(MAX_PIXELS / area)
-        const width = Math.max(1, Math.round(box.width * ratio))
-        const height = Math.max(1, Math.round(box.height * ratio))
-        const changed = width !== canvas.width || height !== canvas.height || size.w !== root.offsetWidth || size.h !== root.offsetHeight
-        canvas.width = width
-        canvas.height = height
-        size.w = Math.max(1, root.offsetWidth)
-        size.h = Math.max(1, root.offsetHeight)
-        size.scale = width / size.w
-        // The ground spans the dark section and the footer below it; on its own in the footer, it starts there.
-        const quietFrom = footer ? size.h - below : 0
-        // The text in the island (not in the form, whose card covers the ground anyway), 10 px around it.
-        const zones = [...island.flatMap((el) => [...el.querySelectorAll('h1, h2, h3, p, a, li, address')])]
-          .filter((el) => !el.closest('form'))
-          .map((el) => el.getBoundingClientRect())
-          .filter((rect) => rect.width > 0 && rect.height > 0)
-          .map((rect) => ({
-            x0: ((rect.left - box.left) / box.width) * size.w - 10,
-            y0: ((rect.top - box.top) / box.height) * size.h - 10,
-            x1: ((rect.right - box.left) / box.width) * size.w + 10,
-            y1: ((rect.bottom - box.top) / box.height) * size.h + 10,
-          }))
-        const moved = JSON.stringify(zones) !== JSON.stringify(ctx.zones) || quietFrom !== ctx.quietFrom
-        ctx.zones = zones
-        ctx.quietFrom = quietFrom
-        if ((changed || moved) && engine) {
-          engine.resize()
-          engine.draw()
-        }
-      }
-
-      const place = (event: PointerEvent) => {
-        const box = canvas.getBoundingClientRect()
-        raw.x = ((event.clientX - box.left) / box.width) * size.w
-        raw.y = ((event.clientY - box.top) / box.height) * size.h
-        raw.fresh = true
-      }
-      const real = () => {
-        if (introAt >= 0) {
-          introAt = -1
-          raw.known = false
-        }
-      }
-      const inIsland = (node: EventTarget | null) => node instanceof Node && island.some((el) => el.contains(node))
-      for (const el of island) {
-        el.addEventListener('pointermove', (event) => {
-          if (!event.isPrimary) return
-          real()
-          place(event)
-          pointer.inside = true
-          wake()
-        })
-        el.addEventListener('pointerdown', (event) => {
-          if (!event.isPrimary) return
-          real()
-          place(event)
-          pointer.inside = true
-          // No splash when someone clicks into the form to type.
-          const typing = event.target instanceof Element && event.target.closest('input, textarea, select, label')
-          if (!typing) engine?.tap(raw.x, raw.y)
-          wake()
-        })
-        el.addEventListener('pointerleave', (event) => {
-          if (inIsland(event.relatedTarget)) return
-          pointer.inside = false
-          raw.known = false
-          wake()
-        })
-      }
-      // While someone types in the demo form, the ground steps back.
-      band.addEventListener('focusin', (event) => {
-        if (!(event.target instanceof Element && event.target.matches('input, textarea, select'))) return
-        calmTarget = 1
-        wake()
-      })
-      band.addEventListener('focusout', () => {
-        calmTarget = 0
-        wake()
-      })
-
       new IntersectionObserver(
-        ([entry]) => {
-          visible = entry.isIntersecting
-          if (!visible) return
-          engine?.draw()
-          if (!introDone && entry.intersectionRatio >= 0.3 && variant !== 'off') {
-            introDone = true
-            introAt = performance.now()
-            raw.known = false
-            wake()
-          }
+        (entries, observer) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return
+          observer.disconnect()
+          build(root, canvas, host, joined)
         },
-        { threshold: [0, 0.3] },
-      ).observe(root)
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && (moving || introAt >= 0)) wake()
-      })
-      // One observer for both, so a window resize measures once.
-      const resizing = new ResizeObserver(() => resize())
-      resizing.observe(band)
-      if (footer) resizing.observe(footer)
-      canvas.addEventListener('webglcontextlost', () => root.classList.remove('is-live'))
-
-      resize()
-      start(variant)
-      root.classList.toggle('is-live', engine !== null)
+        { rootMargin: '100% 0px' },
+      ).observe(joined ?? host)
     }
   }
+  // After the first paint, so on a short page it never holds back the first screen or its entrance script.
   requestAnimationFrame(() => setTimeout(mount, 0))
 </script>

@@ -35,11 +35,6 @@
       transform: translateY(12px);
     }
   }
-  @keyframes cookies-fade-out {
-    to {
-      opacity: 0;
-    }
-  }
   .cookies:focus {
     outline: none;
   }
@@ -90,7 +85,7 @@
       animation: fade 200ms ease backwards;
     }
     .cookies[data-leaving] {
-      animation: cookies-fade-out 180ms ease forwards;
+      animation: fade-out 180ms ease forwards;
     }
   }
 

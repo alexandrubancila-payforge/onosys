@@ -4,10 +4,11 @@
  * in the seamless look (styles/seamless.css): one paper ground with no hard edges between sections, dark ones as
  * rounded islands inset from the window, and the demo running into the footer (after mastercard.com). Solutions
  * are a stack of wide cards. Every other page is built in the same look. Code only, not in Figma. Its phone
- * layout is A's.
+ * layout is A's. The wheel scrolls smoothly (SmoothScroll, an experiment; `?smooth=off` without it).
  */
 import '../styles/pages/home.css'
 import HomeSections from '../components/home/HomeSections.astro'
+import SmoothScroll from '../components/home/SmoothScroll.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 ---
 
@@ -16,4 +17,5 @@ import BaseLayout from '../layouts/BaseLayout.astro'
   description="Branded online ordering, marketplace management and a call center app for restaurant brands with 10 to 1,500 locations. See Onosys with your own menu."
 >
   <HomeSections solutionsLayout="stack" />
+  <SmoothScroll />
 </BaseLayout>

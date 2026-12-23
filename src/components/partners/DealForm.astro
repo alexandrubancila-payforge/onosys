@@ -39,7 +39,7 @@ const STEPS = ['Your information', 'The brand']
 </form>
 
 <script>
-  import { checkAll, showDone, watchFields } from '../../lib/form-check'
+  import { checkAll, fieldsOf, showDone, watchFields } from '../../lib/form-check'
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   // A step leaves in 350 ms and the next comes in over 500 ms (DESIGN.md, changing a view).
@@ -49,18 +49,22 @@ const STEPS = ['Your information', 'The brand']
     form.noValidate = true
     const steps = [...form.querySelectorAll<HTMLFieldSetElement>('[data-step]')]
     const names = [...form.querySelectorAll<HTMLElement>('.pt-step-name')]
-    const fieldsOf = (step: HTMLElement) => [...step.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-kind]')]
-    watchFields(steps.flatMap(fieldsOf))
+    watchFields(fieldsOf(form))
     form.querySelectorAll<HTMLElement>('[data-step-only]').forEach((part) => (part.hidden = false))
     steps[1].hidden = true
     let current = 0
+    // While one step gives way to the other, nothing is pressed or sent: a second Enter would check the empty step.
+    let changing = false
 
     const show = (next: number) => {
+      if (changing) return
+      changing = true
       const leaving = steps[current]
       const coming = steps[next]
       current = next
       names.forEach((name, i) => (i === next ? name.setAttribute('aria-current', 'step') : name.removeAttribute('aria-current')))
       const swap = () => {
+        changing = false
         leaving.hidden = true
         leaving.classList.remove('is-leaving')
         coming.hidden = false
@@ -80,6 +84,7 @@ const STEPS = ['Your information', 'The brand']
 
     form.addEventListener('submit', (event) => {
       event.preventDefault()
+      if (changing) return
       // Enter in a field of the first step means Next.
       if (current === 0) {
         if (checkAll(fieldsOf(steps[0]))) show(1)

@@ -4,9 +4,8 @@ import BlogList from '../components/blog/BlogList.astro'
 import SiteFooter from '../components/layout/SiteFooter.astro'
 import ClosingBand from '../components/sections/ClosingBand.astro'
 import ResourcesHero from '../components/sections/ResourcesHero.astro'
-import { CONTACT } from '../config/site'
+import { ARTICLE_LISTS } from '../data/articles'
 import BaseLayout from '../layouts/BaseLayout.astro'
-import { withBase } from '../lib/paths'
 
 // The blog keeps the live onosys.com's address, /faq: its first posts answered common questions.
 ---
@@ -25,13 +24,7 @@ import { withBase } from '../lib/paths'
   />
   <main>
     <BlogList />
-    <ClosingBand
-      tone="moss"
-      title="Have a question we haven’t answered?"
-      text={`Call ${CONTACT.phoneLabel}, or tell us about your brand and we will show you Onosys with your menu.`}
-    >
-      <a class="btn btn--butter" href={withBase('/contact-us')} data-demo-open>Schedule a demo</a>
-    </ClosingBand>
+    <ClosingBand tone="moss" {...ARTICLE_LISTS.blog.closing} />
   </main>
   <SiteFooter />
 </BaseLayout>

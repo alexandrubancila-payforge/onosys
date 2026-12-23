@@ -46,32 +46,7 @@ const html = withBaseInHtml(await Astro.slots.render('default')).replace(
 </section>
 
 <script>
-  // Marks the section being read in the list beside the text.
-  for (const toc of document.querySelectorAll<HTMLElement>('[data-legal-toc]')) {
-    const links = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
-    const targets = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+  import { markReading } from '../../lib/reading-mark'
 
-    const update = () => {
-      let current = -1
-      targets.forEach((target, i) => {
-        if (target && target.getBoundingClientRect().top < innerHeight * 0.3) current = i
-      })
-      links.forEach((link, i) => (i === current ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current')))
-    }
-
-    let queued = false
-    addEventListener(
-      'scroll',
-      () => {
-        if (queued) return
-        queued = true
-        requestAnimationFrame(() => {
-          queued = false
-          update()
-        })
-      },
-      { passive: true },
-    )
-    update()
-  }
+  for (const toc of document.querySelectorAll<HTMLElement>('[data-legal-toc]')) markReading(toc, { line: 0.3, value: 'true' })
 </script>

@@ -1,0 +1,112 @@
+/* The site's article card: on the Blog list and under every article (MoreArticles.astro). The homepage's news cards
+   are drawn the same way, with their own hover (home.css, .news). */
+
+@layer components {
+  /* A card is one link: its title's link covers the whole card. Its cover sits inset, its corners following the card's. */
+  .article-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    border-radius: 24px;
+    background: var(--white);
+    transition:
+      transform 200ms var(--ease-out),
+      box-shadow 200ms ease;
+  }
+  /* The live covers are 1:1 to 1.9:1: one 16:9 frame keeps the rows even. */
+  .article-card-picture {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border-radius: 16px;
+    background: var(--paper);
+  }
+  .article-card-cover {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 400ms var(--ease-out);
+  }
+  .article-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 20px 20px 16px;
+  }
+  /* An announcement's date */
+  .article-card-date {
+    margin-bottom: 12px;
+    font: 500 13px/18px var(--font-ticket);
+    letter-spacing: 0.02em;
+    color: var(--slate);
+  }
+  .article-card-title {
+    font: 700 22px/28px var(--font-head);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+  .article-card-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .article-card-title a:focus-visible {
+    outline: 0;
+  }
+  .article-card:has(a:focus-visible) {
+    outline: 2px solid var(--moss);
+    outline-offset: 3px;
+  }
+  .article-card-summary {
+    margin-top: 12px;
+    font: 400 15px/24px var(--font-text);
+    color: var(--slate);
+  }
+  /* The first paragraph of the summary, cut at three lines. */
+  .article-card-summary--short {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .article-card-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 20px;
+    font: 600 15px/22px var(--font-text);
+    color: var(--moss);
+  }
+  .article-card-more svg {
+    transition: translate 200ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .article-card:hover {
+      box-shadow: 0 18px 40px rgb(10 42 32 / 0.1);
+      transform: translateY(-3px);
+    }
+    .article-card:hover .article-card-more svg {
+      translate: 4px 0;
+    }
+    .article-card:hover .article-card-cover {
+      scale: 1.03;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .article-card:hover {
+      transform: none;
+    }
+    .article-card:hover .article-card-cover {
+      scale: none;
+    }
+    .article-card:hover .article-card-more svg {
+      translate: none;
+    }
+  }
+}

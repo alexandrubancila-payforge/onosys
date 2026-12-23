@@ -49,7 +49,7 @@ newer, or 26.3 or newer: Astro and the linters need those (`engines` in `package
 | `/landing/guide-to-online-ordering-and-delivery`, `/landing/6-things-weve-learned-about-online-ordering-after-covid` | `src/pages/landing/` | Not in Figma. The live site's two guide downloads: a form, then a link to the guide's PDF. Built from `components/guides/`, styles in `pages/guides.css` |
 | `/privacy-policy`, `/terms-and-conditions-of-use`, `/cookie-policy` | `src/pages/` | Not in Figma. The text is Markdown in `src/data/legal/`: Privacy and Terms copied from the live onosys.com, the Cookie Policy written for this site |
 | `/preview/home-a` | `src/pages/preview/home-a.astro` | Homepage A, "Product first" (Figma `202:3`, iteration 2 `241:1710`), in the classic look. The homepage until 2026-12-19. Design preview: `noindex`, not in the sitemap |
-| `/preview/home-b`, `/preview/home-c` | `src/pages/preview/` | Homepages B "Bento" (`202:541`) and C "Editorial" (`202:1099`). Design previews: `noindex`, not in the sitemap, no phone layout. C is not offered in the switcher |
+| `/preview/home-b`, `/preview/home-c` | `src/pages/preview/` | Homepages B "Bento" (`202:541`) and C "Editorial" (`202:1099`). Design previews: `noindex`, not in the sitemap, no phone layout |
 | 404 | `src/pages/404.astro` | `noindex` |
 | `/robots.txt` | `src/pages/robots.txt.ts` | Generated |
 | `/sitemap-index.xml` | `@astrojs/sitemap` | Generated at build, leaves out `/preview/` and the 404 |
@@ -58,9 +58,12 @@ The URLs match the live onosys.com, so existing links keep working after launch.
 
 ### Site versions
 
-The switcher at the bottom left of every page (`VersionSwitcher`) picks a site version, named for its homepage:
-A, B or D (`HOME_VARIANTS` in `src/config/site.ts`). A version is a homepage and the look of every other page.
-D is the default (`DEFAULT_VERSION`): its homepage is at `/`, and a visitor who has picked nothing sees its look.
+The site shows version D only (Daniel, 2026-12-22). A version is a homepage and the look of every other page
+(`HOME_VARIANTS` in `src/config/site.ts`). D is the default (`DEFAULT_VERSION`), with its homepage at `/`. A, B and C
+are hidden (`inSwitcher: false`): their homepages still open at `/preview/home-a`, `-b` and `-c`. The switcher
+(`VersionSwitcher`, bottom left) shows only where there is something to pick: today on those previews, to go back to
+D. A version picked before it was hidden is ignored. To compare versions again, set `inSwitcher` back to `true`; the
+rest of this section then applies on every page.
 
 - `classic` (A, B, C): the coloured bands of the Figma pages.
 - `seamless` (D): one paper ground with no hard edge between sections. Light bands lose their colour, dark ones
@@ -87,11 +90,13 @@ src/
     <page>/           Sections used by one page or one group of pages: home/, about/, in-action/, careers/,
                       contact/, legal/, solutions/, partners/, compare/, guides/, blog/ (the page at /faq),
                       news/, article/ (a Blog post's or an announcement's page).
-    layout/           Site chrome: SiteHeader (fixed: it follows the scroll, on a bar of its own), NavMenu (the Solutions, Resources and Company menus), SiteFooter,
-                      VersionSwitcher, CookieBanner,
+    layout/           Site chrome: SiteHeader (it scrolls away with the first block, then slides in on a bar of its
+                      own once the block has passed), NavMenu (the Solutions, Resources and Company menus),
+                      SiteFooter, VersionSwitcher, CookieBanner,
                       PageGround (the seamless look's paper: fine grain and a soft light that follows the mouse).
     sections/         Whole sections shared by pages: ClosingBand, ResourcesHero (the Blog and News first screen).
-    cards/            Product cards drawn in the design: MenuCard, Ticket, OrderCard, ReadyCard...
+    cards/            Product cards drawn in the design: MenuCard, Ticket, OrderCard, ReadyCard... And ArticleCard,
+                      the card of a Blog post or an announcement.
     forms/            DemoForm (also the guide forms, through its props), FormFields (the fields of a form,
                       from a list in data/forms.ts), DemoDialog ("Schedule a demo" as a dialog on every page:
                       BaseLayout renders it, and any link with `data-demo-open` opens it).
@@ -112,7 +117,9 @@ src/
                       pin.ts (the logo's shape, shared by Pin and TouchGround), version.ts (site versions),
                       ids.ts (ids unique on the page, for SVG masks), articles.ts (dates, photos in an article's text),
                       form-check.ts (the forms' checks and thank-you), dialog.ts (a dialog that closes softly;
-                      its look is styles/components/dialog.css).
+                      its look is styles/components/dialog.css), tabs.ts (tabs and their panels, by click and
+                      keyboard), reading-mark.ts (marks the section being read in a list of links),
+                      floating-bar.ts (when the header's bar comes and goes).
   styles/
     tokens.css        Brand tokens: colours, fonts, easing, shadows.
     base.css          Reset, layout, type, buttons, entrance motion, phone scaling helpers.
@@ -339,7 +346,7 @@ container API (`tests/render.ts`), the way the build does.
 | `tests/conventions.test.ts` | The rules of this file that can be read from the files: names, cascade layers, class prefixes, no photos in CSS, no `<style>` blocks, internal links through `withBase()`, no unused images |
 | `tests/data.test.ts` | Site config, content lists, robots.txt, the GitHub workflows and Dependabot, the lint setup |
 | `tests/hooks.test.ts` | The Claude Code hooks in `.claude/hooks/` |
-| `tests/phone/` | Every built page in Chrome at 360, 390, 768 and 1023 wide, in the seamless and the classic look: no sideways scroll, and when there is, what sticks out. Not in `npm test`: it needs Chrome installed and takes under a minute. It checks `dist/` as it is, so rebuild first (`npm run build`), then `npm run test:phone` (with the build's `BASE_PATH`, if it had one) |
+| `tests/phone/` | Every built page in Chrome at 360, 390, 768 and 1023 wide, in the seamless look (and the classic one, while the switcher offers it): no sideways scroll, and when there is, what sticks out. Not in `npm test`: it needs Chrome installed and takes under a minute. It checks `dist/` as it is, so rebuild first (`npm run build`), then `npm run test:phone` (with the build's `BASE_PATH`, if it had one) |
 
 - A new page goes in `PAGES` in `tests/pages.test.ts`.
 - A new helper, or a component with logic, gets a test beside the others.

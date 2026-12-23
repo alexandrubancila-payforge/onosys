@@ -6,17 +6,18 @@ import { afterAll, beforeAll, describe, it } from 'vitest'
 import { HOME_VARIANTS, VERSION_STORAGE_KEY } from '../../src/config/site'
 
 // No page may scroll sideways on a phone or a tablet: every built page, in Chrome, at the widths the phone and
-// tablet rules cover, in both looks (the seamless one pages are built with, and the classic one of versions A
-// and B, which a visitor can pick on any page). It reads dist/ as it is, so it runs after a fresh build
+// tablet rules cover, in the seamless look pages are built with, and in the classic one too while the switcher
+// offers a version with it (none since 2026-12-22). It reads dist/ as it is, so it runs after a fresh build
 // (`npm run test:phone`), with the BASE_PATH the build had. It drives the Chrome installed on the computer,
 // which GitHub's runners have too.
 
 const ROOT = join(import.meta.dirname, '../..')
 const DIST = join(ROOT, 'dist')
 const WIDTHS = [360, 390, 768, 1023]
-// A classic version from the switcher: stored before the page loads, as if the visitor had picked it.
-const CLASSIC = HOME_VARIANTS.find((variant) => variant.look === 'classic' && variant.inSwitcher)
-const LOOKS = [{ look: 'seamless', version: null }, { look: 'classic', version: CLASSIC?.id ?? null }]
+// A classic version from the switcher, if it offers one: stored before the page loads, as if the visitor had picked it.
+const OFFERED: { id: string; look: string }[] = HOME_VARIANTS.filter((variant) => variant.inSwitcher)
+const CLASSIC = OFFERED.filter((variant) => variant.look === 'classic').slice(0, 1)
+const LOOKS = [{ look: 'seamless', version: null }, ...CLASSIC.map(({ look, id }) => ({ look, version: id }))]
 const CASES = WIDTHS.flatMap((width) => LOOKS.map((look) => ({ width, ...look })))
 const BASE = (process.env.BASE_PATH ?? '/').replace(/\/+$/, '')
 
@@ -78,11 +79,10 @@ describe('no sideways scroll on phones and tablets', () => {
     await server?.stop()
   })
 
-  it('finds the built pages and a classic version to pick', ({ expect }) => {
+  it('finds the built pages', ({ expect }) => {
     expect(PAGES.length).toBeGreaterThan(90)
     expect(PAGES).toContain(`${BASE}/`)
     expect(PAGES).toContain(`${BASE}/careers`)
-    expect(CLASSIC).toBeDefined()
   })
 
   it.concurrent.for(CASES)('every page at $width px wide, $look look', async ({ width, look, version }, { expect }) => {

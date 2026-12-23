@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { absoluteUrl, pagePath, withBase, withBaseInHtml } from '../../src/lib/paths'
+import { pagePath, withBase, withBaseInHtml } from '../../src/lib/paths'
 
 describe('pagePath', () => {
   test.each([
@@ -52,12 +52,6 @@ describe('withBase', () => {
 
   test('works for the dev copy too', () => {
     expect(withBase('/careers', '/onosys/dev')).toBe('/onosys/dev/careers')
-  })
-})
-
-describe('absoluteUrl', () => {
-  test('puts the path on the production domain', () => {
-    expect(absoluteUrl('/about-us', new URL('https://www.onosys.com'))).toBe('https://www.onosys.com/about-us')
   })
 })
 

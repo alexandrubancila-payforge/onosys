@@ -1151,7 +1151,7 @@
     animation: hp-label-out 320ms var(--ease-out) calc(var(--d) * 160ms + 520ms) both;
   }
   .hero-slide[data-on] .hp-btn-now {
-    animation: hp-label-in 480ms var(--ease-out) calc(var(--d) * 160ms + 600ms) both;
+    animation: hp-in 480ms var(--ease-out) calc(var(--d) * 160ms + 600ms) both;
   }
   /* Once the switch has been used, its view stops replaying the entrance and each change eases instead */
   .hero-slide[data-touched] :is(.hp-switch, .hp-switch i, .hp-flip > *, .hs-flip > *, .hs-menu li.is-out .hs-name) {
@@ -1186,12 +1186,6 @@
     to {
       opacity: 0;
       translate: 0 -10px;
-    }
-  }
-  @keyframes hp-label-in {
-    from {
-      opacity: 0;
-      translate: 0 10px;
     }
   }
   .hero-slide[data-on] .hs-pin {
@@ -1258,79 +1252,6 @@
       opacity: 0;
       scale: 1.5;
     }
-  }
-
-  /* Trusted by */
-  .trusted {
-    border-bottom: 1px solid var(--rule);
-  }
-  .trusted .wrap {
-    padding: 40px 96px 36px;
-  }
-  .trusted-label {
-    font: 600 15px/22px var(--font-text);
-    color: var(--slate);
-  }
-  /* The strip reaches the frame's edges (past the 96 px margins) so the logos fade out there */
-  .trusted-marquee {
-    margin: 11px -96px 0;
-    overflow: hidden;
-    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-  }
-  .trusted-track {
-    display: flex;
-    width: max-content;
-    animation: trusted-run 40s linear infinite;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .trusted-marquee:hover .trusted-track {
-      animation-play-state: paused;
-    }
-  }
-  /* Each list carries its own trailing gap, so moving by one list (-50%) lands exactly on the copy */
-  .trusted-row {
-    display: flex;
-    gap: 24px;
-    margin: 0;
-    padding: 0 24px 0 0;
-    list-style: none;
-  }
-  @keyframes trusted-run {
-    to {
-      transform: translateX(-50%);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .trusted-marquee {
-      margin-inline: 0;
-      mask-image: none;
-    }
-    .trusted-track {
-      width: auto;
-      animation: none;
-    }
-    .trusted-row {
-      flex: 1;
-      justify-content: space-between;
-      padding: 0;
-    }
-    .trusted-row[aria-hidden] {
-      display: none;
-    }
-  }
-  .trusted-tile {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 136px;
-    height: 76px;
-    border-radius: 14px;
-    background: var(--white);
-  }
-  .trusted-tile img {
-    max-width: 108px;
-    max-height: 42px;
   }
 
   /* Solutions */
@@ -1981,9 +1902,6 @@
     border-radius: 50%;
     background: color-mix(in srgb, var(--mint) 70%, var(--white));
   }
-  .story-icon--apricot {
-    background: var(--apricot);
-  }
   .story-icon--butter {
     background: var(--butter);
   }
@@ -2594,85 +2512,6 @@
     }
   }
 
-  /* People */
-  .people-row {
-    display: flex;
-    align-items: center;
-    gap: 72px;
-  }
-  /* Two photos and a note on a soft moss tray */
-  .people-bento {
-    position: relative;
-    flex: none;
-    width: 460px;
-    height: 460px;
-  }
-  .people-bento::before {
-    content: '';
-    position: absolute;
-    inset: -32px;
-    border-radius: 48px;
-    background: color-mix(in srgb, var(--moss) 35%, transparent);
-  }
-  .people-arch,
-  .people-tablet,
-  .people-note {
-    position: absolute;
-    width: 220px;
-  }
-  .people-arch {
-    left: 0;
-    top: 0;
-    height: 460px;
-    border-radius: 110px 110px 24px 24px;
-    object-fit: cover;
-    object-position: 48% 50%;
-  }
-  .people-tablet {
-    left: 240px;
-    top: 0;
-    height: 210px;
-    border-radius: 24px;
-    object-fit: cover;
-  }
-  .people-note {
-    left: 240px;
-    top: 230px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    height: 230px;
-    padding: 20px;
-    border-radius: 24px 24px 110px 24px;
-    background: var(--butter);
-  }
-  .people-chip {
-    padding: 5px 10px;
-    border-radius: 8px;
-    background: var(--moss);
-    font: 600 12px/15px var(--font-text);
-    color: var(--paper);
-  }
-  .people-note p {
-    font: 700 20px/24px var(--font-head);
-    color: var(--ink);
-  }
-  .people-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 28px 40px;
-    margin: 40px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .people-list li {
-    padding-top: 16px;
-    border-top: 2px solid var(--butter);
-    font: 400 18px/27px var(--font-text);
-    color: var(--paper);
-  }
-
   /* Reviews */
   .arrows {
     display: flex;
@@ -3040,47 +2879,6 @@
       display: none;
     }
 
-    .trusted .wrap {
-      padding: 32px 20px;
-    }
-    .trusted-marquee {
-      margin: 16px -20px 0;
-      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-    }
-    .trusted-track {
-      animation-duration: 30s;
-    }
-    .trusted-row {
-      gap: 12px;
-      padding-right: 12px;
-    }
-    .trusted-tile {
-      width: 112px;
-      height: 60px;
-    }
-    .trusted-tile img {
-      width: auto;
-      height: auto;
-      max-width: 80%;
-      max-height: 30px;
-    }
-    /* Standing still (reduced motion), one row would run off the screen: the logos wrap four to a row instead */
-    @media (prefers-reduced-motion: reduce) {
-      .trusted-marquee {
-        margin-inline: 0;
-        mask-image: none;
-      }
-      .trusted-row {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 8px;
-        padding: 0;
-      }
-      .trusted-tile {
-        width: auto;
-      }
-    }
-
     .solutions .wrap {
       padding: 56px 20px 64px;
     }
@@ -3182,26 +2980,6 @@
       zoom: min(1, calc(var(--art-scale) * 1.36));
     }
 
-    .people-row {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 32px;
-    }
-    /* The bento and its tray are 524 wide. */
-    .people-bento {
-      margin: 32px auto;
-      zoom: min(1, calc(var(--art-scale) * 1.37));
-    }
-    .people-list {
-      grid-template-columns: 1fr;
-      gap: 20px;
-      margin-top: 28px;
-    }
-    .people-list li {
-      font-size: 17px;
-      line-height: 26px;
-    }
-
     .arrow {
       width: 48px;
       height: 48px;
@@ -3237,11 +3015,6 @@
       flex-direction: column;
       gap: 16px;
       margin-top: 32px;
-    }
-  }
-  @container page (min-width: 640px) and (max-width: 1023px) {
-    .people-list {
-      grid-template-columns: 1fr 1fr;
     }
   }
 }

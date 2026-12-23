@@ -3,7 +3,7 @@
 // Claude can't fix doesn't loop.
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 
 const input = JSON.parse(readFileSync(0, 'utf8') || '{}')
 if (input.stop_hook_active) process.exit(0)
@@ -22,14 +22,24 @@ const CHECKS = [
   { name: 'Stylelint (npm run lint)', command: 'stylelint', args: ['src/**/*.css'] },
 ]
 
-const failures = []
-for (const check of CHECKS) {
-  if (!existsSync(bin(check.command))) continue
-  const run = spawnSync(bin(check.command), check.args, { cwd: root, encoding: 'utf8', env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' } })
-  if (run.status === 0) continue
-  const output = `${run.stdout ?? ''}${run.stderr ?? ''}`.split('\n').filter((line) => line.trim()).slice(-60).join('\n')
-  failures.push(`${check.name} fail:\n${output}`)
-}
+/** Runs one check: what it says when it fails, or nothing. */
+const failureOf = (check) =>
+  new Promise((resolve) => {
+    if (!existsSync(bin(check.command))) return resolve()
+    const run = spawn(bin(check.command), check.args, { cwd: root, env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' }, stdio: ['ignore', 'pipe', 'pipe'] })
+    const said = { out: '', err: '' }
+    run.stdout.setEncoding('utf8').on('data', (text) => (said.out += text))
+    run.stderr.setEncoding('utf8').on('data', (text) => (said.err += text))
+    run.on('error', (error) => resolve(`${check.name} fail:\n${error.message}`))
+    run.on('close', (status) => {
+      if (status === 0) return resolve()
+      const output = `${said.out}${said.err}`.split('\n').filter((line) => line.trim()).slice(-60).join('\n')
+      resolve(`${check.name} fail:\n${output}`)
+    })
+  })
+
+// Side by side, so the wait is the slowest check's, not the sum of the three.
+const failures = (await Promise.all(CHECKS.map(failureOf))).filter(Boolean)
 if (!failures.length) process.exit(0)
 
 const reason = `These checks fail on the current changes. Fix them before finishing (npm run lint:fix fixes the code style by itself):\n\n${failures.join('\n\n')}`

@@ -47,12 +47,12 @@ const {
 </form>
 
 <script>
-  import { checkAll, showDone, watchFields } from '../../lib/form-check'
+  import { checkAll, fieldsOf, showDone, watchFields } from '../../lib/form-check'
 
   for (const form of document.querySelectorAll<HTMLFormElement>('[data-demo-form]')) {
     // The messages below replace the browser's own. Without JavaScript, `required` still stops an empty form.
     form.noValidate = true
-    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-kind]')]
+    const fields = fieldsOf(form)
     watchFields(fields)
 
     form.addEventListener('submit', (event) => {

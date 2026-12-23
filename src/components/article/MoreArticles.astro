@@ -1,18 +1,14 @@
 ---
-import { ARTICLE_LISTS, type ArticleKind, articlePath, articlePhoto } from '../../data/articles'
-import { following, longDate } from '../../lib/articles'
-import { FINE_QUALITY } from '../../lib/images'
+import { ARTICLE_LISTS, type ArticleKind, articlePath } from '../../data/articles'
+import { following } from '../../lib/articles'
 import { stagger } from '../../lib/motion'
 import { withBase } from '../../lib/paths'
+import ArticleCard from '../cards/ArticleCard.astro'
 import Band from '../ui/Band.astro'
-import Icon from '../ui/Icon.astro'
-import Photo from '../ui/Photo.astro'
 
 /**
  * The three articles after this one in its list (older ones, then the newest again), and a link to the whole list.
- * Each is the site's article card, as on the Blog list and the homepage: a Blog post shows its cover, inset, an
- * announcement its date; then the title, three lines of its summary and the link, level along the row's foot.
- * (Daniel, 2026-12-21: titles alone left uneven gaps, "no rhythm".)
+ * Each is the site's article card (Daniel, 2026-12-21: titles alone left uneven gaps, "no rhythm").
  */
 interface Props {
   kind: ArticleKind
@@ -30,8 +26,6 @@ const next = following(
 )
 // The first paragraph of the summary; one announcement has none, and shows its search text instead.
 const summaryOf = (item: (typeof items)[number]) => (Array.isArray(item.summary) ? item.summary[0] : item.summary) ?? item.description
-// A few covers are YouTube thumbnails 480 px wide or less: those get the finer quality, as on the Blog list.
-const quality = (cover: string) => (articlePhoto(cover).width <= 480 ? FINE_QUALITY : undefined)
 ---
 
 <Band tone="paper" class="ar-more">
@@ -42,23 +36,16 @@ const quality = (cover: string) => (articlePhoto(cover).width <= 480 ? FINE_QUAL
   <div class="ar-cards">
     {
       next.map((item, i) => (
-        <article class="ar-card" data-reveal style={stagger(i)}>
-          {item.cover && <Photo src={articlePhoto(item.cover)} alt="" widths={[384, 600, 768]} sizes="(min-width: 1024px) 384px, calc(100vw - 40px)" quality={quality(item.cover)} pictureClass="ar-card-picture" class="ar-card-cover" />}
-          <div class="ar-card-body">
-            {item.date && (
-              <time class="ar-card-date" datetime={item.date}>
-                {longDate(item.date)}
-              </time>
-            )}
-            <h3 class="ar-card-title">
-              <a href={withBase(articlePath(kind, item.slug))}>{item.title}</a>
-            </h3>
-            <p class="ar-card-summary">{summaryOf(item)}</p>
-            <span class="ar-card-more" aria-hidden="true">
-              {list.read} <Icon name="next" size={18} />
-            </span>
-          </div>
-        </article>
+        <ArticleCard
+          href={withBase(articlePath(kind, item.slug))}
+          title={item.title}
+          summary={summaryOf(item)}
+          read={list.read}
+          cover={item.cover}
+          sizes="(min-width: 1024px) 384px, calc(100vw - 40px)"
+          date={item.date}
+          style={stagger(i)}
+        />
       ))
     }
   </div>

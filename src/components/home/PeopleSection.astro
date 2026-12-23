@@ -1,4 +1,5 @@
 ---
+import '../../styles/components/people-section.css'
 import cheering from '../../assets/images/people/manager-cheering.jpg'
 import owner from '../../assets/images/people/restaurant-owner-with-dish.jpg'
 import { PEOPLE_POINTS } from '../../data/home'
@@ -8,7 +9,7 @@ import Grain from '../brand/Grain.astro'
 import Band from '../ui/Band.astro'
 import Photo from '../ui/Photo.astro'
 
-// The arch is 220 x 460 (home.css, .people-arch): the landscape photo shows wider than it, cropped at the sides.
+// The arch is 220 x 460 (people-section.css, .people-arch): the landscape photo shows wider than it, cropped at the sides.
 const ownerWidth = coverWidth(owner, { width: 220, height: 460 })
 ---
 

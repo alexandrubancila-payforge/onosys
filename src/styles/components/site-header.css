@@ -2,8 +2,9 @@
 
 @layer components {
   /* The links sit just after the logo, the demo button alone on the right. */
-  /* It is fixed to the window, over the first band, and its slot keeps its place there. --rest is where it sits at
-     the top of the page (the first island's margin in the seamless look), --float where it sits once scrolled. */
+  /* It sits in the first band and scrolls away with it. Once that band has passed, it is fixed to the window and
+     slides in from above, on a bar of its own (the script in SiteHeader). --rest is the band's top at the top of the
+     page (the first island's margin in the seamless look), --float where the header sits once it floats. */
   .header-slot {
     position: relative;
     height: 88px;
@@ -11,10 +12,10 @@
   .header {
     --rest: 0px;
     --float: 4px;
-    --bar-x: 72px;
+    --bar-x: 82px; /* 14 beside the demo button, as above and below it */
 
-    position: fixed;
-    top: var(--rest);
+    position: absolute;
+    top: 0;
     right: 0;
     left: 0;
     z-index: 20;
@@ -25,7 +26,6 @@
     height: 88px;
     margin: 0 auto;
     padding: 0 96px;
-    transition: transform 280ms var(--ease-out);
     /* Only the bar and what is on it take clicks, not the empty space beside them. */
     pointer-events: none;
   }
@@ -35,10 +35,28 @@
   [data-look='seamless'] .header {
     --rest: 16px;
   }
+  /* While one of its menus is open it is fixed too, held on its place in the band, which would cut a long menu off. */
+  .header:where(:has(.nav-menu-list.is-open, .site-menu:not([hidden]))) {
+    position: fixed;
+    top: var(--rest);
+    transform: translateY(calc(-1 * var(--scrolled, 0px)));
+  }
+  .header:is(.is-away, .is-floating, .is-leaving) {
+    position: fixed;
+    top: var(--rest);
+  }
+  /* Out of the window with its shadow, or on its place in the band when that is in view, at the top of the page. */
+  .header:is(.is-away, .is-leaving) {
+    transform: translateY(max(-1 * var(--scrolled, 0px), -100% - 60px));
+  }
   .header.is-floating {
     transform: translateY(calc(var(--float) - var(--rest)));
+    transition: transform 480ms var(--ease-out);
   }
-  /* The bar: it fades in behind the logo and the links, which stay where they are. */
+  /* LEAVE_MS in the script. */
+  .header.is-leaving {
+    transition: transform 240ms var(--ease-out);
+  }
   .header::before {
     content: '';
     position: absolute;
@@ -52,26 +70,22 @@
       inset 0 0 0 1px rgb(246 241 228 / 0.14),
       var(--shadow-float);
     opacity: 0;
-    transition: opacity 200ms ease;
+    transition: opacity 240ms ease;
   }
   .header--light::before {
     background: var(--white);
   }
-  .header.is-floating::before {
+  .header:is(.is-away, .is-floating)::before {
     opacity: 1;
     pointer-events: auto;
+  }
+  /* The bar comes in whole, and fades only on its way out. */
+  .header.is-away::before {
+    transition: none;
   }
   /* The band that holds the header comes forward, so the sections after it pass under the header. */
   .band:has(.header) {
     z-index: 30;
-  }
-  /* Without scripts nothing draws the bar, so the header stays at the top of the page. */
-  html:not(.js) .header {
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    width: 100%;
   }
   .header > .nav {
     margin-left: 56px;
@@ -207,7 +221,7 @@
     .nav-menu-list.is-open {
       transform: none;
     }
-    .header {
+    .header:is(.is-floating, .is-leaving) {
       transition: none;
     }
   }
@@ -232,7 +246,9 @@
     [data-look='seamless'] .header {
       --rest: 8px;
       --bar-x: 0px;
-
+    }
+    [data-look='seamless'] .header:is(.is-away, .is-floating, .is-leaving),
+    [data-look='seamless'] .header:where(:has(.site-menu:not([hidden]))) {
       right: 8px;
       left: 8px;
       width: auto;
@@ -292,7 +308,7 @@
 
     /* The menu grows out of its button, and its links drop in one after another. Closing is quicker, and
        all at once: CLOSE_MS in SiteHeader's script hides it when it is done. */
-    /* It hangs from the header, which is fixed to the window, so the band can't cut a long menu off. */
+    /* It hangs from the header, which is fixed to the window while it is open. */
     .site-menu {
       position: absolute;
       top: 68px;
@@ -301,9 +317,9 @@
       display: flex;
       flex-direction: column;
       max-height: calc(100dvh - 68px - var(--rest) - 16px);
-      padding: 8px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
+      overflow: hidden;
+      /* A swipe scrolls the links and nothing else: from the button it would move the page away under the menu. */
+      touch-action: pinch-zoom;
       border-radius: 16px;
       background: var(--white);
       box-shadow: var(--shadow-float);
@@ -325,10 +341,21 @@
         opacity 200ms ease,
         transform 420ms var(--ease-out);
     }
-    .site-menu > * {
+    /* A long menu scrolls above the demo button, which stays in view. The links fade out over the list's last 20 px,
+       which are empty once it is scrolled to its end. */
+    .site-menu-links {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 8px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      mask-image: linear-gradient(#000 calc(100% - 20px), transparent);
+    }
+    .site-menu :is(.site-menu-links > *, .btn) {
       --delay: calc(60ms + var(--i, 0) * 30ms);
 
-      /* A long menu scrolls; its rows and the button keep their height. */
+      /* The rows and the button keep their height. */
       flex-shrink: 0;
       opacity: 0;
       transform: translateY(-6px);
@@ -336,7 +363,7 @@
         opacity 120ms ease,
         transform 120ms ease;
     }
-    .site-menu.is-open > * {
+    .site-menu.is-open :is(.site-menu-links > *, .btn) {
       opacity: 1;
       transform: none;
       transition:
@@ -382,7 +409,7 @@
     }
     .site-menu .btn {
       justify-content: center;
-      margin-top: 8px;
+      margin: 0 8px 8px;
     }
     .site-menu :where(a, button):focus-visible {
       outline-color: var(--moss);
@@ -392,8 +419,8 @@
     @media (prefers-reduced-motion: reduce) {
       .site-menu,
       .site-menu.is-open,
-      .site-menu > *,
-      .site-menu.is-open > * {
+      .site-menu :is(.site-menu-links > *, .btn),
+      .site-menu.is-open :is(.site-menu-links > *, .btn) {
         transform: none;
       }
       .site-menu.is-open > .btn:active {
