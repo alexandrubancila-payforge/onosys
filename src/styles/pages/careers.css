@@ -354,6 +354,10 @@
       padding: 24px 20px;
     }
 
+    /* Little room above its title: a link to the roles stops lower, clear of the header. */
+    .roles {
+      scroll-margin-top: -40px;
+    }
     .roles .wrap {
       padding: 32px 20px 64px;
     }

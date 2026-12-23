@@ -2,12 +2,74 @@
 
 @layer components {
   /* The links sit just after the logo, the demo button alone on the right. */
-  .header {
+  /* It is fixed to the window, over the first band, and its slot keeps its place there. --rest is where it sits at
+     the top of the page (the first island's margin in the seamless look), --float where it sits once scrolled. */
+  .header-slot {
     position: relative;
+    height: 88px;
+  }
+  .header {
+    --rest: 0px;
+    --float: 4px;
+    --bar-x: 72px;
+
+    position: fixed;
+    top: var(--rest);
+    right: 0;
+    left: 0;
+    z-index: 20;
     display: flex;
     align-items: center;
+    width: 100%;
+    max-width: 1440px;
     height: 88px;
+    margin: 0 auto;
     padding: 0 96px;
+    transition: transform 280ms var(--ease-out);
+    /* Only the bar and what is on it take clicks, not the empty space beside them. */
+    pointer-events: none;
+  }
+  .header > * {
+    pointer-events: auto;
+  }
+  [data-look='seamless'] .header {
+    --rest: 16px;
+  }
+  .header.is-floating {
+    transform: translateY(calc(var(--float) - var(--rest)));
+  }
+  /* The bar: it fades in behind the logo and the links, which stay where they are. */
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 8px var(--bar-x);
+    z-index: -1;
+    border-radius: 24px;
+    background: var(--moss);
+    box-shadow:
+      inset 0 0 0 1px rgb(246 241 228 / 0.14),
+      var(--shadow-float);
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  .header--light::before {
+    background: var(--white);
+  }
+  .header.is-floating::before {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  /* The band that holds the header comes forward, so the sections after it pass under the header. */
+  .band:has(.header) {
+    z-index: 30;
+  }
+  /* Without scripts nothing draws the bar, so the header stays at the top of the page. */
+  html:not(.js) .header {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    width: 100%;
   }
   .header > .nav {
     margin-left: 56px;
@@ -46,7 +108,7 @@
   }
   .nav-menu-list {
     position: absolute;
-    top: calc(100% + 14px);
+    top: calc(100% + 28px); /* 4 below the bar */
     left: -22px;
     z-index: 10;
     display: flex;
@@ -79,10 +141,10 @@
   .nav-menu-list::before {
     content: '';
     position: absolute;
-    top: -14px;
+    top: -28px;
     right: 0;
     left: 0;
-    height: 14px;
+    height: 28px;
   }
   .nav .nav-menu-list a {
     display: flex;
@@ -143,14 +205,35 @@
     .nav-menu-list.is-open {
       transform: none;
     }
+    .header {
+      transition: none;
+    }
   }
 
   /* Phones and small tablets: the page is fluid below 1024 (see .page in base.css). */
   @container page (max-width: 1023px) {
+    .header-slot {
+      height: 72px;
+    }
     .header {
+      --float: 0px;
+      --bar-x: 8px;
+
       justify-content: space-between;
       height: 72px;
       padding: 0 20px;
+    }
+    .header::before {
+      border-radius: 18px;
+    }
+    /* As wide as the first island, 8 in from the window. */
+    [data-look='seamless'] .header {
+      --rest: 8px;
+      --bar-x: 0px;
+
+      right: 8px;
+      left: 8px;
+      width: auto;
     }
     .nav,
     .header-demo {
@@ -207,17 +290,15 @@
 
     /* The menu grows out of its button, and its links drop in one after another. Closing is quicker, and
        all at once: CLOSE_MS in SiteHeader's script hides it when it is done. */
-    /* Fixed to the window, so the band it is drawn in (overflow: hidden) can't cut a long menu off. SiteHeader's
-       script keeps it on the header: 64 below its top, 12 in from its sides. */
+    /* It hangs from the header, which is fixed to the window, so the band can't cut a long menu off. */
     .site-menu {
-      position: fixed;
-      top: var(--menu-top, 64px);
-      right: var(--menu-right, 12px);
-      left: var(--menu-left, 12px);
-      z-index: 20;
+      position: absolute;
+      top: 68px;
+      right: var(--bar-x);
+      left: var(--bar-x);
       display: flex;
       flex-direction: column;
-      max-height: calc(100dvh - var(--menu-top, 64px) - 16px);
+      max-height: calc(100dvh - 68px - var(--rest) - 16px);
       padding: 8px;
       overflow-y: auto;
       overscroll-behavior: contain;
@@ -226,18 +307,14 @@
       box-shadow: var(--shadow-float);
       opacity: 0;
       transform: translateY(-10px) scale(0.94);
-      /* The menu button's centre: 20px in from the menu's right edge, 28px above its top. */
-      transform-origin: calc(100% - 20px) -28px;
+      /* The menu button's centre, above the menu's right corner. */
+      transform-origin: calc(100% - 24px) -32px;
       transition:
         opacity 180ms ease,
         transform 220ms var(--ease-out);
     }
     .site-menu[hidden] {
       display: none;
-    }
-    /* The band the open menu sits in comes forward, so the sections after it don't cover the menu. */
-    .band:has(.site-menu:not([hidden])) {
-      z-index: 30;
     }
     .site-menu.is-open {
       opacity: 1;

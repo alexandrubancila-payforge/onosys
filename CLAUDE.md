@@ -87,7 +87,7 @@ src/
     <page>/           Sections used by one page or one group of pages: home/, about/, in-action/, careers/,
                       contact/, legal/, solutions/, partners/, compare/, guides/, blog/ (the page at /faq),
                       news/, article/ (a Blog post's or an announcement's page).
-    layout/           Site chrome: SiteHeader, NavMenu (the Solutions, Resources and Company menus), SiteFooter,
+    layout/           Site chrome: SiteHeader (fixed: it follows the scroll, on a bar of its own), NavMenu (the Solutions, Resources and Company menus), SiteFooter,
                       VersionSwitcher, CookieBanner,
                       PageGround (the seamless look's paper: fine grain and a soft light that follows the mouse).
     sections/         Whole sections shared by pages: ClosingBand, ResourcesHero (the Blog and News first screen).

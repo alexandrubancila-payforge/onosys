@@ -7,7 +7,10 @@ import Logo from '../brand/Logo.astro'
 import Icon from '../ui/Icon.astro'
 import NavMenu from './NavMenu.astro'
 
-/** Site header, drawn on its band's colour. `light` is the paper version (Home B). */
+/**
+ * Site header, drawn on its band's colour. It stays in view as the page scrolls, on a bar of its own.
+ * `light` is the paper version (Home B).
+ */
 interface Props {
   light?: boolean
 }
@@ -25,81 +28,71 @@ const MENUS = [
 const PHONE_ROWS = MENUS.flatMap((menu) => [{ label: menu.label }, ...menu.pages.map((page) => ({ page }))])
 ---
 
-<header class:list={['header', { 'header--light': light }]}>
-  <Logo light={light} />
-  <nav class="nav" aria-label="Main">
-    {MENUS.map((menu) => <NavMenu {...menu} />)}
-  </nav>
-  <a class:list={['btn btn--small header-demo', light ? 'btn--moss' : 'btn--butter']} href={demo} data-demo-open>
-    Schedule a demo
-  </a>
-  <!-- Phones: the links above fold into this menu. Its three lines turn into a cross while it is open. -->
-  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menu" data-nav-toggle>
-    <svg class="nav-toggle-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 7h16" />
-      <path d="M4 12h16" />
-      <path d="M4 17h16" />
-    </svg>
-  </button>
-  <nav class="site-menu" id="site-menu" aria-label="Menu" hidden>
-    {
-      PHONE_ROWS.map((row, i) =>
-        'page' in row ? (
-          <a href={withBase(row.page.path)} aria-current={row.page.path === path ? 'page' : undefined} style={stagger(i)}>
-            <span class="nav-menu-icon">
-              <Icon name={row.page.icon} size={18} />
+<div class="header-slot">
+  <header class:list={['header', { 'header--light': light }]} data-header>
+    <Logo light={light} />
+    <nav class="nav" aria-label="Main">
+      {MENUS.map((menu) => <NavMenu {...menu} />)}
+    </nav>
+    <a class:list={['btn btn--small header-demo', light ? 'btn--moss' : 'btn--butter']} href={demo} data-demo-open>
+      Schedule a demo
+    </a>
+    <!-- Phones: the links above fold into this menu. Its three lines turn into a cross while it is open. -->
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Menu" data-nav-toggle>
+      <svg class="nav-toggle-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 7h16" />
+        <path d="M4 12h16" />
+        <path d="M4 17h16" />
+      </svg>
+    </button>
+    <nav class="site-menu" id="site-menu" aria-label="Menu" hidden>
+      {
+        PHONE_ROWS.map((row, i) =>
+          'page' in row ? (
+            <a href={withBase(row.page.path)} aria-current={row.page.path === path ? 'page' : undefined} style={stagger(i)}>
+              <span class="nav-menu-icon">
+                <Icon name={row.page.icon} size={18} />
+              </span>
+              {row.page.label}
+            </a>
+          ) : (
+            <span class="site-menu-label" style={stagger(i)}>
+              {row.label}
             </span>
-            {row.page.label}
-          </a>
-        ) : (
-          <span class="site-menu-label" style={stagger(i)}>
-            {row.label}
-          </span>
-        ),
-      )
-    }
-    <a class="btn btn--moss" href={demo} style={stagger(PHONE_ROWS.length)} data-demo-open>Schedule a demo</a>
-  </nav>
-</header>
+          ),
+        )
+      }
+      <a class="btn btn--moss" href={demo} style={stagger(PHONE_ROWS.length)} data-demo-open>Schedule a demo</a>
+    </nav>
+  </header>
+</div>
 
 <script>
+  // The header follows the scroll (site-header.css). Once the page has moved, it gets a bar of its own behind it.
+  const headers = document.querySelectorAll<HTMLElement>('[data-header]')
+  const mark = () => headers.forEach((header) => header.classList.toggle('is-floating', window.scrollY > 8))
+  window.addEventListener('scroll', mark, { passive: true })
+  mark()
+
   // As long as the menu's closing in site-header.css, so it is hidden once it has shrunk away.
   const CLOSE_MS = 220
 
   for (const toggle of document.querySelectorAll<HTMLButtonElement>('[data-nav-toggle]')) {
     const menu = toggle.parentElement?.querySelector<HTMLElement>('.site-menu')
     if (!menu) continue
-    const header = toggle.closest<HTMLElement>('.header')
     let hideTimer = 0
     const isOpen = () => menu.classList.contains('is-open')
-    // The menu is fixed to the window (site-header.css): place it on the header, and keep it there as the page
-    // scrolls. The header is measured on open and resize; scrolling only moves the menu's top, with no measuring.
-    let headerTop = 0
-    const follow = () => menu.style.setProperty('--menu-top', `${headerTop - window.scrollY + 64}px`)
-    const place = () => {
-      if (!header) return
-      const box = header.getBoundingClientRect()
-      headerTop = box.top + window.scrollY
-      menu.style.setProperty('--menu-left', `${box.left + 12}px`)
-      menu.style.setProperty('--menu-right', `${document.documentElement.clientWidth - box.right + 12}px`)
-      follow()
-    }
     const setOpen = (open: boolean) => {
       toggle.setAttribute('aria-expanded', String(open))
       window.clearTimeout(hideTimer)
       // Inert while it closes, so its links can't take focus or clicks on the way out.
       menu.inert = !open
       if (open) {
-        place()
-        window.addEventListener('scroll', follow, { passive: true })
-        window.addEventListener('resize', place)
         menu.hidden = false
         // Reading the layout applies the closed look first, so the change to .is-open animates.
         menu.getBoundingClientRect()
         menu.classList.add('is-open')
       } else {
-        window.removeEventListener('scroll', follow)
-        window.removeEventListener('resize', place)
         menu.classList.remove('is-open')
         // Hidden after it has played, so its links leave the tab order and screen readers.
         hideTimer = window.setTimeout(() => {
